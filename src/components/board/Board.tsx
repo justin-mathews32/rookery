@@ -138,8 +138,9 @@ export function Board(props: BoardProps) {
       lastFen.current = fen;
     }
     api.set(next);
-    // Keep the movable events (set() merges, so these persist) intact.
-  }, [config, fen]);
+    // A queued premove is played as soon as it is the user's turn again.
+    if (premove) api.playPremove();
+  }, [config, fen, premove]);
 
   useEffect(() => {
     const m = customRef.current;

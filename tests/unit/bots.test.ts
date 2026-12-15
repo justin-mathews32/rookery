@@ -41,15 +41,15 @@ describe('bot move selection', () => {
     expect(a).toEqual(b);
   });
 
-  it('plays the best move at levels using the engine strength limiter or max strength', () => {
-    for (const id of ['bot-1500', 'bot-1800', 'bot-2200', 'bot-max']) expect(bestRate(id, 200)).toBe(1);
+  it('plays the best move at the strongest levels', () => {
+    for (const id of ['bot-2200', 'bot-max']) expect(bestRate(id, 200)).toBe(1);
   });
 
   it('weaker levels choose the best move less often, in order', () => {
-    const rates = ['bot-400', 'bot-600', 'bot-800', 'bot-1000', 'bot-1200'].map((id) => bestRate(id));
+    const rates = ['bot-400', 'bot-600', 'bot-800', 'bot-1000', 'bot-1200', 'bot-1500', 'bot-1800'].map((id) => bestRate(id));
     for (let i = 1; i < rates.length; i++) expect(rates[i]!, `level ${i}`).toBeGreaterThan(rates[i - 1]!);
-    expect(rates[0]!).toBeLessThan(0.6);
-    expect(rates[4]!).toBeGreaterThan(0.55);
+    expect(rates[0]!).toBeLessThan(0.4);
+    expect(rates[rates.length - 1]!).toBeGreaterThan(0.8);
   });
 
   it('never picks a move worse than the level\'s cap', () => {
@@ -78,7 +78,8 @@ describe('bot move selection', () => {
 describe('bot levels, time and draws', () => {
   it('has the nine named levels in increasing strength', () => {
     expect(BOT_LEVELS.map((l) => l.approxElo)).toEqual([400, 600, 800, 1000, 1200, 1500, 1800, 2200, 3000]);
-    for (const l of BOT_LEVELS.filter((x) => x.uciElo)) expect(l.uciElo).toBeGreaterThanOrEqual(1320);
+    // deeper search at every step up
+    for (let i = 1; i < BOT_LEVELS.length; i++) expect(BOT_LEVELS[i]!.depth).toBeGreaterThanOrEqual(BOT_LEVELS[i - 1]!.depth);
   });
 
   it('scales thinking time with the clock', () => {

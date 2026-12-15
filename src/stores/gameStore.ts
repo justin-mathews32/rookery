@@ -15,6 +15,8 @@ export interface GameState {
   step: (delta: number) => void;
   toStart: () => void;
   toEnd: () => void;
+  /** Drop every move after `plies` (used for takebacks). */
+  truncate: (plies: number) => void;
   flip: () => void;
   reset: (fen?: string) => boolean;
   loadPgn: (pgn: string) => boolean;
@@ -58,6 +60,7 @@ export function createGameStore(startFen: string = START_FEN): GameStore {
     step: (delta) => set((s) => ({ ply: Math.max(0, Math.min(s.moves.length, s.ply + delta)) })),
     toStart: () => set({ ply: 0 }),
     toEnd: () => set((s) => ({ ply: s.moves.length })),
+    truncate: (plies) => set((s) => ({ moves: s.moves.slice(0, Math.max(0, plies)), ply: Math.min(s.ply, Math.max(0, plies)) })),
     flip: () => set((s) => ({ orientation: s.orientation === 'white' ? 'black' : 'white' })),
     reset: (fen = START_FEN) => {
       try {
