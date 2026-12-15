@@ -26,7 +26,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
         aria-label={title}
         tabIndex={-1}
         onMouseDown={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl bg-panel p-6 shadow-card outline-none"
+        className="thin-scroll max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-panel p-6 shadow-card outline-none"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>

@@ -107,6 +107,25 @@ export function SettingsPage() {
         <Row title="Engine lines" hint="Show the engine's top lines in the analysis panel.">
           <Toggle label="Show engine lines" checked={s.showEngineLines} onChange={(v) => s.set('showEngineLines', v)} />
         </Row>
+        <Row title="Number of lines" hint="More lines show more candidate moves but use more CPU.">
+          <Segmented
+            label="Number of lines"
+            value={s.multiPv}
+            onChange={(v) => s.set('multiPv', v)}
+            options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: String(n) }))}
+          />
+        </Row>
+        <Row title="Analysis depth" hint="Deeper is stronger but slower. 18 is a good balance.">
+          <Segmented
+            label="Analysis depth"
+            value={s.analysisDepth}
+            onChange={(v) => s.set('analysisDepth', v)}
+            options={[12, 16, 18, 22].map((n) => ({ value: n, label: String(n) }))}
+          />
+        </Row>
+        <Row title="Best-move arrow" hint="Draw the engine's top move on the board in Analysis.">
+          <Toggle label="Show best-move arrow" checked={s.showBestArrow} onChange={(v) => s.set('showBestArrow', v)} />
+        </Row>
 
         <div className="pt-4">
           <Button variant="ghost" onClick={s.reset}>

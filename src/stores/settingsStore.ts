@@ -13,6 +13,11 @@ export interface Settings {
   animationMs: number;
   sidebarCollapsed: boolean;
   showEngineLines: boolean;
+  engineEnabled: boolean;
+  /** Number of engine lines (MultiPV) in the analysis panel. */
+  multiPv: number;
+  analysisDepth: number;
+  showBestArrow: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -25,6 +30,10 @@ export const DEFAULT_SETTINGS: Settings = {
   animationMs: 180,
   sidebarCollapsed: false,
   showEngineLines: true,
+  engineEnabled: true,
+  multiPv: 3,
+  analysisDepth: 18,
+  showBestArrow: true,
 };
 
 const LS_KEY = 'rookery.settings.v1';
@@ -55,6 +64,10 @@ function pick(s: SettingsState): Settings {
     animationMs: s.animationMs,
     sidebarCollapsed: s.sidebarCollapsed,
     showEngineLines: s.showEngineLines,
+    engineEnabled: s.engineEnabled,
+    multiPv: s.multiPv,
+    analysisDepth: s.analysisDepth,
+    showBestArrow: s.showBestArrow,
   };
 }
 

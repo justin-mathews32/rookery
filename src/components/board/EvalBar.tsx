@@ -7,6 +7,8 @@ export interface EvalBarProps {
   mate?: number | null;
   orientation: 'white' | 'black';
   loading?: boolean;
+  /** Final result of the viewed position, shown instead of an evaluation. */
+  result?: '1-0' | '0-1' | '½-½';
 }
 
 export function evalLabel(cp?: number | null, mate?: number | null): string {
@@ -16,14 +18,15 @@ export function evalLabel(cp?: number | null, mate?: number | null): string {
   return v.toFixed(1);
 }
 
-export function EvalBar({ cp, mate, orientation, loading }: EvalBarProps) {
+export function EvalBar({ cp, mate, orientation, loading, result }: EvalBarProps) {
   let whitePct = 50;
-  if (mate != null) whitePct = mate > 0 ? 100 : mate < 0 ? 0 : 50;
+  if (result) whitePct = result === '1-0' ? 100 : result === '0-1' ? 0 : 50;
+  else if (mate != null) whitePct = mate > 0 ? 100 : mate < 0 ? 0 : 50;
   else if (cp != null) whitePct = winPercent(cp);
-  const whiteLeads = mate != null ? mate > 0 : (cp ?? 0) >= 0;
-  const label = evalLabel(cp, mate);
+  const whiteLeads = result ? result !== '0-1' : mate != null ? mate > 0 : (cp ?? 0) >= 0;
+  const label = result ?? evalLabel(cp, mate);
   const flipped = orientation === 'black';
-  const text = `${loading ? 'Calculating' : 'Evaluation'}: ${
+  const text = result ? `Result ${result}` : `${loading ? 'Calculating' : 'Evaluation'}: ${
     mate != null ? `mate in ${Math.abs(mate)} for ${mate > 0 ? 'White' : 'Black'}` : cp == null ? 'not available' : `${cp >= 0 ? '+' : '−'}${(Math.abs(cp) / 100).toFixed(1)}`
   }`;
   return (

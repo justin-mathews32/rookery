@@ -40,9 +40,7 @@ test.describe('board and shell', () => {
 
   test('promotion picker', async ({ page }) => {
     await page.goto('/#/analysis');
-    await page.getByRole('tab', { name: 'Position' }).click();
-    // load a position via the store is not exposed; play a quick pawn race instead
-    await page.getByRole('tab', { name: 'Moves' }).click();
+    // play a quick pawn race that ends with a capture-promotion on a8
     const seq: [string, string][] = [
       ['a2', 'a4'], ['b7', 'b5'], ['a4', 'b5'], ['a7', 'a6'], ['b5', 'a6'], ['c8', 'b7'], ['a6', 'b7'], ['d7', 'd6'],
     ];

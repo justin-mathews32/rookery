@@ -31,6 +31,7 @@ export interface BoardColumnProps {
   evalCp?: number | null;
   evalMate?: number | null;
   evalLoading?: boolean;
+  evalResult?: '1-0' | '0-1' | '½-½';
   /** Extra content rendered between the board and the bottom player card (e.g. a banner). */
   below?: ReactNode;
   overlay?: ReactNode;
@@ -73,7 +74,7 @@ export function BoardColumn(p: BoardColumnProps) {
       <div className={showEvalBar ? 'pl-7' : ''}>{card(top, 'top')}</div>
       <div className="flex items-stretch gap-2">
         {showEvalBar && (
-          <EvalBar cp={p.evalCp} mate={p.evalMate} orientation={orientation} loading={p.evalLoading} />
+          <EvalBar cp={p.evalCp} mate={p.evalMate} orientation={orientation} loading={p.evalLoading} result={p.evalResult} />
         )}
         <div className="relative min-w-0 flex-1">
           <GameBoard

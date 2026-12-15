@@ -42,3 +42,13 @@ describe('chess helpers', () => {
     expect(isValidFen('nonsense')).toBe(false);
   });
 });
+
+describe('pgn export', () => {
+  it('omits placeholder headers but keeps real ones', () => {
+    const rec = replaySan(['e4', 'e5'])!;
+    expect(toPgn(START_FEN, rec)).toBe('1. e4 e5 *');
+    expect(toPgn(START_FEN, rec, { White: 'Magnus' })).toContain('[White "Magnus"]');
+    const fenPgn = toPgn('4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', replaySan(['e4'], '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1')!);
+    expect(fenPgn).toContain('[FEN "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1"]');
+  });
+});

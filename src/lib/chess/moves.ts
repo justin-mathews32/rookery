@@ -99,7 +99,13 @@ export function toPgn(startFen: string, moves: readonly MoveRecord[], headers: R
   const chess = new Chess(startFen);
   for (const m of moves) chess.move({ from: m.from, to: m.to, promotion: m.promotion });
   for (const [k, v] of Object.entries(headers)) chess.setHeader(k, v);
-  return chess.pgn();
+  // Drop the empty seven-tag-roster placeholders chess.js adds ("?" / "*"); keep real headers.
+  return chess
+    .pgn()
+    .split('\n')
+    .filter((l) => !/^\[(Event|Site|Date|Round|White|Black|Result) "(\?|\?\?\?\?\.\?\?\.\?\?|\*)"\]$/.test(l))
+    .join('\n')
+    .replace(/^\n+/, '');
 }
 
 /** Replay SAN moves from a position. Returns null if any move is illegal. */
