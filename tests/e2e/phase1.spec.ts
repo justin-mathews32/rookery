@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickMove, dragMove, shotPath } from './helpers';
+import { clickMove, dragMove, playMove, shotPath } from './helpers';
 
 test.describe('board and shell', () => {
   test('click-to-move, drag, stepping, flip', async ({ page }) => {
@@ -44,7 +44,7 @@ test.describe('board and shell', () => {
     const seq: [string, string][] = [
       ['a2', 'a4'], ['b7', 'b5'], ['a4', 'b5'], ['a7', 'a6'], ['b5', 'a6'], ['c8', 'b7'], ['a6', 'b7'], ['d7', 'd6'],
     ];
-    for (const [f, t] of seq) await clickMove(page, f, t);
+    for (const [f, t] of seq) await playMove(page, f, t);
     await clickMove(page, 'b7', 'a8');
     await expect(page.getByRole('dialog', { name: 'Choose promotion piece' })).toBeVisible();
     await page.screenshot({ path: shotPath(1, 'promotion-desktop') });

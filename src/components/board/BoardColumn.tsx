@@ -32,13 +32,16 @@ export interface BoardColumnProps {
   evalMate?: number | null;
   evalLoading?: boolean;
   evalResult?: '1-0' | '0-1' | '½-½';
+  /** Hide the evaluation bar for screens that have no engine. */
+  hideEvalBar?: boolean;
   /** Extra content rendered between the board and the bottom player card (e.g. a banner). */
   below?: ReactNode;
   overlay?: ReactNode;
 }
 
 export function BoardColumn(p: BoardColumnProps) {
-  const showEvalBar = useSettings((s) => s.showEvalBar);
+  const showEvalSetting = useSettings((s) => s.showEvalBar);
+  const showEvalBar = showEvalSetting && !p.hideEvalBar;
   const startFen = useStore(p.store, (s) => s.startFen);
   const moves = useStore(p.store, (s) => s.moves);
   const ply = useStore(p.store, (s) => s.ply);

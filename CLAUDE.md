@@ -65,4 +65,16 @@ screenshots/    per-phase Playwright output
 ```
 
 ## Repertoire authoring
-`src/data/repertoire/*.rep` is the human-edited source; `repertoire.json` is generated (committed). Syntax is documented at the top of the first `.rep` file once Phase 3 defines it. After editing: `npm run build:data -- --only=repertoire`. A failing build means a move is illegal or ambiguous; fix the line, don't loosen the validator.
+Source of truth: `src/data/repertoire/*.ts` (`white-e4`, `white-d4`, `black-e4`, `black-d4`, `anti-threat`, `traps`), registered in `index.ts`. `src/data/repertoire.json` is generated and committed.
+
+Each opening has a `line` template string of PGN-style movetext:
+```
+1. e4 {Why this move. | plan: What to do next | arrow: c4f7 red | trap: legal-mate | avoid}
+1... e5 {Reply.}
+(1... c5 {Alternative reply.} 2. Nf3 {…})      <- variation goes IMMEDIATELY after the move it replaces
+```
+- First child at each level is the main line. Write SAN exactly as chess.js normalises it (`Ne7` not `Nge7` if only one knight can go there); the build fails otherwise.
+- A comment (≥10 chars, ≤280) is required on every move. A `plan:` is required wherever it is the learner's move next. `trap:` ids must exist in `traps.ts`; every trap's `openingId` must list it in `traps`.
+- `avoid` marks a move the learner could play but should not (shown in Learn, rejected in Drill).
+- Check chess content with the engine before and after writing: `npx tsx scripts/lab.ts "e4 e5 Nf3" 14` (eval after each move) and `npx tsx scripts/sanity-engine-report.ts [--only=id]`.
+- After editing: `npm run build:data -- --only=repertoire`, then `npm test`.

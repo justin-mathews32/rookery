@@ -1,6 +1,6 @@
 import { Chess, type Color, type PieceSymbol, type Square } from 'chess.js';
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
-import { START_FEN, parsePgn, toPgn, toRecord, type MoveRecord } from '@/lib/chess/moves';
+import { START_FEN, parsePgn, replaySan, toPgn, toRecord, type MoveRecord } from '@/lib/chess/moves';
 
 export interface GameState {
   startFen: string;
@@ -18,6 +18,8 @@ export interface GameState {
   flip: () => void;
   reset: (fen?: string) => boolean;
   loadPgn: (pgn: string) => boolean;
+  /** Replace the game with these SAN moves from the start position and view ply `ply` (default: the end). */
+  loadSan: (sans: readonly string[], ply?: number) => boolean;
   exportPgn: () => string;
 }
 
@@ -70,6 +72,12 @@ export function createGameStore(startFen: string = START_FEN): GameStore {
       const parsed = parsePgn(pgn);
       if (!parsed || parsed.moves.length === 0) return false;
       set({ startFen: parsed.startFen, moves: parsed.moves, ply: parsed.moves.length, headers: parsed.headers });
+      return true;
+    },
+    loadSan: (sans, ply) => {
+      const moves = replaySan(sans, get().startFen);
+      if (!moves) return false;
+      set({ moves, ply: Math.max(0, Math.min(moves.length, ply ?? moves.length)) });
       return true;
     },
     exportPgn: () => toPgn(get().startFen, get().moves, get().headers),

@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
 export async function squareCenter(board: Locator, square: string, orientation: 'white' | 'black' = 'white') {
@@ -36,4 +36,23 @@ export async function dragMove(page: Page, from: string, to: string, orientation
 export function shotPath(phase: number, name: string): string {
   mkdirSync(`screenshots/phase-${phase}`, { recursive: true });
   return `screenshots/phase-${phase}/${name}.png`;
+}
+
+/**
+ * Click-to-move that waits for the move list to grow and retries if the click was swallowed
+ * (for example while a piece animation from the previous move was still running).
+ */
+export async function playMove(page: Page, from: string, to: string, orientation: 'white' | 'black' = 'white') {
+  const items = page.getByTestId('move-list').getByRole('button');
+  const before = await items.count().catch(() => 0);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await clickMove(page, from, to, orientation);
+    try {
+      await expect.poll(() => items.count(), { timeout: 1500 }).toBeGreaterThan(before);
+      return;
+    } catch {
+      /* try again */
+    }
+  }
+  throw new Error(`move ${from}-${to} was not accepted`);
 }
