@@ -1,0 +1,261 @@
+import { ArrowLeft, Lightbulb, SearchX, Zap } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useStore } from 'zustand';
+import { BoardColumn } from '@/components/board/BoardColumn';
+import { ControlsBar } from '@/components/board/ControlsBar';
+import { EngineLines } from '@/components/board/EngineLines';
+import { useBoardKeys } from '@/components/board/useBoardKeys';
+import { Workspace } from '@/components/layout/Workspace';
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Toggle } from '@/components/ui/Toggle';
+import { getOpening, getTrap } from '@/data/library';
+import type { Opening, Trap, TreeNode } from '@/data/types';
+import { useRepertoire } from '@/data/useRepertoire';
+import { useAnalysis } from '@/engine/useAnalysis';
+import { branchPointIndexes, commonPrefix, leafKey, lessonProgress, nextStep, nextUnvisitedLeaf } from '@/lib/repertoire/lesson';
+import { nodeAtPath } from '@/lib/repertoire/tree';
+import { createGameStore, viewedFen } from '@/stores/gameStore';
+import { useSettings } from '@/stores/settingsStore';
+import { Breadcrumb } from './Breadcrumb';
+import { SummaryCard } from './SummaryCard';
+import { TheirOptions, YourMove } from './TheirOptions';
+import { TrapPlayer } from './TrapPlayer';
+import { recordActivity, useLessonProgress } from './useLessonProgress';
+
+function followMain(root: TreeNode, from: string[]): string[] {
+  const out = [...from];
+  let n = nodeAtPath(root, from);
+  while (n && n.children[0]) {
+    out.push(n.children[0].san);
+    n = n.children[0];
+  }
+  return out;
+}
+
+function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
+  const settings = useSettings();
+  const [path, setPath] = useState<string[]>([]);
+  const [showTrap, setShowTrap] = useState<Trap | null>(null);
+  const { visited, markVisited } = useLessonProgress(o.id);
+
+  const store = useMemo(() => {
+    const s = createGameStore();
+    s.setState({ orientation: o.side });
+    return s;
+  }, [o.id, o.side]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    store.getState().loadSan(path);
+  }, [store, path]);
+
+  const node = nodeAtPath(o.tree, path) ?? o.tree;
+  const step = nextStep(node, o.side);
+  const atEnd = path.length > 0 && !step;
+  const startFen = useStore(store, (s) => s.startFen);
+  const moves = useStore(store, (s) => s.moves);
+  const ply = useStore(store, (s) => s.ply);
+  const fen = viewedFen({ startFen, moves, ply });
+
+  // Mark a line as seen when the learner reaches its end.
+  useEffect(() => {
+    if (atEnd) {
+      void markVisited(leafKey(path));
+      void recordActivity('lessons');
+    }
+  }, [atEnd, path, markVisited]);
+
+  const analysis = useAnalysis(fen, { enabled: settings.learnEngine, multiPv: 1, depth: settings.analysisDepth });
+  const best = analysis.lines[0];
+
+  const go = useCallback((p: string[]) => setPath(p), []);
+  const actions = useMemo(
+    () => ({
+      back: () => setPath((p) => p.slice(0, -1)),
+      forward: () => setPath((p) => {
+        const n = nodeAtPath(o.tree, p);
+        const next = n?.children.find((c) => !c.avoid) ?? n?.children[0];
+        return next ? [...p, next.san] : p;
+      }),
+      start: () => setPath([]),
+      end: () => setPath((p) => followMain(o.tree, p)),
+      flip: () => store.getState().flip(),
+    }),
+    [o.tree, store],
+  );
+  useBoardKeys(actions);
+
+  const progress = lessonProgress(o, visited);
+  const nextLeaf = nextUnvisitedLeaf(o.tree, visited, path);
+  const forks = branchPointIndexes(o.tree, path).filter((i) => i < path.length);
+  const lastFork = forks.length ? forks[forks.length - 1]! : null;
+  const trap = node.trap ? traps.find((t) => t.id === node.trap) : undefined;
+
+  const shapes = useMemo(
+    () => node.arrows.map((a) => ({ orig: a.from as never, dest: a.to as never, brush: a.color })),
+    [node],
+  );
+
+  const panel = (
+    <>
+      <div className="flex items-start gap-3 border-b border-line px-4 py-3">
+        <Link to="/learn" aria-label="Back to lessons" className="mt-1 rounded p-1 text-muted hover:bg-raise hover:text-ink">
+          <ArrowLeft size={18} />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-lg font-extrabold leading-tight">{o.name}</h1>
+          <div className="text-xs text-muted" data-testid="lesson-progress">
+            You play {o.side === 'white' ? 'White' : 'Black'} · {progress.seen} of {progress.total} lines seen
+          </div>
+        </div>
+        <label className="flex items-center gap-2 text-xs text-muted">
+          Engine
+          <Toggle label="Show engine in lesson" checked={settings.learnEngine} onChange={(v) => settings.set('learnEngine', v)} />
+        </label>
+      </div>
+
+      <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
+        {path.length > 0 && <Breadcrumb opening={o} path={path} onGo={go} />}
+
+        {path.length === 0 ? (
+          <section className="px-4 py-3 text-sm" data-testid="lesson-intro">
+            <p className="mb-3 leading-relaxed">{o.summary}</p>
+            <h3 className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">Key ideas</h3>
+            <ul className="mb-4 list-disc space-y-1 pl-5">
+              {o.keyIdeas.map((k) => (
+                <li key={k}>{k}</li>
+              ))}
+            </ul>
+            <p className="text-muted">
+              Step through the main line with <kbd className="rounded bg-raise px-1">→</kbd>. At every move you will see why it is played. When it is the opponent&apos;s turn you will see their likely replies.
+            </p>
+          </section>
+        ) : (
+          <section className="mx-4 my-2 rounded-xl bg-panel-2 p-3 text-sm" data-testid="move-explanation">
+            <div className="mb-1 font-mono text-xs text-muted">
+              {Math.ceil(node.ply / 2)}
+              {node.ply % 2 === 1 ? '.' : '...'} {node.san}
+              {node.avoid && <span className="ml-2 rounded bg-danger/20 px-1 font-sans font-bold text-danger">not recommended</span>}
+            </div>
+            <p className="leading-relaxed">{node.comment}</p>
+            {node.plan && (
+              <p className="mt-2 flex gap-2 rounded-lg bg-accent/10 p-2 leading-relaxed" data-testid="plan">
+                <Lightbulb size={16} className="mt-0.5 shrink-0 text-accent" />
+                <span>
+                  <span className="font-bold text-accent">What to do: </span>
+                  {node.plan}
+                </span>
+              </p>
+            )}
+          </section>
+        )}
+
+        {trap && (
+          <div className="mx-4 mb-3 flex items-center gap-3 rounded-xl border border-warn/50 bg-warn/10 p-3 text-sm" role="note" data-testid="trap-alert">
+            <Zap className="shrink-0 text-warn" size={20} />
+            <div className="min-w-0 flex-1">
+              <div className="font-bold text-warn">Trap alert: {trap.name}</div>
+              <div className="text-xs text-muted">A known trap can start from here.</div>
+            </div>
+            <Button size="sm" onClick={() => setShowTrap(trap)}>
+              Show the trap
+            </Button>
+          </div>
+        )}
+
+        {step?.mover === 'opponent' && (
+          <TheirOptions options={step.options} onPick={(n) => setPath([...path, n.san])} />
+        )}
+        {step?.mover === 'user' && <YourMove options={step.options} onPick={(n) => setPath([...path, n.san])} />}
+
+        {atEnd && (
+          <SummaryCard
+            opening={o}
+            seen={progress.seen}
+            total={progress.total}
+            hasNext={!!nextLeaf && leafKey(nextLeaf) !== leafKey(path)}
+            // Land on the fork where the next unseen line begins, so the learner steps through it.
+            onNext={() => nextLeaf && setPath(commonPrefix(path, nextLeaf))}
+            onBranch={lastFork !== null ? () => setPath(path.slice(0, lastFork)) : null}
+            onRestart={() => setPath([])}
+          />
+        )}
+
+        {settings.learnEngine && (
+          <div className="mb-2">
+            <EngineLines
+              fen={fen}
+              lines={analysis.lines}
+              depth={analysis.depth}
+              searching={analysis.searching}
+              multiPv={1}
+              error={analysis.error}
+            />
+          </div>
+        )}
+      </div>
+
+      <ControlsBar
+        canBack={path.length > 0}
+        canForward={!!step}
+        onStart={actions.start}
+        onBack={actions.back}
+        onForward={actions.forward}
+        onEnd={actions.end}
+        onFlip={actions.flip}
+      />
+    </>
+  );
+
+  const evalResult = analysis.terminal?.kind === 'checkmate' ? (analysis.terminal.winner === 'white' ? '1-0' : '0-1') : analysis.terminal ? '½-½' : undefined;
+
+  return (
+    <>
+      <Workspace
+        board={
+          <BoardColumn
+            store={store}
+            white={{ name: o.side === 'white' ? 'You' : 'Opponent' }}
+            black={{ name: o.side === 'black' ? 'You' : 'Opponent' }}
+            movable="none"
+            shapes={shapes}
+            hideEvalBar={!settings.learnEngine}
+            evalCp={best && best.score.kind === 'cp' ? best.score.value : null}
+            evalMate={best && best.score.kind === 'mate' ? best.score.value : null}
+            evalLoading={analysis.searching}
+            evalResult={evalResult}
+          />
+        }
+        panel={panel}
+      />
+      {showTrap && <TrapPlayer trap={showTrap} open onClose={() => setShowTrap(null)} />}
+    </>
+  );
+}
+
+export function LessonPage() {
+  const { id = '' } = useParams();
+  const { data, error } = useRepertoire();
+  if (error) return <p role="alert" className="p-8 text-danger">Could not load the repertoire: {error}</p>;
+  if (!data)
+    return (
+      <div className="mx-auto grid max-w-[1400px] gap-4 p-4 desk:grid-cols-[1fr_400px]" aria-busy="true">
+        <Skeleton className="aspect-square max-h-[80vh] w-full" />
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  const o = getOpening(data, id);
+  if (!o)
+    return (
+      <div className="mx-auto max-w-xl p-8">
+        <div className="rounded-xl bg-panel shadow-card">
+          <EmptyState icon={SearchX} title="Lesson not found">
+            There is no opening called “{id}”. <Link to="/learn" className="text-accent underline">Pick a lesson</Link>.
+          </EmptyState>
+        </div>
+      </div>
+    );
+  const traps = o.traps.map((t) => getTrap(data, t)).filter((t): t is Trap => !!t);
+  return <Lesson key={o.id} o={o} traps={traps} />;
+}

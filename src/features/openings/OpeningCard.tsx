@@ -17,11 +17,11 @@ const TAG_STYLE: Record<string, string> = {
   positional: 'bg-[#2e3f5a] text-[#b8cff2]',
 };
 
-export function OpeningCard({ opening: o, mastery }: { opening: Opening; mastery: number }) {
+export function OpeningCard({ opening: o, mastery, to, note }: { opening: Opening; mastery: number; to?: string; note?: string }) {
   const moves = mainLinePath(o.tree).slice(0, 4).join(' ');
   return (
     <Link
-      to={`/openings/${o.id}`}
+      to={to ?? `/openings/${o.id}`}
       data-testid="opening-card"
       className="group flex flex-col overflow-hidden rounded-xl bg-panel shadow-card transition hover:-translate-y-0.5 hover:bg-panel-2"
     >
@@ -35,6 +35,7 @@ export function OpeningCard({ opening: o, mastery }: { opening: Opening; mastery
             <div className="mt-0.5 text-xs text-muted">
               {o.eco} · as {o.side === 'white' ? 'White' : 'Black'} · {moves}
             </div>
+            {note && <div className="mt-0.5 text-xs font-semibold text-accent">{note}</div>}
           </div>
           <MasteryRing value={mastery} />
         </div>

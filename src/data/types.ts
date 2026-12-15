@@ -57,6 +57,8 @@ export interface Opening {
   keyIdeas: string[];
   pawnStructureNote: string;
   commonMistakes: string[];
+  /** What to do once the opening is over (shown in the Learn summary). */
+  middlegamePlan: string;
   /** Trap ids referenced by this opening. */
   traps: string[];
   /** Names used when matching videos (e.g. "Caro-Kann", "Caro Kann"). */

@@ -18,6 +18,8 @@ export interface Settings {
   multiPv: number;
   analysisDepth: number;
   showBestArrow: boolean;
+  /** Show the engine evaluation and top line in Learn (turn off to test yourself). */
+  learnEngine: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -34,6 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   multiPv: 3,
   analysisDepth: 18,
   showBestArrow: true,
+  learnEngine: true,
 };
 
 const LS_KEY = 'rookery.settings.v1';
@@ -68,6 +71,7 @@ function pick(s: SettingsState): Settings {
     multiPv: s.multiPv,
     analysisDepth: s.analysisDepth,
     showBestArrow: s.showBestArrow,
+    learnEngine: s.learnEngine,
   };
 }
 

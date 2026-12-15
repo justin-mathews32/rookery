@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import type { FrequencyData, Opening, OpeningSource, Trap, TrapSource, TreeNode } from '@/data/types';
+import { MIDDLEGAME_PLANS } from '../../data/repertoire/middlegame-plans';
 import { RepertoireError, START_FEN, epdOf, parseMovetext, walk, whoMoved } from './parse';
 
 export interface Issue {
@@ -30,6 +31,7 @@ export function compileOpening(src: OpeningSource): Opening {
     keyIdeas: src.keyIdeas,
     pawnStructureNote: src.pawnStructureNote,
     commonMistakes: src.commonMistakes,
+    middlegamePlan: MIDDLEGAME_PLANS[src.id] ?? '',
     traps: src.traps ?? [],
     aliases: src.aliases ?? [],
     videos: [],
@@ -63,6 +65,7 @@ export function validateOpening(o: Opening, knownTraps: ReadonlySet<string>): { 
   if (o.keyIdeas.length < 2) err('needs at least 2 keyIdeas');
   if (o.commonMistakes.length < 1) err('needs at least 1 commonMistakes entry');
   if (!o.pawnStructureNote.trim()) err('pawnStructureNote is empty');
+  if (o.middlegamePlan.length < 40 || o.middlegamePlan.length > 300) err(`middlegamePlan length ${o.middlegamePlan.length} should be 40–300 (add it to middlegame-plans.ts)`);
   if (o.tags.length < 1) err('needs at least one style tag');
   for (const t of o.traps) if (!knownTraps.has(t)) err(`unknown trap "${t}"`);
 
