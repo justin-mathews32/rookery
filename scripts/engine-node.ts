@@ -69,6 +69,49 @@ export class NodeEngine {
     });
   }
 
+  /** Multi-line search with optional strength options. Scores are White-POV; lines sorted by multipv. */
+  async search(
+    fen: string,
+    opts: { depth: number; multiPv: number; uciElo?: number; movetimeMs?: number },
+  ): Promise<{ multipv: number; cp: number; mate?: number; pv: string[] }[]> {
+    await this.ready;
+    this.sf.processCommand(`setoption name MultiPV value ${opts.multiPv}`);
+    if (opts.uciElo) {
+      this.sf.processCommand('setoption name UCI_LimitStrength value true');
+      this.sf.processCommand(`setoption name UCI_Elo value ${opts.uciElo}`);
+    } else {
+      this.sf.processCommand('setoption name UCI_LimitStrength value false');
+    }
+    const turn = fen.split(' ')[1] === 'b' ? -1 : 1;
+    return new Promise((resolve) => {
+      const lines = new Map<number, { multipv: number; cp: number; mate?: number; pv: string[]; depth: number }>();
+      this.listener = (line) => {
+        const m = /^info depth (\d+) .*?multipv (\d+) score (cp|mate) (-?\d+).*? pv (.+)$/.exec(line);
+        if (m && !/bound/.test(line)) {
+          const idx = Number(m[2]);
+          const d = Number(m[1]);
+          const prev = lines.get(idx);
+          if (!prev || d >= prev.depth) {
+            const v = Number(m[4]) * turn;
+            lines.set(idx, {
+              depth: d,
+              multipv: idx,
+              cp: m[3] === 'mate' ? (v > 0 ? 100000 - Math.abs(v) : -100000 + Math.abs(v)) : v,
+              mate: m[3] === 'mate' ? v : undefined,
+              pv: m[5]!.split(' '),
+            });
+          }
+        }
+        if (line.startsWith('bestmove')) {
+          this.listener = null;
+          resolve([...lines.values()].sort((a, b) => a.multipv - b.multipv));
+        }
+      };
+      this.sf.processCommand('position fen ' + fen);
+      this.sf.processCommand(opts.movetimeMs ? `go depth ${opts.depth} movetime ${opts.movetimeMs}` : `go depth ${opts.depth}`);
+    });
+  }
+
   dispose() {
     this.sf.terminate();
   }

@@ -1,8 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRepertoire } from '@/data/useRepertoire';
+import { getAllCards } from '@/db/srsRepo';
+import { masteryByOpening } from '@/lib/drill/queue';
 
-/** Mastery per opening id, 0..1. Filled from spaced-repetition data once drills exist (phase 5). */
+/** Mastery per opening id, 0..1, from the spaced-repetition cards. */
 export function useMastery(): Map<string, number> {
-  const [map] = useState(() => new Map<string, number>());
+  const { data } = useRepertoire();
+  const [map, setMap] = useState<Map<string, number>>(new Map());
+  useEffect(() => {
+    if (!data) return;
+    let alive = true;
+    getAllCards().then((cards) => alive && setMap(masteryByOpening(data.openings, cards)));
+    return () => {
+      alive = false;
+    };
+  }, [data]);
   return map;
 }
 

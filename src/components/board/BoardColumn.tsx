@@ -27,6 +27,7 @@ export interface BoardColumnProps {
   squareClasses?: Map<Key, string>;
   onUserMove?: (from: Square, to: Square, promotion?: PieceSymbol) => void;
   onUserShapes?: (shapes: DrawShape[]) => void;
+  intercept?: (from: Square, to: Square, promotion?: PieceSymbol) => boolean;
   /** Evaluation shown in the bar (White's point of view). Pass undefined for "no engine". */
   evalCp?: number | null;
   evalMate?: number | null;
@@ -87,6 +88,7 @@ export function BoardColumn(p: BoardColumnProps) {
             squareClasses={p.squareClasses}
             onUserMove={p.onUserMove}
             onUserShapes={p.onUserShapes}
+            intercept={p.intercept}
           />
           {p.overlay}
         </div>

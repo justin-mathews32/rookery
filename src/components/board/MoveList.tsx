@@ -7,12 +7,15 @@ export function MoveList({
   onSelect,
   startFen,
   result,
+  readOnly,
 }: {
   moves: readonly MoveRecord[];
   ply: number;
   onSelect: (ply: number) => void;
   startFen?: string;
   result?: string;
+  /** Show the moves without letting the viewer jump around (used while a game or drill is live). */
+  readOnly?: boolean;
 }) {
   const activeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -40,9 +43,10 @@ export function MoveList({
       <button
         ref={c.ply === ply ? activeRef : undefined}
         onClick={() => onSelect(c.ply)}
+        disabled={readOnly}
         aria-current={c.ply === ply ? 'true' : undefined}
         className={`rounded px-2 py-1 text-left text-sm font-semibold transition ${
-          c.ply === ply ? 'bg-[#4d4a45] text-ink' : 'text-ink/90 hover:bg-raise'
+          c.ply === ply ? 'bg-[#4d4a45] text-ink' : readOnly ? 'text-ink/90' : 'text-ink/90 hover:bg-raise'
         }`}
       >
         {c.m.san}

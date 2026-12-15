@@ -16,6 +16,7 @@ export function GameBoard({
   squareClasses,
   onUserMove,
   onUserShapes,
+  intercept,
 }: {
   store: GameStore;
   movable?: 'white' | 'black' | 'both' | 'none';
@@ -24,6 +25,8 @@ export function GameBoard({
   /** Called after a legal user move has been applied to the store. */
   onUserMove?: (from: Square, to: Square, promotion?: PieceSymbol) => void;
   onUserShapes?: (shapes: DrawShape[]) => void;
+  /** Called before a user move is applied. Return false to reject it (the piece snaps back). */
+  intercept?: (from: Square, to: Square, promotion?: PieceSymbol) => boolean;
 }) {
   const startFen = useStore(store, (s) => s.startFen);
   const moves = useStore(store, (s) => s.moves);
@@ -57,6 +60,7 @@ export function GameBoard({
       squareClasses={squareClasses}
       onUserShapes={onUserShapes}
       onMove={(from, to, promotion) => {
+        if (intercept && !intercept(from, to, promotion)) return false;
         const rec = store.getState().makeMove(from, to, promotion);
         if (rec) onUserMove?.(from, to, promotion);
         return rec !== null;

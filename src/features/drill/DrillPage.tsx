@@ -1,0 +1,205 @@
+import { CalendarCheck, Dices, Layers, Swords, Target, Zap } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Segmented } from '@/components/ui/Segmented';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { useRepertoire } from '@/data/useRepertoire';
+import { saveDrillSession } from '@/db/srsRepo';
+import { queueSize } from '@/lib/drill/queue';
+import { seededRng } from '@/lib/repertoire/tree';
+import { DrillSession, type SessionOutcome } from './DrillSession';
+import { DrillSummary, summarize } from './DrillSummary';
+import { buildItems, type Built, type DrillConfig } from './items';
+import { useDueQueue } from './useDueQueue';
+
+function Card({ icon, title, hint, children, testId }: { icon: React.ReactNode; title: string; hint: string; children: React.ReactNode; testId?: string }) {
+  return (
+    <section className="flex flex-col gap-3 rounded-xl bg-panel p-5 shadow-card" data-testid={testId}>
+      <div className="flex items-start gap-3">
+        <div className="rounded-lg bg-raise p-2 text-accent">{icon}</div>
+        <div>
+          <h2 className="font-bold">{title}</h2>
+          <p className="text-sm text-muted">{hint}</p>
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function DrillPage() {
+  const { data, error } = useRepertoire();
+  const { queue, refresh } = useDueQueue();
+  const [params] = useSearchParams();
+  const [phase, setPhase] = useState<'setup' | 'run' | 'summary'>('setup');
+  const [built, setBuilt] = useState<Built | null>(null);
+  const [cfg, setCfg] = useState<DrillConfig | null>(null);
+  const [outcome, setOutcome] = useState<SessionOutcome | null>(null);
+  const [runKey, setRunKey] = useState(0);
+
+  const [openingId, setOpeningId] = useState(params.get('opening') ?? '');
+  const [count, setCount] = useState(5);
+  const [posSide, setPosSide] = useState<'any' | 'white' | 'black'>('any');
+  const [trapId, setTrapId] = useState('');
+
+  const grouped = useMemo(() => {
+    if (!data) return [];
+    return [
+      { label: 'As White', list: data.openings.filter((o) => o.side === 'white') },
+      { label: 'As Black', list: data.openings.filter((o) => o.side === 'black') },
+    ];
+  }, [data]);
+
+  if (error) return <p role="alert" className="p-8 text-danger">Could not load the repertoire: {error}</p>;
+  if (!data)
+    return (
+      <div className="mx-auto grid max-w-5xl gap-4 p-8 sm:grid-cols-2" aria-busy="true">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-40 rounded-xl" />
+        ))}
+      </div>
+    );
+
+  const start = (c: DrillConfig) => {
+    const b = buildItems(c, data, queue, seededRng(Date.now() & 0xffffffff));
+    if (b.items.length === 0) return;
+    setRunKey((k) => k + 1);
+    setCfg(c);
+    setBuilt(b);
+    setOutcome(null);
+    setPhase('run');
+  };
+
+  if (phase === 'run' && built && cfg)
+    return (
+      <DrillSession
+        key={runKey}
+        title={built.title}
+        type={cfg.type}
+        items={built.items}
+        onExit={() => {
+          setPhase('setup');
+          refresh();
+        }}
+        onFinish={(o) => {
+          const sum = summarize(o);
+          void saveDrillSession({
+            startedAt: o.startedAt,
+            finishedAt: Date.now(),
+            type: o.type,
+            title: o.title,
+            items: o.results.length,
+            accuracy: sum.accuracy,
+            linesMastered: sum.mastered,
+            seconds: sum.seconds,
+          });
+          setOutcome(o);
+          setPhase('summary');
+          refresh();
+        }}
+      />
+    );
+
+  if (phase === 'summary' && outcome)
+    return <DrillSummary outcome={outcome} onAgain={() => cfg && start(cfg)} onBack={() => setPhase('setup')} />;
+
+  const due = queue?.due.length ?? 0;
+  const fresh = queue?.fresh.length ?? 0;
+  const total = queue ? queueSize(queue) : 0;
+
+  return (
+    <div className="mx-auto max-w-5xl p-4 desk:p-8">
+      <div className="mb-6 flex items-center gap-3">
+        <Target size={26} className="text-accent" />
+        <div>
+          <h1 className="text-2xl font-extrabold">Drill</h1>
+          <p className="text-sm text-muted">Play your side from memory. The opponent answers with replies real players choose, so you meet different branches.</p>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card icon={<CalendarCheck size={20} />} title="Due today" hint="Lines scheduled for review, plus lines you learned but have not drilled yet." testId="card-due">
+          <div className="text-3xl font-extrabold tabular-nums" data-testid="due-count">
+            {queue ? total : '…'}
+          </div>
+          <p className="text-sm text-muted">
+            {queue ? `${due} due · ${fresh} new from Learn` : 'Checking your schedule…'}
+          </p>
+          {queue && total === 0 && (
+            <p className="text-sm text-muted">Nothing is due. Learn a line first, or pick any drill below.</p>
+          )}
+          <Button variant="primary" disabled={total === 0} onClick={() => start({ type: 'due' })}>
+            Start due drill
+          </Button>
+        </Card>
+
+        <Card icon={<Layers size={20} />} title="One opening" hint="Random lines of a single opening." testId="card-opening">
+          <label className="text-sm">
+            <span className="sr-only">Opening</span>
+            <select
+              value={openingId}
+              onChange={(e) => setOpeningId(e.target.value)}
+              className="w-full rounded-lg border border-line bg-panel-2 px-3 py-2.5 text-sm"
+              aria-label="Opening to drill"
+            >
+              <option value="">Choose an opening…</option>
+              {grouped.map((g) => (
+                <optgroup key={g.label} label={g.label}>
+                  {g.list.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <div className="flex items-center gap-3">
+            <Segmented label="Lines per session" value={count} onChange={setCount} options={[{ value: 3, label: '3' }, { value: 5, label: '5' }, { value: 10, label: '10' }]} />
+            <span className="text-xs text-muted">lines</span>
+          </div>
+          <Button variant="primary" disabled={!openingId} onClick={() => start({ type: 'opening', openingId, count })}>
+            Start
+          </Button>
+        </Card>
+
+        <Card icon={<Swords size={20} />} title="My whole repertoire" hint="Random openings from one side." testId="card-repertoire">
+          <div className="flex gap-2">
+            <Button onClick={() => start({ type: 'repertoire', side: 'white', count })}>As White</Button>
+            <Button onClick={() => start({ type: 'repertoire', side: 'black', count })}>As Black</Button>
+          </div>
+          <p className="text-xs text-muted">{count} lines per session (change it in “One opening”).</p>
+        </Card>
+
+        <Card icon={<Dices size={20} />} title="Random position" hint="A position from one of your lines. Find the book move." testId="card-positions">
+          <Segmented label="Side" value={posSide} onChange={setPosSide} options={[{ value: 'any', label: 'Any' }, { value: 'white', label: 'White' }, { value: 'black', label: 'Black' }]} />
+          <Button onClick={() => start({ type: 'positions', side: posSide === 'any' ? undefined : posSide, count: 10 })}>Start 10 positions</Button>
+        </Card>
+
+        <Card icon={<Zap size={20} />} title="Trap drills" hint="Play the trap yourself, move by move, until you can spring it from memory." testId="card-traps">
+          <label className="text-sm">
+            <span className="sr-only">Trap</span>
+            <select
+              value={trapId}
+              onChange={(e) => setTrapId(e.target.value)}
+              className="w-full rounded-lg border border-line bg-panel-2 px-3 py-2.5 text-sm"
+              aria-label="Trap to drill"
+            >
+              <option value="">All traps</option>
+              {data.traps.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button onClick={() => start({ type: 'traps', trapId: trapId || undefined })}>Start trap drill</Button>
+        </Card>
+      </div>
+
+      {data.openings.length === 0 && <EmptyState icon={Target} title="No openings" />}
+    </div>
+  );
+}

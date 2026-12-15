@@ -1,10 +1,11 @@
 import {
-  ChartNoAxesCombined, ClipboardCheck, Swords, Target,
+  ChartNoAxesCombined, ClipboardCheck, Swords,
 } from 'lucide-react';
 import { useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { AnalysisPage } from '@/features/analysis/AnalysisPage';
+import { DrillPage } from '@/features/drill/DrillPage';
 import { LearnIndex } from '@/features/learn/LearnIndex';
 import { LessonPage } from '@/features/learn/LessonPage';
 import { LibraryPage } from '@/features/openings/LibraryPage';
@@ -25,7 +26,7 @@ export function App() {
           <Route path="play" element={<ComingSoon title="Play" icon={Swords} phase={6} />} />
           <Route path="learn" element={<LearnIndex />} />
           <Route path="learn/:id" element={<LessonPage />} />
-          <Route path="drill" element={<ComingSoon title="Drill" icon={Target} phase={5} />} />
+          <Route path="drill" element={<DrillPage />} />
           <Route path="openings" element={<LibraryPage />} />
           <Route path="openings/:id" element={<OpeningPage />} />
           <Route path="review" element={<ComingSoon title="Review" icon={ClipboardCheck} phase={7} />} />

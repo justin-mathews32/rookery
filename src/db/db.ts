@@ -1,4 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
+import type { SavedGame } from '@/lib/play/game';
+import type { SrsCard } from '@/lib/srs/scheduler';
 
 export interface SettingsRow {
   id: 'main';
@@ -21,16 +23,59 @@ export interface ActivityRow {
   reviews: number;
 }
 
+export interface DrillSessionRow {
+  id?: number;
+  startedAt: number;
+  finishedAt: number;
+  type: string;
+  title: string;
+  items: number;
+  accuracy: number;
+  linesMastered: number;
+  seconds: number;
+}
+
+export interface MistakeRow {
+  id?: number;
+  openingId: string;
+  /** Half-move number of the position where the mistake happened. */
+  ply: number;
+  wrong: string;
+  correct: string;
+  at: number;
+}
+
 export class RookeryDB extends Dexie {
   settings!: EntityTable<SettingsRow, 'id'>;
   lessonProgress!: EntityTable<LessonProgressRow, 'openingId'>;
   activity!: EntityTable<ActivityRow, 'day'>;
+  srsCards!: EntityTable<SrsCard, 'id'>;
+  drillSessions!: EntityTable<DrillSessionRow, 'id'>;
+  mistakes!: EntityTable<MistakeRow, 'id'>;
+  games!: EntityTable<SavedGame, 'id'>;
 
   constructor() {
     super('rookery');
     // v1: settings only. Later phases add tables with new versions (never edit old ones).
     this.version(1).stores({ settings: 'id' });
     this.version(2).stores({ settings: 'id', lessonProgress: 'openingId', activity: 'day' });
+    this.version(3).stores({
+      settings: 'id',
+      lessonProgress: 'openingId',
+      activity: 'day',
+      srsCards: 'id, openingId, due',
+      drillSessions: '++id, startedAt',
+      mistakes: '++id, openingId, at',
+    });
+    this.version(4).stores({
+      settings: 'id',
+      lessonProgress: 'openingId',
+      activity: 'day',
+      srsCards: 'id, openingId, due',
+      drillSessions: '++id, startedAt',
+      mistakes: '++id, openingId, at',
+      games: '++id, finishedAt, botLevel, openingId',
+    });
   }
 }
 

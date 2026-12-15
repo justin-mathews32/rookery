@@ -52,6 +52,9 @@ export function Board(props: BoardProps) {
   useEffect(() => {
     propsRef.current = props;
   });
+  // Chessground's config merge ignores later changes to a Map, so custom squares live in one stable
+  // Map that we mutate and then redraw.
+  const customRef = useRef(new Map<Key, string>());
   const [promo, setPromo] = useState<{ from: Square; to: Square } | null>(null);
 
   const config = useMemo<Config>(
@@ -64,7 +67,7 @@ export function Board(props: BoardProps) {
       coordinates: showCoordinates,
       viewOnly: false,
       autoCastle: true,
-      highlight: { lastMove: true, check: true, custom: squareClasses },
+      highlight: { lastMove: true, check: true },
       animation: { enabled: animationMs > 0, duration: animationMs },
       movable: {
         free: false,
@@ -76,7 +79,7 @@ export function Board(props: BoardProps) {
       draggable: { enabled: true, showGhost: true },
       drawable: { enabled: true, visible: true, autoShapes: shapes ?? [] },
     }),
-    [fen, orientation, turn, inCheck, lastMove, showCoordinates, squareClasses, animationMs, movable, dests, premove, shapes],
+    [fen, orientation, turn, inCheck, lastMove, showCoordinates, animationMs, movable, dests, premove, shapes],
   );
   const configRef = useRef(config);
   useEffect(() => {
@@ -95,6 +98,7 @@ export function Board(props: BoardProps) {
     if (!host) return;
     const api = Chessground(host, {
       ...configRef.current,
+      highlight: { lastMove: true, check: true, custom: customRef.current },
       movable: {
         ...configRef.current.movable,
         events: {
@@ -136,6 +140,13 @@ export function Board(props: BoardProps) {
     api.set(next);
     // Keep the movable events (set() merges, so these persist) intact.
   }, [config, fen]);
+
+  useEffect(() => {
+    const m = customRef.current;
+    m.clear();
+    squareClasses?.forEach((v, k) => m.set(k, v));
+    apiRef.current?.redrawAll();
+  }, [squareClasses]);
 
   const style = useMemo(() => {
     const theme = getBoardTheme(boardTheme);

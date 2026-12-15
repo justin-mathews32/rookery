@@ -119,7 +119,23 @@ body {
   background-color: rgba(20, 30, 120, 0.4);
 }
 .rk-board cg-board square.wrong {
-  background-color: rgba(229, 72, 77, 0.55);
+  background-color: rgba(229, 72, 77, 0.6);
+}
+.rk-board cg-board square.wrong::after {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: clamp(20px, 6cqw, 48px);
+  font-weight: 900;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  z-index: 3;
+}
+.rk-board cg-board square.good {
+  background-color: rgba(129, 182, 76, 0.55);
 }
 
 /* coordinates on the board edge, coloured against the square beneath */
