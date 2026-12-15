@@ -1,0 +1,44 @@
+export type BoardThemeId = 'green' | 'brown' | 'blue' | 'gray';
+export type PieceSetId = 'cburnett' | 'merida' | 'chessnut' | 'rhosgfx';
+
+export interface BoardTheme {
+  id: BoardThemeId;
+  label: string;
+  light: string;
+  dark: string;
+}
+
+export const BOARD_THEMES: readonly BoardTheme[] = [
+  { id: 'green', label: 'Green', light: '#ebecd0', dark: '#739552' },
+  { id: 'brown', label: 'Brown', light: '#f0d9b5', dark: '#b58863' },
+  { id: 'blue', label: 'Blue', light: '#dee3e6', dark: '#8ca2ad' },
+  { id: 'gray', label: 'Gray', light: '#e2e2e2', dark: '#8a8a8a' },
+];
+
+export const PIECE_SETS: readonly { id: PieceSetId; label: string; credit: string }[] = [
+  { id: 'cburnett', label: 'Classic', credit: 'Colin M.L. Burnett, GPLv2+' },
+  { id: 'merida', label: 'Merida', credit: 'Armando Hernandez Marroquin, GPLv2+' },
+  { id: 'chessnut', label: 'Chessnut', credit: 'Alexis Luengas, Apache 2.0' },
+  { id: 'rhosgfx', label: 'Flat', credit: 'RhosGFX, CC0' },
+];
+
+export function getBoardTheme(id: BoardThemeId): BoardTheme {
+  return BOARD_THEMES.find((t) => t.id === id) ?? BOARD_THEMES[0]!;
+}
+
+/** A 2x2 tile of board squares as an SVG data URI; the board repeats it at 25% size. */
+export function boardBackground(theme: BoardTheme): string {
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2" shape-rendering="crispEdges">` +
+    `<rect width="2" height="2" fill="${theme.dark}"/>` +
+    `<rect width="1" height="1" fill="${theme.light}"/><rect x="1" y="1" width="1" height="1" fill="${theme.light}"/>` +
+    `</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+export const PIECE_CODES = ['wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB', 'bN', 'bP'] as const;
+export type PieceCode = (typeof PIECE_CODES)[number];
+
+export function pieceUrl(set: PieceSetId, code: string): string {
+  return `${import.meta.env.BASE_URL}pieces/${set}/${code}.svg`;
+}

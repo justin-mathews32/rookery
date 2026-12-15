@@ -1,0 +1,68 @@
+# CLAUDE.md — Rookery (chess opening trainer)
+
+Read `PLAN.md` first; it is the source of truth for architecture, schemas and phases. This file holds conventions and commands. Update both if reality diverges from them.
+
+## Project state
+Planning stage until the user approves `PLAN.md`. Do not write application code before that.
+
+## Environment gotchas
+- This Mac had **no Node/npm/brew** when planned. Build and test with a throwaway Node (≥ 22.12, 24 LTS preferred) kept in the session scratchpad; never install system-wide without asking. The user needs Node 24 LTS to run it themselves.
+- Git identity is configured. Commit locally per phase on `main`; **never push** or create a remote without explicit approval.
+- Commit trailer: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+- The project root is `Chess Openings/` (note the space; quote paths).
+
+## Commands (once scaffolded)
+| Command | What |
+|---|---|
+| `npm run dev` | Vite dev server |
+| `npm run build` | Typecheck + production build (`dist/`) |
+| `npm run lint` / `npm run format` | ESLint / Prettier |
+| `npm run typecheck` | `tsc -b --noEmit` |
+| `npm test` | Vitest (includes repertoire validation) |
+| `npm run test:e2e` | Playwright smoke tests + screenshots to `screenshots/` |
+| `npm run build:data` | Catalog → repertoire validation → frequencies → videos |
+| `npm run build:data -- --only=openings` | One pipeline step |
+
+## Conventions
+- TypeScript **strict**; `no-explicit-any` is an error in `src/lib`, `src/engine`, `src/data`. Prefer `unknown` + type guards.
+- Aliases: `@/` → `src/`, `@scripts/` → `scripts/`.
+- **Pure logic in `src/lib/`** (no React/DOM imports): review classifier, accuracy, SRS, tree traversal, chess helpers. Everything there has unit tests.
+- Engine: all Stockfish access goes through `EngineService`. Never `postMessage` to the worker from components. Scores are stored from **White's point of view**.
+- Board: all board UI goes through `components/board/Board.tsx` (Chessground wrapper). Chessground is imperative; sync it from props, don't re-create it.
+- State: Zustand stores in `src/stores`; persisted data goes through `src/db` (Dexie) repositories only.
+- Styling: Tailwind utilities + tokens in `src/styles/theme.css` (`@theme`). No hard-coded hex values in components.
+- Annotations are written for a 500–1000 player: short, concrete, any jargon explained in one line.
+- Components: function components, named exports, one component per file, feature code stays inside `src/features/<mode>`.
+- Prettier is the formatter; don't hand-format.
+
+## Hard rules (from the brief)
+1. **Never fabricate chess content.** Every curated move is validated by chess.js at build time; build fails on illegal moves. Frequencies and videos come only from script output.
+2. **Never invent video IDs or URLs.** Embeds use IDs from `gotham-videos.json` or `video-overrides.json` only.
+3. **No runtime calls to Lichess or YouTube APIs.** Scripts only. Embeds load on click via `youtube-nocookie.com`.
+4. **Never commit secrets.** `.env` is git-ignored; keep `.env.example` current (`LICHESS_TOKEN`, `YOUTUBE_API_KEY`).
+5. **Don't use chess.com's name, logo, sounds, pieces or other assets.** Layout/interaction style only.
+6. Stockfish is GPL-3.0: keep `public/engine/Stockfish-Copying.txt`; the README must note the source-availability obligation. The app is GPL-3.0-or-later.
+7. Ask before adding paid services, backends or large dependencies beyond the PLAN's stack.
+8. If a library behaves differently from the plan, follow the real behavior and note it in `PLAN.md` §0.
+
+## Phase protocol
+At the end of every phase: `npm run lint && npm run typecheck && npm test`, start the dev server, run Playwright and **look at the screenshots**, commit, then report (works / next / what the user must do). Don't start the next phase until the report is given.
+
+## Folder map
+```
+public/    engine/ pieces/ sounds/ avatars/
+scripts/   data pipelines (build-openings, build-repertoire, fetch-frequencies, fetch-gotham-videos, sanity-engine-report, make-sounds)
+src/app/        app root, routes
+src/components/ board/ layout/ ui/
+src/engine/     EngineService, UCI parser, bots
+src/features/   play learn drill review analysis openings progress settings videos
+src/lib/        pure logic: review/ srs/ tree/ chess/
+src/data/       types, repertoire/*.rep, generated JSON
+src/db/         Dexie schema + repositories
+src/stores/     Zustand stores
+tests/          unit/ e2e/
+screenshots/    per-phase Playwright output
+```
+
+## Repertoire authoring
+`src/data/repertoire/*.rep` is the human-edited source; `repertoire.json` is generated (committed). Syntax is documented at the top of the first `.rep` file once Phase 3 defines it. After editing: `npm run build:data -- --only=repertoire`. A failing build means a move is illegal or ambiguous; fix the line, don't loosen the validator.

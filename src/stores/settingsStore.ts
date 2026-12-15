@@ -1,0 +1,96 @@
+import { create } from 'zustand';
+import { db } from '@/db/db';
+import type { BoardThemeId, PieceSetId } from '@/lib/themes';
+
+export interface Settings {
+  boardTheme: BoardThemeId;
+  pieceSet: PieceSetId;
+  sound: boolean;
+  volume: number;
+  showEvalBar: boolean;
+  showCoordinates: boolean;
+  /** Piece animation duration in ms; 0 turns animation off. */
+  animationMs: number;
+  sidebarCollapsed: boolean;
+  showEngineLines: boolean;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  boardTheme: 'green',
+  pieceSet: 'cburnett',
+  sound: true,
+  volume: 0.7,
+  showEvalBar: true,
+  showCoordinates: true,
+  animationMs: 180,
+  sidebarCollapsed: false,
+  showEngineLines: true,
+};
+
+const LS_KEY = 'rookery.settings.v1';
+
+function readLocal(): Settings {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) };
+  } catch {
+    /* storage unavailable */
+  }
+  return DEFAULT_SETTINGS;
+}
+
+interface SettingsState extends Settings {
+  set: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
+  reset: () => void;
+}
+
+function pick(s: SettingsState): Settings {
+  return {
+    boardTheme: s.boardTheme,
+    pieceSet: s.pieceSet,
+    sound: s.sound,
+    volume: s.volume,
+    showEvalBar: s.showEvalBar,
+    showCoordinates: s.showCoordinates,
+    animationMs: s.animationMs,
+    sidebarCollapsed: s.sidebarCollapsed,
+    showEngineLines: s.showEngineLines,
+  };
+}
+
+function persist(s: Settings): void {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(s));
+  } catch {
+    /* ignore */
+  }
+  db.settings.put({ id: 'main', data: { ...s } }).catch(() => undefined);
+}
+
+export const useSettings = create<SettingsState>((set, get) => ({
+  ...readLocal(),
+  set: (key, value) => {
+    set({ [key]: value } as Partial<SettingsState>);
+    persist(pick(get()));
+  },
+  reset: () => {
+    set({ ...DEFAULT_SETTINGS });
+    persist(DEFAULT_SETTINGS);
+  },
+}));
+
+/** Restore settings from IndexedDB when localStorage was cleared. */
+export async function hydrateSettings(): Promise<void> {
+  try {
+    // localStorage is written synchronously, so when it has data it is at least as new as IndexedDB.
+    if (localStorage.getItem(LS_KEY)) return;
+  } catch {
+    /* fall through to IndexedDB */
+  }
+  try {
+    const row = await db.settings.get('main');
+    if (row) useSettings.setState({ ...(row.data as Partial<Settings>) });
+  } catch {
+    /* IndexedDB unavailable: keep localStorage values */
+  }
+}

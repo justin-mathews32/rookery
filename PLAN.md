@@ -1,0 +1,320 @@
+# PLAN.md — Rookery (working name)
+
+A local-first chess opening trainer for 500–1000 rated players. Learn → Drill → Play → Review, with a chess.com-style layout and feel (layout and interaction only; no chess.com name, assets or code).
+
+> Status: **PLAN — awaiting approval. No application code has been written.**
+> "Rookery" is a placeholder name (original, not a trademark I could find). Say the word and I'll rename it.
+
+---
+
+## 0. What I verified before planning (and what it changed)
+
+Checked on 2026-12-15 against the npm registry, GitHub and the live APIs.
+
+| Item | Finding | Effect on the plan |
+|---|---|---|
+| Node.js | **Not installed** on this Mac (no Node, npm, brew). Vite 8 needs Node ≥ 20.19 / 22.12; Vitest 5 needs ≥ 22.12 / 24 / 26. | I'll use a throwaway Node in my scratchpad to build and test (same as the cookbook project). **You need Node 22.12+ (24 LTS recommended) from nodejs.org to run `npm run dev` yourself.** |
+| TypeScript | Latest is 7.0.2, but `typescript-eslint` 8.76 only supports `<6.1.0`. | **Pin TypeScript to the newest 6.0.x** (exact version confirmed at scaffold). Revisit when typescript-eslint catches up. |
+| Lichess Opening Explorer | `explorer.lichess.ovh` returns **401 without a token** (the prompt said to check this). | Frequency script needs `LICHESS_TOKEN` in `.env` (free personal API token, no scopes). **I need this from you before the frequency step in Phase 3.** Until then the app works with frequencies absent (see §6.3), never invented. |
+| Stockfish | `stockfish@19.0.2`, GPL-3.0. Ships `lite-single` (1.7 MB, no threads, no COOP/COEP), `lite` (threads), `single` (94 MB), full (94 MB), asm.js. | Default = `stockfish-19-lite-single.{js,wasm}`. The prompt calls this "lite"; in this package the threaded one is called `lite`, so naming differs and I'll follow the package. |
+| chess-openings dataset | `a.tsv`–`e.tsv` on `master`, columns `eco, name, pgn` (CC0). `dist/` (with `uci`, `epd`) is *not* in the repo; it is built with Python. | Parse the `pgn` column with chess.js and derive the EPD myself. No Python dependency. |
+| Board library | `react-chessboard` 5.12 (MIT) vs `@lichess-org/chessground` 10.5 (GPL-3.0+). | **Chessground** — see D2. |
+| Piece set | Lichess `cburnett` = Colin M.L. Burnett, GPLv2+ (per lila COPYING.md). | OK to ship with attribution; app is GPL-3.0-or-later anyway (D3). Re-confirm license text at copy time. |
+| Playwright | 1.66; downloads ~300 MB of browsers to `~/Library/Caches/ms-playwright`. | Needed for smoke tests and screenshots. One-time download. |
+
+### Deviations / notes found while building
+- **Phase 1**: TS 6 deprecates `baseUrl`; path aliases use `./`-relative `paths` only. Engine files are copied from `node_modules/stockfish` by `scripts/copy-engine.mjs` (postinstall) and renamed `stockfish-lite-single.{js,wasm}` (the worker finds the `.wasm` next to its own `.js` URL). Settings: localStorage is authoritative, IndexedDB is the backup (avoids a write race on quick reloads). Ref-writes during render are forbidden by `eslint-plugin-react-hooks` 7, so Board syncs refs in effects.
+
+---
+
+## 1. Decisions (ADR-lite)
+
+| # | Decision | Why |
+|---|---|---|
+| D1 | Vite 8 + React 19 + TypeScript 6 (strict) + Tailwind 4 (`@tailwindcss/vite`, CSS-first `@theme` tokens) + Zustand 5 + chess.js 1.4 + Dexie 4 + Vitest 5 + Playwright. Versions are exact-pinned after the scaffold install. | Current stable at planning time; the prompt's stack. |
+| D2 | **Board = Chessground**, wrapped in one React component `<Board>`. | Built-in: drag + click-to-move, legal-move dots, capture rings, last-move + check highlighting, 150–200 ms animation, right-click arrows/circles, premoves, coordinates, and it is what makes Lichess feel native. `react-chessboard` v5 would need custom work for several of these. Cost: it is imperative (not declarative), so the wrapper owns one `Api` instance and syncs it from props. Promotion picker is mine (Chessground has none). |
+| D3 | **The app is licensed GPL-3.0-or-later.** | Stockfish (GPLv3), Chessground (GPL-3.0+), and cburnett pieces (GPLv2+) already require it. README states that distributing the build requires source availability. |
+| D4 | Persistence = **Dexie** (IndexedDB). Settings are also mirrored to `localStorage` so the theme applies before first paint. | Typed tables and indexes (SRS due-date queries) are easier in Dexie than idb-keyval. |
+| D5 | Routing = **react-router-dom 7 with `HashRouter`**. | GitHub Pages has no SPA fallback; hash routes need no server config. *This is a dependency beyond the listed stack; veto it and I'll hand-roll a tiny hash router.* |
+| D6 | Icons = **lucide-react** (ISC). Mini boards are drawn by my own small SVG component (no extra library). | Consistent icon set; ~tree-shaken. *Also beyond the listed stack; easy to drop.* |
+| D7 | Engine: **single-threaded lite NNUE in a module-less Web Worker** (the `.js` file *is* the worker). Optional "Strong engine" setting: full-single (94 MB) loaded locally only, never deployed (GitHub Pages file limit is 100 MB and the download is too heavy); multi-thread lite only when `crossOriginIsolated`. | Matches the prompt. Caveat: COOP/COEP headers (needed for threads) would also block cross-origin YouTube iframes, so the dev server only sends them behind `VITE_ISOLATED=1`, and video embeds fall back to "Open on YouTube" links when isolated. |
+| D8 | Generated data (`openings.json`, `frequencies.json`, `gotham-videos.json`) is **committed**; `.env` and raw API caches with tokens are not. | `npm run dev` and the Pages build work with no API keys. `npm run build:data` refreshes. |
+| D9 | No runtime network calls except loading YouTube iframes on click (youtube-nocookie). Lichess and YouTube APIs are called only from `scripts/`. | Prompt guardrail. Embeds load only after a click on the thumbnail (privacy + performance). |
+| D10 | Mini-boards, move list, eval bar etc. are all fed by one `Position` model: `{ fen, san, from, to, ply }[]` derived from chess.js, so Learn, Drill, Play, Review and Analysis share the same board column. | Avoids five slightly different board implementations. |
+| D11 | I commit after each phase to a local git repo (`git init` in phase 1, branch `main`). **I will not push anywhere** without you asking. Git identity is already configured on this machine. | Guardrail: outward-facing actions need approval. |
+
+---
+
+## 2. Architecture
+
+```
+┌────────────── React UI (features/*) ──────────────┐
+│  AppShell ─ Sidebar │ BoardColumn │ RightPanel     │
+└────────┬───────────────────┬───────────────────────┘
+         │ Zustand stores    │ hooks
+   ┌─────▼──────┐     ┌──────▼────────┐    ┌─────────────┐
+   │ gameStore  │     │ useEngine()   │    │ db (Dexie)  │
+   │ settings   │     └──────┬────────┘    │ progress,   │
+   │ learn/drill│            │             │ games, srs  │
+   └────────────┘     ┌──────▼────────┐    └─────────────┘
+                      │ EngineService │  (main thread, typed, queue)
+                      └──────┬────────┘
+                             │ postMessage (UCI strings)
+                      ┌──────▼────────┐
+                      │ stockfish.js  │  Web Worker + WASM
+                      └───────────────┘
+```
+
+Core rules:
+- **Pure logic is framework-free and unit-tested**: `src/lib/` (classifier, accuracy, srs, tree, bots, pgn helpers). No React or DOM imports there.
+- **One chess.js instance per "game session"**, owned by a store; the board gets `fen`, `lastMove`, `check`, `dests` (legal moves map) as props.
+- **Engine never touches the UI thread**: the worker does the search; `EngineService` parses and throttles `info` lines (≤ 10 UI updates/s) with `requestAnimationFrame` batching.
+
+### 2.1 EngineService (typed, queued, cancellable)
+
+```ts
+interface SearchRequest {
+  id: number; fen: string; multiPv: number;
+  limit: { depth?: number; movetime?: number; nodes?: number };
+  options?: Partial<EngineOptions>;          // Skill Level, UCI_Elo, ...
+  onInfo?: (lines: PvLine[]) => void;        // throttled
+}
+interface SearchResult { id: number; bestMove: string; ponder?: string; lines: PvLine[]; cancelled: boolean }
+interface PvLine { multipv: number; depth: number; score: {kind:'cp'|'mate', value:number}; pv: string[]; nodes?: number; nps?: number }
+
+class EngineService {
+  init(): Promise<EngineInfo>;               // loads worker, sends uci/isready, reads option ranges
+  search(req: SearchRequest): Promise<SearchResult>;  // queued, one at a time
+  cancel(id?: number): void;                 // sends `stop`, resolves current search as cancelled
+  setOptions(o: Partial<EngineOptions>): void;
+  newGame(): void;                           // ucinewgame + isready
+  dispose(): void;
+}
+```
+- **Command queue**: every request waits for `readyok` after `stop`, so a stale search can never write results into a newer one (`bestmove` is matched to the active request id).
+- **Parser**: `info depth … multipv … score cp|mate … pv …` and `bestmove … ponder …`. Scores are normalized to the **White** point of view (UCI reports side-to-move).
+- **Debounce**: Analysis/Learn hooks call `search` only after the position has been stable for 150 ms; any new position cancels the old search.
+- **Capabilities probe**: after `uci`, read `option name UCI_Elo … min … max …` and `Skill Level` to build bots from the *real* range (prompt asks to verify the ~1320 floor).
+- **Unit-testable without a browser**: the worker is behind a `WorkerLike` interface; tests inject a fake that replays UCI transcripts.
+
+### 2.2 Bots (Phase 6)
+
+Level config: `{ name, approxElo, skill?, uciElo?, movetimeMs, depth, multiPv, temperature, blunderRate, maxCpLoss }`.
+- ≥ ~1400 levels: `UCI_LimitStrength` + `UCI_Elo` (clamped to the build's reported range).
+- Below the floor (400, 600, 800, 1000, 1200): `Skill Level` 0–~8, small `movetime`/depth, **MultiPV 4–5**, then choose with a **softmax over centipawn loss** (temperature per level) plus a small level-dependent chance to take a "natural" mistake (a move within `maxCpLoss` of best, never a random hanging-queen blunder). Mistake chance rises in sharp positions and when the clock is low.
+- Bots follow book for the first N plies (random choice weighted by explorer frequency) so openings are met realistically.
+- `selectBotMove(candidates, level, rng)` is a pure function with a seeded RNG → deterministic tests (e.g. at level 400 the best move is chosen less often than at level 1500 over 2,000 seeded samples; it never picks a move losing more than `maxCpLoss`).
+- **Honesty note**: labels are *approximate*. I can test that the ladder is monotonic (bot-vs-bot match results) but cannot calibrate to chess.com ratings; the UI will say "≈".
+
+---
+
+## 3. Data schemas
+
+```ts
+// src/data/types.ts  (shared by scripts/ and app)
+type Side = 'white' | 'black';
+type StyleTag = 'aggressive' | 'solid' | 'trappy' | 'positional';
+type Difficulty = 1 | 2 | 3;
+
+interface Arrow { from: string; to: string; color?: 'green'|'red'|'blue'|'yellow' }
+
+interface TreeNode {
+  san: string;            // move leading INTO this node ('' for root)
+  fen: string;            // position AFTER the move (filled by build script; validated)
+  comment: string;        // plain-language "why" (≤ ~200 chars, no unexplained jargon)
+  plan: string;           // "what to do from here"
+  arrows: Arrow[];
+  frequency?: number;     // 0..1 share among siblings at the target rating band; absent if no explorer data
+  frequencyGames?: number;// sample size, so tiny samples can be hidden
+  isMainLine: boolean;
+  trap?: string;          // trap id if a known trap can start here (Trap alert badge)
+  children: TreeNode[];
+}
+
+interface Opening {
+  id: string; name: string; eco: string; side: Side;
+  category: 'e4-open'|'e4-vs-1e4'|'d4'|'flank'|'gambit'|'defense-vs-1e4'|'defense-vs-1d4'|'anti-threat'|'trap';
+  difficulty: Difficulty; tags: StyleTag[];
+  summary: string; keyIdeas: string[]; pawnStructureNote: string; commonMistakes: string[];
+  traps: TrapRef[];       // ids into traps table
+  videos: string[];       // always empty in curated source; resolved at build from gotham-videos + overrides
+  tree: TreeNode;
+}
+
+interface Trap { id: string; name: string; side: Side /* who springs it */; moves: string /* SAN line */; explanation: string; fenStart: string }
+
+// Catalog (Lichess dataset), produced by scripts/build-openings.ts
+interface CatalogEntry { eco: string; name: string; pgn: string; epd: string; ply: number }
+
+// Videos (YouTube API output, never hand-written)
+interface GothamVideo { id: string; title: string; publishedAt: string; thumbnail: string }
+// video-overrides.json: { pin: { [openingId]: string[] }, remove: { [openingId]: string[] } }
+```
+
+Curated content is authored in a compact text DSL (`src/data/repertoire/*.rep`, one file per family) such as:
+
+```
+@opening italian-game  white  eco:C50  diff:1  tags:solid,trappy
+1. e4 e5            ! Take the centre and open lines for the bishop and queen.
+2. Nf3 Nc6          ? Their natural replies. [60%] [Nc6]
+3. Bc4              ! Aims at f7, the weakest square near Black's king.
+  3... Bc5 {main}   -> Giuoco Piano …
+  3... Nf6          -> Two Knights …
+```
+The build script expands the DSL into `TreeNode`s, fills FENs, and **fails the build on any illegal or ambiguous move**. (Final syntax is nailed down in Phase 3 and documented in CLAUDE.md.) A JSON/TS authoring format is the fallback if the DSL proves awkward.
+
+### IndexedDB (Dexie) tables
+`settings` (singleton) · `srsCards` (`lineId`, `openingId`, `due`, `ease`, `interval`, `reps`, `streak`, `lapses`, `lastGrade`) · `drillSessions` · `games` (PGN, result, bot level, opening id, timestamps, optional review summary) · `reviews` (per-game move classifications, so review is cached) · `activity` (per-day counts for the streak) · `mistakeStats` (openingId + ply + count). Versioned schema with Dexie migrations from day one.
+
+---
+
+## 4. Opening data pipeline (`npm run build:data`)
+
+1. `scripts/build-openings.ts` — download `a–e.tsv` → parse PGN with chess.js → `src/data/catalog.json` (+ an `epd → entry` index for Book detection and Explorer). Pinned to a commit SHA recorded in the output for reproducibility.
+2. `scripts/build-repertoire.ts` — parse `.rep` files → validate every move with chess.js → emit `src/data/repertoire.json`. **Exits non-zero** on any illegal move, duplicate sibling, missing FEN transition, or unknown trap id. Also runs in `npm test`.
+3. `scripts/fetch-frequencies.ts` — for each opponent-to-move node in the curated trees, query the Explorer (`/lichess`, `speeds=blitz,rapid,classical`, `ratings` per §6.3, `moves=8`), cache raw responses by `(fen, ratings)` in `scripts/cache/explorer.json`, honor 429 with a 60 s back-off, strictly 1 request at a time. Writes `src/data/frequencies.json`. Also reports **curated trees that omit a reply with > 10% share**, so I can add the missing branch.
+4. `scripts/fetch-gotham-videos.ts` — YouTube Data API v3 exactly as specified (`channels.list forHandle=GothamChess` → uploads playlist → `playlistItems.list`; **no `search.list`**). Writes `src/data/gotham-videos.json`, then builds `video-matches.json` by fuzzy title matching against opening names and aliases; `video-overrides.json` is hand-editable and wins.
+5. `scripts/sanity-engine-report.ts` (report-only, never fails) — runs the lite engine over main-line nodes and lists moves where the engine eval swings > 1.5 pawns, so I catch annotation claims that are tactically wrong. Gambits (Danish, Halloween, Jerome, Englund) are expected to show swings and are flagged "intentional".
+
+**Content honesty**: lines are validated for *legality* by chess.js and checked for *soundness* by the engine report; the written explanations are my own, at a 500–1000 level. I'll mark anything I'm unsure of rather than assert it, and I'd suggest you spot-check a few openings you know well.
+
+---
+
+## 5. Game Review rules (one module: `src/lib/review/`)
+
+- **Win probability** `winPct(cp) = 50 + 50 * (2 / (1 + exp(-0.00368208 * cp)) − 1)` (Lichess). Mate → 100/0.
+- **Move accuracy** `103.1668 * exp(−0.04354 * (winBefore − winAfter)) − 3.1669` (+1 uncertainty bonus, clamped 0–100). **Game accuracy** = mean of the volatility-weighted mean and the harmonic mean over a sliding window, per Lichess. A code comment states chess.com's formula is proprietary.
+- **Drop** = `winPct(best, mover POV) − winPct(played, mover POV)`.
+- Grades in the order: **Book** (position's EPD is in the catalog, and we're still in the opening) → **Brilliant** → **Great** → **Best** (played = engine #1) → by drop: Excellent < 2, Good < 5, Inaccuracy 5–10, Mistake 10–20, Blunder > 20. **Miss** overrides Good/Inaccuracy/Mistake when the opponent's previous move was a Mistake/Blunder (drop ≥ 10) *and* the best reply would have recovered ≥ 10 points *and* the player didn't.
+- **Great**: top move, and the 2nd-best MultiPV line is ≥ 15 win-prob points worse (an "only move"), or it is a tactic that turns a losing/equal position into a better one.
+- **Brilliant**: best or within 2 points of best, a sound sacrifice (net material after the engine PV settles is ≥ 2 points lower than before, and the sacrificed piece isn't simply recaptured within the PV), the mover is not already winning (win% before < 85) and not still losing after.
+- Needs MultiPV ≥ 2 at default depth 16 (configurable). Estimated cost on a laptop with lite-single: roughly 1–3 s per position → a 40-move game in 1–2 min with a progress bar and cancel. Results cached in `reviews`.
+- All rules are table-driven and covered by tests with hand-built `(cp, multipv)` fixtures, including edge cases (mate scores, equal positions, forced single legal move).
+
+## 6. Other logic
+
+### 6.1 SRS (SM-2 style)
+Card = one **leaf line from your side's perspective** (opening + path). Grade 0–5 derived from the run: perfect = 5, hints/one retry = 3–4, mistakes = 1–2, failed = 0. Standard SM-2: ease ≥ 1.3, intervals 1 → 6 → `interval × ease`, lapses reset reps. Pure function `schedule(card, grade, now)`; "Due today" queue = `due ≤ end of today` across openings.
+
+### 6.2 Opening tree traversal
+Helpers for: path breadcrumb, sibling options with frequency, weighted random reply (seeded RNG), enumerating leaf lines, finding a node by FEN/EPD (for transposition matches), and "left book" detection.
+
+### 6.3 Rating-band mapping (documented in README and `scripts/config.ts`)
+You said Lichess runs several hundred points above chess.com at this level. I'll use Explorer buckets **1000 and 1200** (Lichess 1000–1399) as the proxy for chess.com **~500–1000**, and make it a one-line config change (adding 1400 is an option). It's a judgment call and I'll state it as an assumption, not a measured conversion. Frequencies for a node with fewer than ~50 games are omitted instead of shown.
+
+---
+
+## 7. Routes and components
+
+Routes (hash): `/play` `/learn` `/learn/:openingId` `/drill` `/openings` `/openings/:id` `/review` `/review/:gameId` `/analysis` `/progress` `/settings`.
+
+```
+App
+└─ AppShell
+   ├─ Sidebar (collapsible; nav items; due-today badge)
+   ├─ <Outlet/> route pages
+   │   └─ ThreeColumnLayout   (stacks below ~900px)
+   │       ├─ BoardColumn
+   │       │   ├─ PlayerCard (top)   avatar · name · rating · captured pieces · +material · Clock
+   │       │   ├─ EvalBar + Board (Chessground wrapper, PromotionPicker, arrows, coords)
+   │       │   └─ PlayerCard (bottom)
+   │       └─ RightPanel (380–420px)
+   │           ├─ Tabs (per feature)
+   │           ├─ MoveList (numbered rows, current highlighted, click to jump)
+   │           ├─ EngineLines (top 3, toggle)
+   │           └─ ControlsBar (⏮ ◀ ▶ ⏭ · flip · settings)
+   └─ ToastHost · Modal host · SkeletonLoaders
+```
+Feature folders: `features/play` (setup, game, result modal) · `features/learn` (TheirOptions, Breadcrumb, TrapAlert, SummaryCard) · `features/drill` (session, due queue, summary) · `features/review` (progress, EvalGraph, classification badges, key moments, Retry) · `features/analysis` · `features/openings` (library, detail, Explorer tab, tree view) · `features/progress` · `features/settings` · `features/videos` (VideoCard, embed, search fallback).
+
+Keyboard: ←/→ step, ↑/↓ start/end, `F` flip, `Esc` close modal; every control has a focus ring and `aria-label`.
+
+---
+
+## 8. Visual design tokens (Tailwind `@theme`)
+
+`--bg #312e2b` · `--panel #262421` · `--panel-2 #2b2926` · `--text #f5f5f4` · `--muted #a8a29e` · `--accent #81b64c` (primary green buttons) · board green `#ebecd0 / #739552`, plus brown, blue, gray themes · last-move `rgba(255,255,0,.4)` · check glow radial red · classification colors (Brilliant teal, Great blue, Best green, Excellent light green, Good muted green, Book brown, Inaccuracy yellow, Mistake orange, Miss pink-red, Blunder red). Contrast checked with a script in the polish phase. Own app name, own logo (simple SVG rook), own avatars (SVG/initials).
+
+**Sounds**: I'll synthesize short move/capture/check/castle/promote/game-end sounds myself with a small WebAudio-offline render script (`scripts/make-sounds.ts` → WAV → committed in `public/sounds/`), so they are original and CC0, with no download or license risk. Played via WebAudio buffers (low latency).
+
+**Pieces**: Lichess `cburnett` SVGs (GPLv2+), attribution in README and an in-app About/Credits section. Optionally one more openly licensed set (e.g. `chessnut`, Apache-2.0) so the "piece set picker" has a real choice; license re-confirmed before copying.
+
+---
+
+## 9. Quality plan
+
+- **Vitest**: classifier, accuracy math, SRS, tree traversal, bot selection, engine UCI parser/queue (fake worker), data validation (all curated lines legal, FENs match, trap ids resolve, schema shape, no duplicate siblings).
+- **Playwright**: one smoke spec per mode (Play, Learn, Drill, Review, Analysis, Openings, Progress, Settings) + screenshots at 1440×900 and 390×844 saved to `screenshots/phase-N/`; I view them to check the visual result. Real Stockfish runs in headless Chromium for engine tests.
+- **Perf**: scrubbing moves debounces analysis and cancels stale searches (tested via fake-worker call logs and measured with a Playwright trace); no engine message handling on the main thread beyond parsing.
+- **A11y**: keyboard-only pass, focus rings, `aria-label`s, and an automated contrast check of the token palette.
+- Every phase ends with: `npm run lint`, `npm run typecheck`, `npm test`, dev server running, Playwright screenshots, a local git commit, and a short report.
+
+---
+
+## 10. Folder map
+
+```
+Chess Openings/
+├─ PLAN.md  CLAUDE.md  README.md  LICENSE(GPL-3.0)  .env.example  .gitignore
+├─ index.html  vite.config.ts  tsconfig*.json  eslint.config.js  .prettierrc  playwright.config.ts
+├─ public/
+│  ├─ engine/      stockfish-19-lite-single.{js,wasm}  Stockfish-Copying.txt
+│  ├─ pieces/      cburnett/*.svg  + LICENSES
+│  ├─ sounds/      *.wav (self-made)
+│  └─ avatars/
+├─ scripts/        build-openings.ts build-repertoire.ts fetch-frequencies.ts fetch-gotham-videos.ts
+│                  sanity-engine-report.ts make-sounds.ts config.ts  cache/
+├─ src/
+│  ├─ app/         App.tsx routes.tsx providers
+│  ├─ components/  board/ layout/ ui/ (Button, Modal, Toast, Skeleton, Tabs)
+│  ├─ engine/      EngineService.ts uci.ts bots.ts useEngine.ts
+│  ├─ features/    play learn drill review analysis openings progress settings videos
+│  ├─ lib/         review/ srs/ tree/ chess/ (pure, tested)
+│  ├─ data/        types.ts repertoire/*.rep catalog.json repertoire.json frequencies.json
+│  │               gotham-videos.json video-overrides.json video-matches.json
+│  ├─ db/          schema.ts (Dexie)  repositories
+│  ├─ stores/      settingsStore gameStore ...
+│  └─ styles/
+├─ tests/          unit/ e2e/
+└─ screenshots/    phase-1/ …
+```
+Path aliases: `@/*` → `src/*`, `@scripts/*` → `scripts/*`. `no-explicit-any` is an error in `src/lib`, `src/engine`, `src/data`.
+
+---
+
+## 11. Phase checklist
+
+Each phase ends with lint ✅ typecheck ✅ tests ✅ dev server ✅ screenshots ✅ commit ✅ report.
+
+- [x] **Phase 1 (done) — Scaffold, shell, board.** Toolchain (scratchpad Node), Vite/TS/Tailwind/ESLint/Prettier/Vitest/Playwright, `git init`. App shell + sidebar + theme tokens. `<Board>` with drag + click-to-move, dots/capture rings, last-move + check highlight, promotion picker, arrows/right-click, coords, flip, animation speed. Move list, controls bar, keyboard nav, captured pieces/material. Settings (board theme, piece set, sound, coords, eval-bar toggle, animation) persisted via Dexie. Self-made sounds. Skeletons, toasts, empty states.
+  *Exit*: free play against yourself is smooth; settings persist across reload; mobile layout stacks.
+- [ ] **Phase 2 — Engine + analysis board.** `EngineService`, UCI parser tests, worker wiring, eval bar (animated, `M3`), engine lines (MultiPV 3, toggle), debounced analysis, cancel stale, Analysis page with FEN/PGN import/export and position setup. Verify real option ranges (UCI_Elo floor).
+  *Exit*: stepping through a PGN keeps 60 fps and shows correct evals; Playwright test sees a real `bestmove`.
+- [ ] **Phase 3 — Data pipeline, repertoire, Library/Explorer.** Catalog build, `.rep` DSL + validator (fail on illegal moves), **35–45 openings** per the prompt's list incl. trap table, Library (search, filters, mini boards, mastery ring placeholders), Opening page, Explorer tab. Frequencies script written and run **if you've supplied `LICHESS_TOKEN`**; otherwise UI hides bars and the report says so.
+  *Exit*: `npm run build:data` and the validation test pass; every listed opening/trap is present; engine sanity report reviewed.
+- [ ] **Phase 4 — Learn.** Line stepper, arrows, "why"/plan, "Their options" with frequency bars, branch navigation, breadcrumb + go-back-to-branch, Trap alert + step-through, eval/top-line with hide toggle, summary card.
+- [ ] **Phase 5 — Drill.** Weighted opponent replies, wrong-move handling (undo, red X, one-line reason, arrow, must replay), SM-2 scheduling in Dexie, Due-today queue, drill types (single, all-White, all-Black, random position, traps), session summary.
+- [ ] **Phase 6 — Play vs Engine.** Setup screen, 9 bot levels, book-follow, clocks (10+0, 5+3, 3+2), premoves, hints, takebacks, eval toggle, resign/draw offer, leaving-book notice, result modal, history. Bot ladder test.
+- [ ] **Phase 7 — Game Review.** Review engine pass with progress + cancel, classifier module + tests, accuracy, eval graph, counts, key moments, show-best, Retry.
+- [ ] **Phase 8 — Videos.** YouTube script (needs `YOUTUBE_API_KEY`), fuzzy matcher + overrides, VideoCard with click-to-load nocookie embed, search fallback links, Learn sidebar integration. With no key, UI ships in its "no match → search link" state.
+- [ ] **Phase 9 — Progress, polish, deploy.** Dashboard (streak, due, mastery rings/heatmap, bot record, worst openings), responsive and a11y pass, contrast check, README (setup, scripts, data sources, licenses, Stockfish GPL note), GitHub Pages workflow (`base` from repo name; **not pushed** until you say so).
+
+---
+
+## 12. What I need from you
+
+| When | What | If missing |
+|---|---|---|
+| **Now** | Approve this plan (or tell me what to change). | I stop here. |
+| **Now / before running it yourself** | Install **Node 24 LTS** (nodejs.org). I don't need it to build, but you do for `npm run dev`. | I build with a throwaway Node; you can't run it yet. |
+| **Phase 3** | A free **Lichess personal API token** (lichess.org → Preferences → API access tokens, no scopes) as `LICHESS_TOKEN` in `.env`. | Frequency bars are hidden, and drill/learn use authored order and uniform weights. Never invented. |
+| **Phase 8** | A **YouTube Data API v3 key** as `YOUTUBE_API_KEY` in `.env`. | No videos are matched; every opening shows the search link. |
+| **Phase 9** | A GitHub repo name and your OK before anything is pushed. | Deploy config is written but nothing is published. |
+
+## 13. Risks
+
+1. **Content volume** (35–45 openings × branching trees × annotations) is the largest single effort; Phase 3 will be big. The DSL plus validation keeps it correct, but the writing is mine and deserves your spot-check.
+2. **Bot realism below ~1300** is heuristic. I'll tune and test for monotonic strength, not claim exact Elo.
+3. **Brilliant/Great detection** is inherently approximate (chess.com's is proprietary). Rules above are documented and tested, but expect disagreements with chess.com on some moves.
+4. **Toolchain churn**: Vite 8 / Tailwind 4 / TS 6 are new to me in practice. I'll read installed typings and docs at each step and record deviations here.
+5. **Local-only Node** in my scratchpad can be cleared by a reboot; if so I re-download it. Nothing in the project depends on it.

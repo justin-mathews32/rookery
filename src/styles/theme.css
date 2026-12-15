@@ -1,0 +1,192 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: #312e2b;
+  --color-panel: #262421;
+  --color-panel-2: #2b2926;
+  --color-raise: #3a3733;
+  --color-line: #44403c;
+  --color-ink: #f5f5f4;
+  --color-muted: #a8a29e;
+  --color-accent: #81b64c;
+  --color-accent-hover: #95c961;
+  --color-accent-ink: #1a1917;
+  --color-danger: #e5484d;
+  --color-warn: #f0b429;
+  --color-info: #5b9bd5;
+
+  --color-cls-brilliant: #1bb3a4;
+  --color-cls-great: #5b8bb2;
+  --color-cls-best: #81b64c;
+  --color-cls-excellent: #96bc4b;
+  --color-cls-good: #a3b18a;
+  --color-cls-book: #a88865;
+  --color-cls-inaccuracy: #f7c631;
+  --color-cls-mistake: #e58f2a;
+  --color-cls-miss: #ee6b6e;
+  --color-cls-blunder: #ca3431;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --breakpoint-desk: 900px;
+  --shadow-card: 0 2px 10px rgb(0 0 0 / 0.28);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Board (Chessground) ---------- */
+
+.rk-board {
+  --coord-on-light: rgba(60, 60, 55, 0.85);
+  --coord-on-dark: rgba(255, 255, 255, 0.85);
+}
+
+.rk-board cg-board {
+  background-image: var(--board-bg);
+  background-size: 25% 25%;
+  border-radius: 4px;
+}
+
+.rk-board piece {
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.rk-board piece.white.king { background-image: var(--p-wK); }
+.rk-board piece.white.queen { background-image: var(--p-wQ); }
+.rk-board piece.white.rook { background-image: var(--p-wR); }
+.rk-board piece.white.bishop { background-image: var(--p-wB); }
+.rk-board piece.white.knight { background-image: var(--p-wN); }
+.rk-board piece.white.pawn { background-image: var(--p-wP); }
+.rk-board piece.black.king { background-image: var(--p-bK); }
+.rk-board piece.black.queen { background-image: var(--p-bQ); }
+.rk-board piece.black.rook { background-image: var(--p-bR); }
+.rk-board piece.black.bishop { background-image: var(--p-bB); }
+.rk-board piece.black.knight { background-image: var(--p-bN); }
+.rk-board piece.black.pawn { background-image: var(--p-bP); }
+
+/* legal-move dots and capture rings */
+.rk-board cg-board square.move-dest {
+  background: radial-gradient(rgba(20, 20, 20, 0.28) 21%, transparent 23%);
+}
+.rk-board cg-board square.oc.move-dest {
+  background: radial-gradient(transparent 0%, transparent 78%, rgba(20, 20, 20, 0.28) 80%);
+}
+.rk-board cg-board square.move-dest:hover {
+  background: rgba(20, 20, 20, 0.2);
+}
+.rk-board cg-board square.premove-dest {
+  background: radial-gradient(rgba(20, 30, 120, 0.4) 21%, transparent 23%);
+}
+.rk-board cg-board square.oc.premove-dest {
+  background: radial-gradient(transparent 0%, transparent 78%, rgba(20, 30, 120, 0.4) 80%);
+}
+.rk-board cg-board square.last-move {
+  background-color: rgba(255, 235, 59, 0.45);
+}
+.rk-board cg-board square.selected {
+  background-color: rgba(255, 235, 59, 0.55);
+}
+.rk-board cg-board square.check {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 0, 0, 0.95) 0%,
+    rgba(231, 0, 0, 0.8) 25%,
+    rgba(169, 0, 0, 0) 89%,
+    rgba(158, 0, 0, 0) 100%
+  );
+}
+.rk-board cg-board square.current-premove {
+  background-color: rgba(20, 30, 120, 0.4);
+}
+.rk-board cg-board square.wrong {
+  background-color: rgba(229, 72, 77, 0.55);
+}
+
+/* coordinates on the board edge, coloured against the square beneath */
+.rk-board .cg-wrap coords {
+  font-size: clamp(9px, 1.9cqw, 15px);
+  font-weight: 700;
+  opacity: 1;
+}
+.rk-board .cg-wrap coords.ranks {
+  left: 4px;
+  top: 3px;
+  height: calc(100% - 6px);
+  width: 14px;
+}
+.rk-board .cg-wrap coords.ranks coord {
+  transform: none;
+  text-align: left;
+}
+.rk-board .cg-wrap coords.files {
+  left: 0;
+  bottom: 2px;
+  height: 16px;
+  width: 100%;
+  text-align: right;
+}
+.rk-board .cg-wrap coords.files coord {
+  padding-right: 4px;
+}
+.rk-board.orientation-white .ranks :nth-child(odd),
+.rk-board.orientation-white .files :nth-child(even),
+.rk-board.orientation-black .ranks :nth-child(even),
+.rk-board.orientation-black .files :nth-child(odd) {
+  color: var(--coord-on-light);
+}
+.rk-board.orientation-white .ranks :nth-child(even),
+.rk-board.orientation-white .files :nth-child(odd),
+.rk-board.orientation-black .ranks :nth-child(odd),
+.rk-board.orientation-black .files :nth-child(even) {
+  color: var(--coord-on-dark);
+}
+
+.rk-board .cg-wrap .cg-shapes {
+  opacity: 0.85;
+}
+
+/* ---------- Misc ---------- */
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-raise) 25%, #46423d 37%, var(--color-raise) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+  border-radius: 6px;
+}
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: #55504b; border-radius: 8px; }
+.thin-scroll::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
