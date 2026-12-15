@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink, GraduationCap, PlayCircle, Target, Zap } from 'lucide-react';
+import { ArrowLeft, GraduationCap, PlayCircle, Target, Zap } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from 'zustand';
@@ -15,7 +15,7 @@ import type { Opening, Trap } from '@/data/types';
 import { getOpening, getTrap } from '@/data/library';
 import { useRepertoire } from '@/data/useRepertoire';
 import { SearchX } from 'lucide-react';
-import { gothamSearchUrl } from '@/lib/videos';
+import { VideoList } from '@/components/video/VideoList';
 import { mainLinePath, nodeAtPath } from '@/lib/repertoire/tree';
 import { createGameStore, type GameStore } from '@/stores/gameStore';
 import { ExplorerPanel } from './ExplorerPanel';
@@ -88,21 +88,7 @@ function Overview({ o, traps }: { o: Opening; traps: Trap[] }) {
 function Videos({ o }: { o: Opening }) {
   return (
     <div className="p-4 text-sm">
-      {o.videos.length === 0 ? (
-        <>
-          <p className="mb-3 text-muted">No verified GothamChess video is linked to this opening yet.</p>
-          <a
-            href={gothamSearchUrl(o.name)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg bg-raise px-4 py-2.5 font-semibold hover:bg-[#46423d]"
-          >
-            <ExternalLink size={16} /> Search GothamChess on YouTube
-          </a>
-        </>
-      ) : (
-        <p>{o.videos.length} videos</p>
-      )}
+      <VideoList openingId={o.id} openingName={o.name} />
     </div>
   );
 }

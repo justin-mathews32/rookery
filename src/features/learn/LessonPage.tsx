@@ -10,6 +10,7 @@ import { Workspace } from '@/components/layout/Workspace';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { VideoList } from '@/components/video/VideoList';
 import { Toggle } from '@/components/ui/Toggle';
 import { getOpening, getTrap } from '@/data/library';
 import type { Opening, Trap, TreeNode } from '@/data/types';
@@ -127,6 +128,10 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
                 <li key={k}>{k}</li>
               ))}
             </ul>
+            <h3 className="mb-2 mt-4 text-xs font-bold uppercase tracking-wide text-muted">Videos</h3>
+            <div className="mb-4">
+              <VideoList openingId={o.id} openingName={o.name} max={2} />
+            </div>
             <p className="text-muted">
               Step through the main line with <kbd className="rounded bg-raise px-1">→</kbd>. At every move you will see why it is played. When it is the opponent&apos;s turn you will see their likely replies.
             </p>

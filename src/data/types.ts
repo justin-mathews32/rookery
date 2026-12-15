@@ -63,7 +63,7 @@ export interface Opening {
   traps: string[];
   /** Names used when matching videos (e.g. "Caro-Kann", "Caro Kann"). */
   aliases: string[];
-  /** Video ids; resolved from gotham-videos.json + overrides at build time, never hand-written. */
+  /** Unused placeholder: videos are resolved at runtime from video-matches.json + video-overrides.json (never hand-written ids). */
   videos: string[];
   tree: TreeNode;
 }
@@ -142,4 +142,25 @@ export interface FrequencyData {
   speeds: string[];
   /** Keyed by EPD of the position BEFORE the move. */
   positions: Record<string, { total: number; moves: FrequencyMove[] }>;
+}
+
+/** One upload from the GothamChess channel, exactly as returned by the YouTube Data API. */
+export interface GothamVideo {
+  id: string;
+  title: string;
+  publishedAt: string;
+  thumbnail: string;
+}
+
+export interface GothamVideoFile {
+  /** null until scripts/fetch-gotham-videos.ts has run with a YOUTUBE_API_KEY. */
+  generatedAt: string | null;
+  channel: { id: string; title: string; uploadsPlaylist: string } | null;
+  videos: GothamVideo[];
+}
+
+/** Hand-edited: pin a video to an opening, or remove a wrong automatic match. Ids must exist in gotham-videos.json. */
+export interface VideoOverrides {
+  pin: Record<string, string[]>;
+  remove: Record<string, string[]>;
 }

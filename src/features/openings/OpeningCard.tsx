@@ -1,3 +1,4 @@
+import { Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MiniBoard } from '@/components/board/MiniBoard';
 import { MasteryRing } from '@/components/ui/MasteryRing';
@@ -17,7 +18,7 @@ const TAG_STYLE: Record<string, string> = {
   positional: 'bg-[#2e3f5a] text-[#b8cff2]',
 };
 
-export function OpeningCard({ opening: o, mastery, to, note }: { opening: Opening; mastery: number; to?: string; note?: string }) {
+export function OpeningCard({ opening: o, mastery, to, note, hasVideo }: { opening: Opening; mastery: number; to?: string; note?: string; hasVideo?: boolean }) {
   const moves = mainLinePath(o.tree).slice(0, 4).join(' ');
   return (
     <Link
@@ -45,6 +46,11 @@ export function OpeningCard({ opening: o, mastery, to, note }: { opening: Openin
               {t}
             </span>
           ))}
+          {hasVideo && (
+            <span className="flex items-center gap-1 rounded-full bg-raise px-2 py-0.5 text-[11px] font-semibold text-muted" title="Has a GothamChess video">
+              <Play size={10} fill="currentColor" /> video
+            </span>
+          )}
           <span className="ml-auto flex gap-0.5" role="img" aria-label={`Difficulty ${o.difficulty} of 3`} title={`Difficulty ${o.difficulty}/3`}>
             {[1, 2, 3].map((d) => (
               <span key={d} className={`h-1.5 w-3 rounded-full ${d <= o.difficulty ? 'bg-accent' : 'bg-line'}`} />

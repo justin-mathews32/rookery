@@ -1,8 +1,8 @@
-import { ArrowRight, CheckCircle2, ExternalLink, GitFork, RotateCcw, Target } from 'lucide-react';
+import { ArrowRight, CheckCircle2, GitFork, RotateCcw, Target } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import type { Opening } from '@/data/types';
-import { gothamSearchUrl } from '@/lib/videos';
+import { VideoList } from '@/components/video/VideoList';
 
 export interface SummaryProps {
   opening: Opening;
@@ -42,9 +42,7 @@ export function SummaryCard({ opening: o, seen, total, hasNext, onNext, onBranch
       </div>
       <div className="mb-4">
         <h4 className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">Related videos</h4>
-        <a href={gothamSearchUrl(o.name)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-accent underline">
-          <ExternalLink size={14} /> Search GothamChess on YouTube
-        </a>
+        <VideoList openingId={o.id} openingName={o.name} max={2} />
       </div>
       <div className="flex flex-wrap gap-2">
         {hasNext ? (

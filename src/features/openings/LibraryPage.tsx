@@ -10,6 +10,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { Opening, StyleTag } from '@/data/types';
 import { useRepertoire } from '@/data/useRepertoire';
+import { useVideoData } from '@/data/videoData';
 import { firstMove } from '@/lib/repertoire/tree';
 import { createGameStore } from '@/stores/gameStore';
 import { useStore } from 'zustand';
@@ -73,6 +74,7 @@ function matches(o: Opening, q: string): boolean {
 function Library() {
   const { data, error } = useRepertoire();
   const mastery = useMastery();
+  const videoData = useVideoData();
   const [q, setQ] = useState('');
   const [side, setSide] = useState<Side>('all');
   const [first, setFirst] = useState<First>('all');
@@ -90,11 +92,11 @@ function Library() {
       if (first !== 'all' && (first === 'other' ? fm === 'e4' || fm === 'd4' : fm !== first)) return false;
       if (diff && o.difficulty !== diff) return false;
       if (tags.length && !tags.every((t) => o.tags.includes(t))) return false;
-      if (video && o.videos.length === 0) return false;
+      if (video && (videoData?.videosFor(o.id).length ?? 0) === 0) return false;
       if (status !== 'all' && masteryStatus(mastery.get(o.id) ?? 0) !== status) return false;
       return true;
     });
-  }, [data, q, side, first, diff, tags, video, status, mastery]);
+  }, [data, q, side, first, diff, tags, video, status, mastery, videoData]);
 
   return (
     <div className="mx-auto max-w-6xl p-4 desk:p-8">
@@ -158,7 +160,7 @@ function Library() {
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {list.map((o) => (
-                <OpeningCard key={o.id} opening={o} mastery={mastery.get(o.id) ?? 0} />
+                <OpeningCard key={o.id} opening={o} mastery={mastery.get(o.id) ?? 0} hasVideo={(videoData?.videosFor(o.id).length ?? 0) > 0} />
               ))}
             </div>
           )}
