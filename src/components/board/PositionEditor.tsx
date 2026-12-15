@@ -120,7 +120,7 @@ export function PositionEditor({ initialFen, onApply, onCancel }: { initialFen: 
         <Button size="sm" onClick={() => setBoard(START_FEN.split(' ')[0]!)}>Start position</Button>
         <Button size="sm" onClick={() => setBoard('8/8/8/8/8/8/8/8')}>Clear</Button>
       </div>
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="text-sm text-danger-text">{error}</p>}
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
         <Button variant="primary" onClick={apply}>Use position</Button>

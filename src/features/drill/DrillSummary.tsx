@@ -47,7 +47,7 @@ export function DrillSummary({ outcome, onAgain, onBack }: { outcome: SessionOut
         <ul className="divide-y divide-line">
           {outcome.results.map((r, i) => (
             <li key={i} className="flex items-center gap-3 py-2 text-sm">
-              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${r.grade >= 4 ? 'bg-accent/20 text-accent' : r.grade >= 3 ? 'bg-warn/20 text-warn' : 'bg-danger/20 text-danger'}`}>
+              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${r.grade >= 4 ? 'bg-accent/20 text-accent' : r.grade >= 3 ? 'bg-warn/20 text-warn' : 'bg-danger/20 text-danger-text'}`}>
                 {r.grade}
               </span>
               <span className="min-w-0 flex-1">

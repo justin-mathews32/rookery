@@ -138,7 +138,7 @@ function Library() {
         </div>
       </div>
 
-      {error && <p role="alert" className="text-danger">Could not load the repertoire: {error}</p>}
+      {error && <p role="alert" className="text-danger-text">Could not load the repertoire: {error}</p>}
       {!data && !error && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true">
           {Array.from({ length: 8 }, (_, i) => (

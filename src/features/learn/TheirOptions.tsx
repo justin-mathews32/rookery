@@ -85,7 +85,7 @@ export function YourMove({ options, onPick }: { options: TreeNode[]; onPick: (n:
       ))}
       {bad.map((o) => (
         <button key={o.san} onClick={() => onPick(o)} className="mb-1.5 flex w-full items-center gap-2 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-left hover:bg-danger/20">
-          <Ban size={14} className="text-danger" />
+          <Ban size={14} className="text-danger-text" />
           <span className="font-mono text-sm font-bold">{o.san}</span>
           <span className="text-xs text-muted">Not recommended — see what happens</span>
         </button>

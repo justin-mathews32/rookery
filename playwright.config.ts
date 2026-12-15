@@ -7,8 +7,9 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: { baseURL: 'http://localhost:5199', trace: 'retain-on-failure' },
+  // PW_PREVIEW=1 tests the production build (run `npm run build` first) instead of the dev server.
   webServer: {
-    command: 'npx vite --port 5199 --strictPort',
+    command: process.env.PW_PREVIEW === '1' ? 'npx vite preview --port 5199 --strictPort' : 'npx vite --port 5199 --strictPort',
     url: 'http://localhost:5199',
     reuseExistingServer: true,
     timeout: 60_000,

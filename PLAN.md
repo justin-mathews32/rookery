@@ -1,9 +1,8 @@
-# PLAN.md — Rookery (working name)
+# PLAN.md — Rookery
 
 A local-first chess opening trainer for 500–1000 rated players. Learn → Drill → Play → Review, with a chess.com-style layout and feel (layout and interaction only; no chess.com name, assets or code).
 
-> Status: **PLAN — awaiting approval. No application code has been written.**
-> "Rookery" is a placeholder name (original, not a trademark I could find). Say the word and I'll rename it.
+> Status: **all nine phases are built and verified.** See the per-phase notes below ("Deviations / notes found while building") for what changed from this plan and why.
 
 ---
 
@@ -31,6 +30,7 @@ Checked on 2026-12-15 against the npm registry, GitHub and the live APIs.
 - **Phase 6**: Bot levels are search-depth caps plus MultiPV sampling, NOT `UCI_Elo`. My first design used `UCI_Elo` for the 1500+ levels and the ladder test (`scripts/bot-ladder.ts`) showed it did not separate levels at short time limits (1500 lost to a depth-6 sampled bot; 1800 lost to 1500). After retuning, 10-game pairings gave: 600>400 90%, 800>600 100%, 1000>800 85%, 1200>1000 90%, 1500>1200 85%, 1800>1500 90%, 2200>1800 80%, Max vs 2200 50% (engine games at that depth are mostly drawn; both are far above the target range). Labels are approximate. Premoves use Chessground's built-in premove (only enabled when a clock is running). Draw offers: the bot accepts when it is not better, more readily late in the game or at weaker levels.
 - **Phase 7**: All grading lives in `src/lib/review/classify.ts` (thresholds are the exported `T` constants) and `accuracy.ts`; both are unit-tested with hand-built fixtures. A move not among the engine's top 2 lines is graded against the next position's evaluation; a move that is among them is graded at the same depth. Brilliant = sound sacrifice (net material given up in the engine's own continuation >= 2) that is best/near-best, when you were below 85% and end above 35%. Great = best move with a >= 15-point gap to second best. Miss = opponent just lost >= 10 points and you gained back less than you could have (only replaces Good/Inaccuracy/Mistake). Book = position is in the Lichess catalog and every earlier move was too. Analysis runs MultiPV 2 per position in a dedicated engine; results are cached in Dexie (`reviews`, v5). Retry accepts a move that matches the best or second-best line when that line is within 5 win-% of the best. Games from Play, Analysis, or a pasted PGN can all be reviewed.
 - **Phase 8**: Videos are resolved at runtime from three JSON files (`gotham-videos.json` = API output, `video-matches.json` = fuzzy title matches, `video-overrides.json` = hand pins/removals), so the committed repertoire never contains a video id and the opening `videos` field is an unused placeholder. Unknown or malformed ids are dropped in `resolveVideos` and in `VideoCard`, so a typo cannot create an embed. The fetch script uses `channels.list` -> uploads playlist -> `playlistItems.list` only (no `search.list`). With no key it skips cleanly and every opening shows the "Search GothamChess on YouTube" link. Browser tests inject fixture videos by intercepting the JSON modules; the fixture ids exist only in tests. Thumbnails are plain images from YouTube's CDN; the player (youtube-nocookie) loads only after a click.
+- **Phase 9**: Accessibility checks are automated where possible: `tests/unit/contrast.test.ts` computes WCAG ratios for the real colour tokens (this found that `text-danger` failed AA at 3.95:1, so error text now uses `danger-text`, and badge glyphs pick dark or white by contrast); Playwright sweeps every route at 390/768/1024/1440px for horizontal overflow, checks that every control has an accessible name, and tests the skip link and focus rings. Chessground itself is not keyboard-operable, so Analysis and Play have a typed-move box and Play/Drill announce moves through an `aria-live` region (Drill has no typed-move box: its wrong-answer flow runs through board moves). Not done: a screen-reader pass with real assistive technology, and an automated axe run (it would add a dependency beyond the agreed stack). Deploy: `.github/workflows/deploy.yml` builds and publishes to Pages; relative asset paths and hash routing mean no base-path setting is needed.
 
 ---
 
@@ -304,7 +304,7 @@ Each phase ends with lint ✅ typecheck ✅ tests ✅ dev server ✅ screenshots
 - [x] **Phase 6 (done) — Play vs Engine.** Setup screen, 9 bot levels, book-follow, clocks (10+0, 5+3, 3+2), premoves, hints, takebacks, eval toggle, resign/draw offer, leaving-book notice, result modal, history. Bot ladder test.
 - [x] **Phase 7 (done) — Game Review.** Review engine pass with progress + cancel, classifier module + tests, accuracy, eval graph, counts, key moments, show-best, Retry.
 - [x] **Phase 8 (done; needs YOUTUBE_API_KEY to fetch real videos) — Videos.** YouTube script (needs `YOUTUBE_API_KEY`), fuzzy matcher + overrides, VideoCard with click-to-load nocookie embed, search fallback links, Learn sidebar integration. With no key, UI ships in its "no match → search link" state.
-- [ ] **Phase 9 — Progress, polish, deploy.** Dashboard (streak, due, mastery rings/heatmap, bot record, worst openings), responsive and a11y pass, contrast check, README (setup, scripts, data sources, licenses, Stockfish GPL note), GitHub Pages workflow (`base` from repo name; **not pushed** until you say so).
+- [x] **Phase 9 (done) — Progress, polish, deploy.** Dashboard (streak, due, mastery rings/heatmap, bot record, worst openings), responsive and a11y pass, contrast check, README (setup, scripts, data sources, licenses, Stockfish GPL note), GitHub Pages workflow (`base` from repo name; **not pushed** until you say so).
 
 ---
 

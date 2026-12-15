@@ -3,7 +3,7 @@
 Read `PLAN.md` first; it is the source of truth for architecture, schemas and phases. This file holds conventions and commands. Update both if reality diverges from them.
 
 ## Project state
-Planning stage until the user approves `PLAN.md`. Do not write application code before that.
+All nine phases of `PLAN.md` are built. Per-phase notes and deviations are in `PLAN.md` §0. Remaining owner actions: add `LICHESS_TOKEN` and `YOUTUBE_API_KEY` to `.env` and run `npm run build:data`; push to GitHub when ready (nothing has been pushed).
 
 ## Environment gotchas
 - This Mac had **no Node/npm/brew** when planned. Build and test with a throwaway Node (≥ 22.12, 24 LTS preferred) kept in the session scratchpad; never install system-wide without asking. The user needs Node 24 LTS to run it themselves.
@@ -44,6 +44,13 @@ Planning stage until the user approves `PLAN.md`. Do not write application code 
 6. Stockfish is GPL-3.0: keep `public/engine/Stockfish-Copying.txt`; the README must note the source-availability obligation. The app is GPL-3.0-or-later.
 7. Ask before adding paid services, backends or large dependencies beyond the PLAN's stack.
 8. If a library behaves differently from the plan, follow the real behavior and note it in `PLAN.md` §0.
+
+## Testing gotchas
+- **Never edit files while Playwright runs**: Vite hot-reloads the page mid-test and causes confusing failures. Long drill/play tests use `test.slow()`.
+- Run long commands in the background and wait for completion; one command should not exceed ~2 minutes in the foreground.
+- Scripts run by `tsx` must import runtime code with **relative paths** (the `@/` alias only works under Vite/Vitest/tsc).
+- Chessground ignores later changes to a `Map` passed to `set()` (custom square highlights); `Board` keeps one stable Map and calls `redrawAll()`.
+- Bot strength can only be verified empirically: `npx tsx scripts/bot-ladder.ts --games=10`.
 
 ## Phase protocol
 At the end of every phase: `npm run lint && npm run typecheck && npm test`, start the dev server, run Playwright and **look at the screenshots**, commit, then report (works / next / what the user must do). Don't start the next phase until the report is given.

@@ -134,6 +134,23 @@ export function SettingsPage() {
         </div>
       </section>
 
+      <section className="rounded-xl bg-panel p-6 shadow-card desk:col-span-2" aria-label="Credits and licenses" data-testid="credits">
+        <h2 className="mb-2 text-lg font-bold">Credits and licenses</h2>
+        <p className="mb-3 text-sm text-muted">
+          Rookery is free software under the GNU GPL v3 or later. Because it bundles the Stockfish engine (GPLv3), anyone you give or host a copy for is entitled to the source code, which is this project.
+        </p>
+        <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+          <li><b>Stockfish 19</b> via stockfish.js (nmrugg) — GPLv3</li>
+          <li><b>Chessground</b> (Lichess) — GPL-3.0+</li>
+          <li><b>Opening names</b> lichess-org/chess-openings — CC0</li>
+          <li><b>chess.js</b> — BSD-2-Clause</li>
+          <li><b>Piece sets</b> cburnett (GPLv2+), merida (GPLv2+), chessnut (Apache 2.0), rhosgfx (CC0)</li>
+          <li><b>Sounds</b> synthesized for this project — CC0</li>
+          <li><b>Icons</b> Lucide — ISC</li>
+          <li><b>Videos</b> by GothamChess, embedded from YouTube on request</li>
+        </ul>
+      </section>
+
       <aside className="h-fit rounded-xl bg-panel p-4 shadow-card">
         <h2 className="mb-3 font-bold">Preview</h2>
         <Board fen={PREVIEW_FEN} orientation="white" turn="white" movable="none" lastMove={['f3', 'c3']} />

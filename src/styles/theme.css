@@ -12,6 +12,7 @@
   --color-accent-hover: #95c961;
   --color-accent-ink: #1a1917;
   --color-danger: #e5484d;
+  --color-danger-text: #ff7a7e; /* readable error text on the dark panels (>= 4.5:1) */
   --color-warn: #f0b429;
   --color-info: #5b9bd5;
 

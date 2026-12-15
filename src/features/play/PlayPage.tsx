@@ -23,7 +23,7 @@ export function PlayPage() {
     };
   }, [config]);
 
-  if (error) return <p role="alert" className="p-8 text-danger">Could not load the repertoire: {error}</p>;
+  if (error) return <p role="alert" className="p-8 text-danger-text">Could not load the repertoire: {error}</p>;
   if (!data)
     return (
       <div className="mx-auto grid max-w-4xl gap-4 p-8 sm:grid-cols-2" aria-busy="true">

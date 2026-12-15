@@ -28,7 +28,7 @@ function Row({ node, path, ctx }: { node: TreeNode; path: string[]; ctx: Ctx }) 
       >
         <span className="font-mono">{label(node)}</span>
         {node.trap && <Zap size={12} className="text-warn" aria-label="Trap" />}
-        {node.avoid && <span className="rounded bg-danger/20 px-1 text-[10px] font-bold text-danger">avoid</span>}
+        {node.avoid && <span className="rounded bg-danger/20 px-1 text-[10px] font-bold text-danger-text">avoid</span>}
         {node.frequency !== undefined && node.frequency > 0 && (
           <span className="ml-auto text-xs text-muted">{Math.round(node.frequency * 100)}%</span>
         )}

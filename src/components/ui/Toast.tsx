@@ -2,7 +2,7 @@ import { CheckCircle2, Info, XCircle } from 'lucide-react';
 import { useToasts } from '@/stores/toastStore';
 
 const icons = { info: Info, success: CheckCircle2, error: XCircle };
-const colors = { info: 'text-info', success: 'text-accent', error: 'text-danger' };
+const colors = { info: 'text-info', success: 'text-accent', error: 'text-danger-text' };
 
 export function ToastHost() {
   const toasts = useToasts((s) => s.toasts);

@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { playSound } from '@/audio/sounds';
 import { BoardColumn } from '@/components/board/BoardColumn';
+import { MoveInput } from '@/components/board/MoveInput';
 import { MoveList } from '@/components/board/MoveList';
 import { Workspace } from '@/components/layout/Workspace';
 import { Button } from '@/components/ui/Button';
@@ -299,6 +300,20 @@ export function PlayGame({
         <div className="rounded-xl bg-panel-2">
           <MoveList moves={game.moves} ply={game.ply} startFen={game.startFen} onSelect={() => undefined} readOnly />
         </div>
+        <div className="mt-3">
+          <MoveInput
+            fen={fen}
+            disabled={!yourTurn}
+            onMove={(f, t, p) => {
+              if (!yourTurn) return;
+              store.getState().makeMove(f, t, p);
+              afterMoveRef.current();
+            }}
+          />
+        </div>
+        <div className="sr-only" aria-live="polite" data-testid="move-announcer">
+          {game.moves.length > 0 ? `${game.moves[game.moves.length - 1]!.color === 'w' ? 'White' : 'Black'} played ${game.moves[game.moves.length - 1]!.san}` : ''}
+        </div>
       </div>
       <div className="flex items-center gap-1 border-t border-line bg-panel-2 px-2 py-2">
         <button
@@ -367,7 +382,7 @@ export function PlayGame({
       <Modal open={!!outcome} onClose={() => undefined} title="Game over">
         {result && (
           <div data-testid="result-modal">
-            <p className={`mb-1 text-2xl font-extrabold ${result.won === true ? 'text-accent' : result.won === false ? 'text-danger' : ''}`}>
+            <p className={`mb-1 text-2xl font-extrabold ${result.won === true ? 'text-accent' : result.won === false ? 'text-danger-text' : ''}`}>
               {result.headline}
             </p>
             <p className="mb-5 text-sm text-muted">

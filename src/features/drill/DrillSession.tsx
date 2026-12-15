@@ -226,7 +226,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
                   </span>
                 ) : (
                   <span className="flex gap-2">
-                    <XCircle size={18} className="shrink-0 text-danger" />
+                    <XCircle size={18} className="shrink-0 text-danger-text" />
                     <span>
                       {pending.alsoGood ? (
                         <>
@@ -289,6 +289,9 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
           </div>
         )}
 
+        <div className="sr-only" aria-live="polite">
+          {game.moves.length > 0 ? `${game.moves[game.moves.length - 1]!.color === 'w' ? 'White' : 'Black'} played ${game.moves[game.moves.length - 1]!.san}` : ''}
+        </div>
         <div className="mt-4 rounded-xl bg-panel-2">
           <MoveList moves={game.moves} ply={game.ply} startFen={game.startFen} onSelect={() => undefined} readOnly />
         </div>

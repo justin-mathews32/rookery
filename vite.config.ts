@@ -9,6 +9,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   base: process.env.VITE_BASE ?? './',
   plugins: [react(), tailwindcss()],
+  // The opening catalog (~1 MB) is intentionally a lazily loaded chunk.
+  build: { chunkSizeWarningLimit: 1100 },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

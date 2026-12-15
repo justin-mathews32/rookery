@@ -59,19 +59,24 @@ export function Sidebar({ dueCount = 0 }: { dueCount?: number }) {
   );
 }
 
-export function MobileNav() {
+export function MobileNav({ dueCount = 0 }: { dueCount?: number }) {
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-panel desk:hidden">
-      {NAV.filter((n) => n.label !== 'Progress' && n.label !== 'Review').map(({ to, label, icon: Icon }) => (
+      {NAV.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
           className={({ isActive }) =>
-            `flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${isActive ? 'text-accent' : 'text-muted'}`
+            `relative flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 py-2 text-[10px] font-semibold ${isActive ? 'text-accent' : 'text-muted'}`
           }
         >
-          <Icon size={20} aria-hidden="true" />
-          {label}
+          <Icon size={19} aria-hidden="true" />
+          <span className="max-w-full truncate">{label}</span>
+          {label === 'Drill' && dueCount > 0 && (
+            <span className="absolute right-1.5 top-1 rounded-full bg-accent px-1 text-[9px] font-bold text-accent-ink" aria-label={`${dueCount} due`}>
+              {dueCount}
+            </span>
+          )}
         </NavLink>
       ))}
     </nav>

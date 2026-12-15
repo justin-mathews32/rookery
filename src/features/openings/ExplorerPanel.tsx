@@ -28,7 +28,7 @@ export function ExplorerPanel({ store }: { store: GameStore }) {
   const next = useMemo(() => (cat && standardStart ? continuations(cat, uci, fen) : []), [cat, uci, fen, standardStart]);
 
   if (!standardStart) return <p className="p-4 text-sm text-muted">The explorer works from the standard starting position.</p>;
-  if (error) return <p className="p-4 text-sm text-danger">Could not load the opening catalog.</p>;
+  if (error) return <p className="p-4 text-sm text-danger-text">Could not load the opening catalog.</p>;
   if (!cat)
     return (
       <div className="flex flex-col gap-2 p-4" aria-busy="true">

@@ -96,7 +96,7 @@ export function ReviewIndex() {
             const won = g.result === '1/2-1/2' || g.result === '*' ? null : (g.result === '1-0') === (g.userSide === 'white');
             return (
               <li key={g.id} className="flex items-center gap-3 px-4 py-3 text-sm">
-                <span className={`w-14 shrink-0 rounded-full px-2 py-0.5 text-center text-xs font-bold ${won === null ? 'bg-raise text-muted' : won ? 'bg-accent/20 text-accent' : 'bg-danger/20 text-danger'}`}>
+                <span className={`w-14 shrink-0 rounded-full px-2 py-0.5 text-center text-xs font-bold ${won === null ? 'bg-raise text-muted' : won ? 'bg-accent/20 text-accent' : 'bg-danger/20 text-danger-text'}`}>
                   {g.result === '*' ? '—' : won === null ? 'Draw' : won ? 'Win' : 'Loss'}
                 </span>
                 <span className="min-w-0 flex-1 truncate">
@@ -112,7 +112,7 @@ export function ReviewIndex() {
                     await deleteGame(g.id!);
                     void load();
                   }}
-                  className="rounded p-1 text-muted hover:bg-raise hover:text-danger"
+                  className="rounded p-1 text-muted hover:bg-raise hover:text-danger-text"
                 >
                   <Trash2 size={15} />
                 </button>

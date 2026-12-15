@@ -35,7 +35,7 @@ export function EngineLines({
         <span className="font-semibold">Stockfish 19 (lite)</span>
         <span>{error ? 'engine error' : lines.length ? `depth ${depth}${searching ? '…' : ''}` : searching ? 'thinking…' : ''}</span>
       </div>
-      {error && <p className="px-3 py-2 text-sm text-danger">{error}</p>}
+      {error && <p className="px-3 py-2 text-sm text-danger-text">{error}</p>}
       <ol className="py-1">
         {rows.map((r, i) => (
           <li key={i} className="flex items-start gap-2 px-3 py-1.5">

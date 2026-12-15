@@ -8,6 +8,7 @@ import { importPgn } from '@/features/review/ReviewIndex';
 import { BoardColumn } from '@/components/board/BoardColumn';
 import { ControlsBar } from '@/components/board/ControlsBar';
 import { EngineLines } from '@/components/board/EngineLines';
+import { MoveInput } from '@/components/board/MoveInput';
 import { MoveList } from '@/components/board/MoveList';
 import { PositionEditor } from '@/components/board/PositionEditor';
 import { useBoardKeys } from '@/components/board/useBoardKeys';
@@ -137,6 +138,9 @@ export function AnalysisPage() {
                   </p>
                 )}
                 <MoveList moves={state.moves} ply={state.ply} startFen={state.startFen} onSelect={state.goTo} />
+                <div className="mt-auto border-t border-line p-3">
+                  <MoveInput fen={fen} onMove={(f, t, p) => store.getState().makeMove(f, t, p)} />
+                </div>
               </div>
             ),
           },

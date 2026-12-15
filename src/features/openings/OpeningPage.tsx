@@ -202,7 +202,7 @@ function OpeningBody({ o, traps }: { o: Opening; traps: Trap[] }) {
 export function OpeningPage() {
   const { id = '' } = useParams();
   const { data, error } = useRepertoire();
-  if (error) return <p role="alert" className="p-8 text-danger">Could not load the repertoire: {error}</p>;
+  if (error) return <p role="alert" className="p-8 text-danger-text">Could not load the repertoire: {error}</p>;
   if (!data)
     return (
       <div className="mx-auto grid max-w-[1400px] gap-4 p-4 desk:grid-cols-[1fr_400px]" aria-busy="true">

@@ -141,7 +141,7 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
             <div className="mb-1 font-mono text-xs text-muted">
               {Math.ceil(node.ply / 2)}
               {node.ply % 2 === 1 ? '.' : '...'} {node.san}
-              {node.avoid && <span className="ml-2 rounded bg-danger/20 px-1 font-sans font-bold text-danger">not recommended</span>}
+              {node.avoid && <span className="ml-2 rounded bg-danger/20 px-1 font-sans font-bold text-danger-text">not recommended</span>}
             </div>
             <p className="leading-relaxed">{node.comment}</p>
             {node.plan && (
@@ -242,7 +242,7 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
 export function LessonPage() {
   const { id = '' } = useParams();
   const { data, error } = useRepertoire();
-  if (error) return <p role="alert" className="p-8 text-danger">Could not load the repertoire: {error}</p>;
+  if (error) return <p role="alert" className="p-8 text-danger-text">Could not load the repertoire: {error}</p>;
   if (!data)
     return (
       <div className="mx-auto grid max-w-[1400px] gap-4 p-4 desk:grid-cols-[1fr_400px]" aria-busy="true">
