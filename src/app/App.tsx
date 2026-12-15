@@ -1,5 +1,5 @@
 import {
-  ChartNoAxesCombined, ClipboardCheck,
+  ChartNoAxesCombined,
 } from 'lucide-react';
 import { useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
@@ -7,6 +7,8 @@ import { AppShell } from '@/components/layout/AppShell';
 import { AnalysisPage } from '@/features/analysis/AnalysisPage';
 import { DrillPage } from '@/features/drill/DrillPage';
 import { PlayPage } from '@/features/play/PlayPage';
+import { ReviewIndex } from '@/features/review/ReviewIndex';
+import { ReviewPage } from '@/features/review/ReviewPage';
 import { LearnIndex } from '@/features/learn/LearnIndex';
 import { LessonPage } from '@/features/learn/LessonPage';
 import { LibraryPage } from '@/features/openings/LibraryPage';
@@ -30,7 +32,8 @@ export function App() {
           <Route path="drill" element={<DrillPage />} />
           <Route path="openings" element={<LibraryPage />} />
           <Route path="openings/:id" element={<OpeningPage />} />
-          <Route path="review" element={<ComingSoon title="Review" icon={ClipboardCheck} phase={7} />} />
+          <Route path="review" element={<ReviewIndex />} />
+          <Route path="review/:gameId" element={<ReviewPage />} />
           <Route path="analysis" element={<AnalysisPage />} />
           <Route path="progress" element={<ComingSoon title="Progress" icon={ChartNoAxesCombined} phase={9} />} />
           <Route path="settings" element={<SettingsPage />} />

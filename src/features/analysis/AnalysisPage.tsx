@@ -1,8 +1,10 @@
 import type { DrawShape } from '@lichess-org/chessground/draw';
 import { Chess } from 'chess.js';
-import { Copy, RotateCcw, SlidersHorizontal, Upload } from 'lucide-react';
+import { ClipboardCheck, Copy, RotateCcw, SlidersHorizontal, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useStore } from 'zustand';
+import { importPgn } from '@/features/review/ReviewIndex';
 import { BoardColumn } from '@/components/board/BoardColumn';
 import { ControlsBar } from '@/components/board/ControlsBar';
 import { EngineLines } from '@/components/board/EngineLines';
@@ -41,6 +43,7 @@ export function AnalysisPage() {
   const [fenInput, setFenInput] = useState('');
   const [pgnInput, setPgnInput] = useState('');
   const [editing, setEditing] = useState(false);
+  const navigate = useNavigate();
 
   const actions = useMemo(
     () => ({
@@ -185,6 +188,16 @@ export function AnalysisPage() {
                     </Button>
                     <Button size="sm" disabled={!state.moves.length} onClick={() => copy(state.exportPgn(), 'PGN')}>
                       <Copy size={14} /> Copy PGN
+                    </Button>
+                    <Button
+                      size="sm"
+                      disabled={state.moves.length < 2}
+                      onClick={async () => {
+                        const id = await importPgn(state.exportPgn(), state.orientation);
+                        if (id !== null) navigate(`/review/${id}?auto=1`);
+                      }}
+                    >
+                      <ClipboardCheck size={14} /> Review this game
                     </Button>
                   </div>
                   {state.moves.length > 0 && (

@@ -1,4 +1,4 @@
-import { db } from './db';
+import { db, type ReviewRow } from './db';
 import type { SavedGame } from '@/lib/play/game';
 
 export async function saveGame(g: Omit<SavedGame, 'id'>): Promise<number | null> {
@@ -30,5 +30,21 @@ export async function deleteGame(id: number): Promise<void> {
     await db.games.delete(id);
   } catch {
     /* ignore */
+  }
+}
+
+export async function getReview(gameId: number): Promise<ReviewRow | undefined> {
+  try {
+    return await db.reviews.get(gameId);
+  } catch {
+    return undefined;
+  }
+}
+
+export async function saveReview(row: ReviewRow): Promise<void> {
+  try {
+    await db.reviews.put(row);
+  } catch {
+    /* the review simply is not cached */
   }
 }

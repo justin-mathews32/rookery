@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { SavedGame } from '@/lib/play/game';
+import type { StoredPosition } from '@/lib/review/build';
 import type { SrsCard } from '@/lib/srs/scheduler';
 
 export interface SettingsRow {
@@ -45,6 +46,13 @@ export interface MistakeRow {
   at: number;
 }
 
+export interface ReviewRow {
+  gameId: number;
+  depth: number;
+  positions: StoredPosition[];
+  createdAt: number;
+}
+
 export class RookeryDB extends Dexie {
   settings!: EntityTable<SettingsRow, 'id'>;
   lessonProgress!: EntityTable<LessonProgressRow, 'openingId'>;
@@ -53,6 +61,7 @@ export class RookeryDB extends Dexie {
   drillSessions!: EntityTable<DrillSessionRow, 'id'>;
   mistakes!: EntityTable<MistakeRow, 'id'>;
   games!: EntityTable<SavedGame, 'id'>;
+  reviews!: EntityTable<ReviewRow, 'gameId'>;
 
   constructor() {
     super('rookery');
@@ -75,6 +84,16 @@ export class RookeryDB extends Dexie {
       drillSessions: '++id, startedAt',
       mistakes: '++id, openingId, at',
       games: '++id, finishedAt, botLevel, openingId',
+    });
+    this.version(5).stores({
+      settings: 'id',
+      lessonProgress: 'openingId',
+      activity: 'day',
+      srsCards: 'id, openingId, due',
+      drillSessions: '++id, startedAt',
+      mistakes: '++id, openingId, at',
+      games: '++id, finishedAt, botLevel, openingId',
+      reviews: 'gameId',
     });
   }
 }

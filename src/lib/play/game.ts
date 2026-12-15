@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 
-export type Result = '1-0' | '0-1' | '1/2-1/2';
+/** '*' marks an imported game whose result is unknown. */
+export type Result = '1-0' | '0-1' | '1/2-1/2' | '*';
 export type Reason = 'checkmate' | 'stalemate' | 'insufficient' | 'repetition' | 'fifty-move' | 'resignation' | 'timeout' | 'agreement';
 
 export interface Outcome {

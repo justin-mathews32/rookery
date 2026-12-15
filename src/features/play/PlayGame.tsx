@@ -376,7 +376,7 @@ export function PlayGame({
             <div className="grid gap-2">
               {gameId !== null ? (
                 <Link
-                  to={`/review/${gameId}`}
+                  to={`/review/${gameId}?auto=1`}
                   className="inline-flex h-12 items-center justify-center rounded-lg bg-accent px-6 font-bold text-accent-ink shadow-[0_3px_0_#5d8a35] hover:bg-accent-hover"
                 >
                   Review game
