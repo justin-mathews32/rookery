@@ -134,6 +134,34 @@ test.describe('responsive layout', () => {
   });
 });
 
+test.describe('assets', () => {
+  // Catches wrong asset URLs that only show up in the production build (run with PW_PREVIEW=1 as well).
+  test('no request fails on any screen, and chess pieces actually load', async ({ page }) => {
+    const bad: string[] = [];
+    page.on('response', (r) => {
+      if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`);
+    });
+    page.on('pageerror', (e) => bad.push(`pageerror ${e.message}`));
+    for (const route of ROUTES) {
+      await page.goto(`/${route}`);
+      await page.waitForTimeout(500);
+    }
+    await page.goto('/#/analysis');
+    await expect(page.getByTestId('board')).toBeVisible();
+    // the white king really has an image: its CSS background resolves and the file loaded
+    const loaded = await page.evaluate(async () => {
+      const el = document.querySelector('piece.white.king') as HTMLElement | null;
+      if (!el) return 'no piece element';
+      const m = /url\("?([^")]+)"?\)/.exec(getComputedStyle(el).backgroundImage);
+      if (!m) return 'no background image';
+      const res = await fetch(m[1]!);
+      return res.ok ? 'ok' : `HTTP ${res.status} for ${m[1]}`;
+    });
+    expect(loaded).toBe('ok');
+    expect(bad).toEqual([]);
+  });
+});
+
 test.describe('accessibility', () => {
   test('skip link, landmarks, page titles and focus rings', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

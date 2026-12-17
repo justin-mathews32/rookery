@@ -39,6 +39,13 @@ export function boardBackground(theme: BoardTheme): string {
 export const PIECE_CODES = ['wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB', 'bN', 'bP'] as const;
 export type PieceCode = (typeof PIECE_CODES)[number];
 
+/**
+ * Absolute URL of a piece image. It must be absolute: the URL is stored in a CSS variable, and the
+ * browser resolves relative URLs in CSS against the *stylesheet's* folder (dist/assets/), not the
+ * page, which would 404 in the production build.
+ */
 export function pieceUrl(set: PieceSetId, code: string): string {
-  return `${import.meta.env.BASE_URL}pieces/${set}/${code}.svg`;
+  const path = `${import.meta.env.BASE_URL}pieces/${set}/${code}.svg`;
+  const base = typeof document !== 'undefined' ? document.baseURI : 'http://localhost/';
+  return new URL(path, base).href;
 }
