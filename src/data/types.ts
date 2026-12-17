@@ -105,6 +105,13 @@ export interface OpeningSource {
   line: string;
 }
 
+/** A line grafted onto an opening's tree: `at` is the SAN path to the attachment point, `add` the new moves. */
+export interface BranchSource {
+  id: string;
+  at: string;
+  add: string;
+}
+
 export interface TrapSource {
   id: string;
   name: string;

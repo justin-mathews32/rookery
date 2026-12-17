@@ -326,3 +326,8 @@ Each phase ends with lint ✅ typecheck ✅ tests ✅ dev server ✅ screenshots
 3. **Brilliant/Great detection** is inherently approximate (chess.com's is proprietary). Rules above are documented and tested, but expect disagreements with chess.com on some moves.
 4. **Toolchain churn**: Vite 8 / Tailwind 4 / TS 6 are new to me in practice. I'll read installed typings and docs at each step and record deviations here.
 5. **Local-only Node** in my scratchpad can be cleared by a reboot; if so I re-download it. Nothing in the project depends on it.
+
+## Follow-up: popular replies the trees did not cover
+- The frequency fetch (1000–1200 rated) found 788 opponent replies played >10% of the time that the curated trees lacked.
+- Added branch grafting (`src/data/repertoire/branches*.ts`, `scripts/gen-branches.ts`): each gap now has the reply plus Stockfish's best answer (depth 16) with a short templated explanation. The coverage check reports 0 missing. Hand-written entries can replace any of them.
+- The generated explanations are descriptive (what the move does, how common it is, Stockfish's verdict), not full lessons; the main lines stay hand-written.

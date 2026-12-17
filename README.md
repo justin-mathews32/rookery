@@ -54,7 +54,7 @@ Runs these steps in order; `-- --only=<step>` runs one.
 
 1. **openings** — downloads the Lichess `chess-openings` TSVs and writes `src/data/catalog.json` (name, ECO, UCI line, position). Used by the Explorer and by "Book" detection in Review.
 2. **repertoire** — compiles `src/data/repertoire/*.ts` into `src/data/repertoire.json` and **fails the build on any illegal or mistyped move** (every move is replayed with chess.js) or missing annotation.
-3. **frequencies** — queries the Lichess Opening Explorer for every position in the trees, one request at a time, caches the answers in `scripts/cache/`, writes `src/data/frequencies.json`, and lists popular replies the trees do not cover.
+3. **frequencies** — queries the Lichess Opening Explorer for every position in the trees, one request at a time, caches the answers in `scripts/cache/`, writes `src/data/frequencies.json`, and lists popular replies the trees do not cover. `npm run build:data -- --only=branches` then generates a short Stockfish-checked line for each of those gaps.
 4. **videos** — lists every GothamChess upload (channel → uploads playlist; no `search.list`), writes `gotham-videos.json`, and fuzzy-matches titles to openings in `video-matches.json`. Edit `src/data/video-overrides.json` to pin or remove matches by hand.
 
 **Rating band.** Lichess ratings run several hundred points higher than chess.com's at this level, so chess.com 500–1000 is approximated by Lichess Explorer buckets 1000 and 1200 (`scripts/config.ts`). That is an assumption, not a measured conversion.
