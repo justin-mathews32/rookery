@@ -103,10 +103,6 @@ export const CLASSIFICATION_LABEL: Record<Classification, string> = {
   inaccuracy: 'Inaccuracy', mistake: 'Mistake', miss: 'Miss', blunder: 'Blunder',
 };
 
-export const CLASSIFICATION_GLYPH: Record<Classification, string> = {
-  brilliant: '!!', great: '!', best: '★', excellent: '✓', good: '·', book: '♞', inaccuracy: '?!', mistake: '?', miss: '✕', blunder: '??',
-};
-
 export const CLASSIFICATION_COLOR: Record<Classification, string> = {
   brilliant: '#1bb3a4', great: '#5b8bb2', best: '#81b64c', excellent: '#96bc4b', good: '#a3b18a', book: '#a88865',
   inaccuracy: '#f7c631', mistake: '#e58f2a', miss: '#ee6b6e', blunder: '#ca3431',

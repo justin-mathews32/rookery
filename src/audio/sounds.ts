@@ -3,9 +3,21 @@ import { useSettings } from '@/stores/settingsStore';
 
 export type SoundName = 'move' | 'capture' | 'check' | 'castle' | 'promote' | 'gameEnd' | 'notify';
 
+/** Moves and captures have a few slightly different recordings so repeats do not sound identical. */
+export const SOUND_FILES: Record<SoundName, readonly string[]> = {
+  move: ['move', 'move2', 'move3'],
+  capture: ['capture', 'capture2'],
+  check: ['check'],
+  castle: ['castle'],
+  promote: ['promote'],
+  gameEnd: ['gameEnd'],
+  notify: ['notify'],
+};
+
 let ctx: AudioContext | null = null;
-const buffers = new Map<SoundName, AudioBuffer>();
-const loading = new Map<SoundName, Promise<AudioBuffer | null>>();
+const buffers = new Map<string, AudioBuffer>();
+const loading = new Map<string, Promise<AudioBuffer | null>>();
+let lastVariant = '';
 
 function getCtx(): AudioContext | null {
   if (ctx) return ctx;
@@ -15,7 +27,7 @@ function getCtx(): AudioContext | null {
   return ctx;
 }
 
-async function load(name: SoundName): Promise<AudioBuffer | null> {
+async function load(name: string): Promise<AudioBuffer | null> {
   const cached = buffers.get(name);
   if (cached) return cached;
   const pending = loading.get(name);
@@ -40,7 +52,12 @@ export async function playSound(name: SoundName): Promise<void> {
   const c = getCtx();
   if (!c) return;
   if (c.state === 'suspended') await c.resume().catch(() => undefined);
-  const buf = await load(name);
+  const files = SOUND_FILES[name];
+  // pick a variant, never the same one twice in a row
+  const choices = files.length > 1 ? files.filter((f) => f !== lastVariant) : files;
+  const file = choices[Math.floor(Math.random() * choices.length)]!;
+  lastVariant = file;
+  const buf = await load(file);
   if (!buf) return;
   const src = c.createBufferSource();
   const gain = c.createGain();
