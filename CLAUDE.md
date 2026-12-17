@@ -50,6 +50,7 @@ All nine phases of `PLAN.md` are built. Per-phase notes and deviations are in `P
 - Run long commands in the background and wait for completion; one command should not exceed ~2 minutes in the foreground.
 - Scripts run by `tsx` must import runtime code with **relative paths** (the `@/` alias only works under Vite/Vitest/tsc).
 - Chessground ignores later changes to a `Map` passed to `set()` (custom square highlights); `Board` keeps one stable Map and calls `redrawAll()`.
+- **Test the production build, not only dev**: `npm run build && PW_PREVIEW=1 npx playwright test <spec>`. Dev hides bugs such as relative URLs inside CSS variables (they resolve against the stylesheet's folder `dist/assets/`, so piece images 404). Use absolute URLs (`pieceUrl()` does) and keep the "no request fails" check in `phase9.spec.ts` passing in both modes.
 - Bot strength can only be verified empirically: `npx tsx scripts/bot-ladder.ts --games=10`.
 
 ## Phase protocol

@@ -1,5 +1,7 @@
 # Rookery — chess opening trainer
 
+**Live:** https://justin-mathews32.github.io/rookery/ · **Source:** https://github.com/justin-mathews32/rookery
+
 A local-first opening trainer for players rated roughly 500–1000. Learn an opening move by move, drill it from memory with spaced repetition, play it against bots, and review the games. Everything runs in your browser; there is no account and no server, and your progress is stored on your device.
 
 Layout and interaction follow the familiar "chess website" style (dark UI, board with eval bar, player cards, tabbed side panel). The name, artwork, sounds and code are original.
