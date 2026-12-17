@@ -36,6 +36,10 @@ jobs:
 
   deploy:
     needs: build
+    # GitHub Pages needs a public repository on free accounts. While the repo is private this job is
+    # skipped (the build/test job above still runs). Make the repo public and enable
+    # Settings -> Pages -> Source: GitHub Actions to start publishing.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
