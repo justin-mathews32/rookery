@@ -210,3 +210,20 @@ export function sanToSquares(fen: string, san: string): { from: string; to: stri
     return null;
   }
 }
+
+/**
+ * Takes the learner back to the position before their last move, so they can think again. What was earned or
+ * lost so far stays: mistakes, hints and a give-up are kept, so going back can never improve the grade.
+ * `before` is the run state saved just before that move.
+ */
+export function takeBack(current: DrillRunState, before: DrillRunState): DrillRunState {
+  return {
+    ...before,
+    mistakes: current.mistakes,
+    hints: current.hints,
+    softHints: current.softHints,
+    gaveUp: current.gaveUp,
+    pending: null,
+    hintLevel: 0,
+  };
+}

@@ -4,7 +4,7 @@ import { compileAll } from '@/lib/repertoire/compile';
 import { parseMovetext } from '@/lib/repertoire/parse';
 import { seededRng } from '@/lib/repertoire/tree';
 import {
-  chainTree, expectedMoves, giveUp, playOpponentMove, playUserMove, runGrade, sanFromMove, startRun, takeHint, whyBookMove, accuracy, hintDetail,
+  chainTree, expectedMoves, giveUp, playOpponentMove, playUserMove, runGrade, sanFromMove, startRun, takeBack, takeHint, whyBookMove, accuracy, hintDetail,
 } from '@/lib/drill/run';
 import { allLines, dueQueue, lineId, masteryByOpening, queueSize, randomPosition } from '@/lib/drill/queue';
 import { newCard, review } from '@/lib/srs/scheduler';
@@ -115,6 +115,23 @@ describe('drill run (white)', () => {
     s = playUserMove(s, 'e4', 'e4');
     expect(runGrade(s)).toBe(4);
     expect(runGrade(startRun(tree, 'white'))).toBe(5);
+  });
+
+  it('taking a move back restores the position but never forgives mistakes or hints', () => {
+    const start = startRun(tree, 'white');
+    let s = playUserMove(start, 'd4', 'd4'); // a mistake first
+    expect(s.mistakes).toBe(1);
+    const before = s;
+    s = playUserMove(s, 'e4', 'e4');
+    expect(s.path).toEqual(['e4']);
+    const back = takeBack(takeHint(takeHint(takeHint(s))), before);
+    expect(back.path).toEqual([]);
+    expect(back.node).toBe(before.node);
+    expect(back.mistakes).toBe(1);
+    expect(back.hints + back.softHints).toBeGreaterThanOrEqual(0);
+    expect(back.pending).toBeNull();
+    expect(back.hintLevel).toBe(0);
+    expect(runGrade(back)).toBeLessThan(5);
   });
 
   it('giving up ends the run with grade 0', () => {

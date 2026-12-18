@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getOpening, playLinePerfectly } from './drillHelpers';
+import { boardPath, getOpening, playLinePerfectly } from './drillHelpers';
 import { clickMove, shotPath } from './helpers';
 
 test.describe('active practice in Learn', () => {
@@ -107,5 +107,34 @@ test.describe('active practice in Learn', () => {
     await page.screenshot({ path: shotPath(11, 'progress-lines-desktop') });
     await page.reload();
     await expect(page.getByTestId('lines-scotch-game')).toBeVisible();
+  });
+
+  test('drill controls: flip the board, take a move back, restart the line', async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/drill?opening=scotch-game');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(page.getByTestId('drill-status')).toContainText('Your move');
+    const controls = page.getByRole('group', { name: 'Board controls' });
+
+    await expect(page.locator('.rk-board.orientation-white')).toHaveCount(1);
+    await controls.getByRole('button', { name: /Flip/ }).click();
+    await expect(page.locator('.rk-board.orientation-black')).toHaveCount(1);
+    await controls.getByRole('button', { name: /Flip/ }).click();
+
+    await expect(controls.getByRole('button', { name: /Take back/ })).toBeDisabled();
+    await clickMove(page, 'e2', 'e4');
+    await expect.poll(() => boardPath(page).then((p) => p.length)).toBeGreaterThanOrEqual(2); // e4 and the reply
+    await expect(page.getByTestId('drill-status')).toContainText('Your move');
+    await controls.getByRole('button', { name: /Take back/ }).click();
+    await expect.poll(() => boardPath(page).then((p) => p.length)).toBe(0);
+    await expect(controls.getByRole('button', { name: /Take back/ })).toBeDisabled();
+    await clickMove(page, 'e2', 'e4'); // and play it again
+    await expect.poll(() => boardPath(page).then((p) => p.length)).toBeGreaterThanOrEqual(2);
+
+    await controls.getByRole('button', { name: /Restart/ }).click();
+    await expect.poll(() => boardPath(page).then((p) => p.length)).toBe(0);
+    await expect(page.getByTestId('drill-progress')).toContainText('Line 1 of');
+    await page.screenshot({ path: shotPath(11, 'drill-controls-desktop') });
   });
 });

@@ -1,7 +1,7 @@
 import type { DrawShape } from '@lichess-org/chessground/draw';
 import type { Key } from '@lichess-org/chessground/types';
 import type { PieceSymbol, Square } from 'chess.js';
-import { CheckCircle2, ChevronRight, Flag, Lightbulb, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Flag, Lightbulb, RotateCcw, Undo2, ArrowDownUp, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playSound } from '@/audio/sounds';
 import { BoardColumn } from '@/components/board/BoardColumn';
@@ -14,7 +14,7 @@ import type { TreeNode } from '@/data/types';
 import { gradeCard, recordMistake } from '@/db/srsRepo';
 import { recordActivity } from '@/db/progressRepo';
 import {
-  chainTree, giveUp, hintDetail, MAX_HINT_LEVEL, playOpponentMove, playUserMove, runGrade, sanFromMove, sanToSquares, startRun, takeHint,
+  chainTree, giveUp, hintDetail, MAX_HINT_LEVEL, playOpponentMove, playUserMove, runGrade, sanFromMove, sanToSquares, startRun, takeBack, takeHint,
   type DrillRunState,
 } from '@/lib/drill/run';
 import { lineId } from '@/lib/drill/queue';
@@ -58,7 +58,7 @@ function rootFor(item: DrillItem): { root: TreeNode; side: 'white' | 'black'; op
   return { root, side: item.trap.springer, opts: {} };
 }
 
-function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: {
+function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, onRestart }: {
   item: DrillItem;
   idx: number;
   total: number;
@@ -67,6 +67,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
   onResult: (r: ItemResult) => void;
   onNext: () => void;
   onExit: () => void;
+  onRestart: () => void;
 }) {
   const [rng] = useState(() => seededRng((Date.now() ^ (idx * 7919)) & 0xffffffff));
   const first = useMemo(() => rootFor(item), [item]);
@@ -78,6 +79,9 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
   });
   const [run, setRun] = useState<DrillRunState>(() => startRun(first.root, first.side, first.opts));
   const runRef = useRef(run);
+  // The run as it was before each of the learner's accepted moves, for "Take back".
+  const historyRef = useRef<DrillRunState[]>([]);
+  const [canTakeBack, setCanTakeBack] = useState(false);
   const [result, setResult] = useState<ItemResult | null>(null);
   const [flash, setFlash] = useState<'good' | null>(null);
   const [itemStartedAt] = useState(() => Date.now());
@@ -157,6 +161,8 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
           void recordMistake({ openingId: oid, ply: cur.node.ply + 1, wrong: san ?? '', correct: next.pending.correct.san });
         }
       } else {
+        historyRef.current = [...historyRef.current, cur];
+        setCanTakeBack(true);
         setFlash('good');
         setTimeout(() => setFlash(null), 700);
       }
@@ -165,6 +171,16 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
     },
     [item, set],
   );
+
+  const takeBackMove = useCallback(() => {
+    const before = historyRef.current[historyRef.current.length - 1];
+    if (!before || runRef.current.status === 'done') return;
+    historyRef.current = historyRef.current.slice(0, -1);
+    setCanTakeBack(historyRef.current.length > 0);
+    const next = takeBack(runRef.current, before);
+    store.getState().loadSan(next.path);
+    set(next);
+  }, [store, set]);
 
   const pending = run.pending;
   const hint = hintDetail(run);
@@ -289,6 +305,23 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
                 <Flag size={14} /> Give up
               </Button>
             </div>
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Board controls">
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={!canTakeBack || run.status !== 'user'}
+                onClick={takeBackMove}
+                title="Go back one move. Mistakes and hints you already used still count."
+              >
+                <Undo2 size={14} /> Take back
+              </Button>
+              <Button size="sm" variant="ghost" onClick={onRestart} title="Start this line again from move 1">
+                <RotateCcw size={14} /> Restart
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => store.getState().flip()} title="Turn the board around">
+                <ArrowDownUp size={14} /> Flip
+              </Button>
+            </div>
           </>
         )}
 
@@ -355,6 +388,8 @@ export function DrillSession({ title, type, items, onFinish, onExit }: {
 }) {
   const [startedAt] = useState(() => Date.now());
   const [idx, setIdx] = useState(0);
+  // Bumped by "Restart" so the current line starts over from move 1.
+  const [attempt, setAttempt] = useState(0);
   const [results, setResults] = useState<ItemResult[]>([]);
   const resultsRef = useRef<ItemResult[]>([]);
   const onResult = useCallback((r: ItemResult) => {
@@ -367,7 +402,7 @@ export function DrillSession({ title, type, items, onFinish, onExit }: {
   };
   return (
     <Item
-      key={idx}
+      key={`${idx}-${attempt}`}
       item={items[idx]!}
       idx={idx}
       total={items.length}
@@ -376,6 +411,7 @@ export function DrillSession({ title, type, items, onFinish, onExit }: {
       onResult={onResult}
       onNext={next}
       onExit={onExit}
+      onRestart={() => setAttempt((a) => a + 1)}
     />
   );
 }
