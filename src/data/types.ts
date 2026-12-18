@@ -21,7 +21,7 @@ export interface Arrow {
 }
 
 export interface TreeNode {
-  /** Move that leads INTO this node ('' for the root). Normalised SAN. */
+  /** Move that leads INTO this node ('' for the root). Normalized SAN. */
   san: string;
   /** Position after the move (full FEN). */
   fen: string;

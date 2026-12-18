@@ -71,7 +71,7 @@ export function commonPrefix(a: readonly string[], b: readonly string[]): string
 }
 
 /**
- * The full line to practise when the learner is at `from`: the moves so far, continued along the first
+ * The full line to practice when the learner is at `from`: the moves so far, continued along the first
  * recommended (non-`avoid`) reply to the end. If `from` is not a valid book path, or goes through a move
  * to avoid, it starts again from the beginning. Every move is a real node of the tree.
  */

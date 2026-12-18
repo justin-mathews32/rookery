@@ -138,14 +138,14 @@ export function HomePage() {
               to="/drill?start=due"
               icon={<RotateCcw size={20} />}
               title={due > 0 ? `Review ${due} line${due === 1 ? '' : 's'} due today` : 'Nothing due today'}
-              text={due > 0 ? 'Lines that are about to be forgotten.' : 'Learn a new line or practise any opening.'}
+              text={due > 0 ? 'Lines that are about to be forgotten.' : 'Learn a new line or practice any opening.'}
               testId="review-due"
             />
             {weakCount > 0 && (
               <Tile
                 to="/drill?start=weak"
                 icon={<TriangleAlert size={20} />}
-                title={`Practise ${weakCount} weak spot${weakCount === 1 ? '' : 's'}`}
+                title={`Practice ${weakCount} weak spot${weakCount === 1 ? '' : 's'}`}
                 text="The lines you get wrong most."
                 testId="review-weak"
               />

@@ -139,7 +139,7 @@ export function ExplorePage() {
     }
     const res = await analyzePosition(child, 3);
     if (!res || res.lines.length === 0) {
-      toast('Stockfish could not analyse that position, so it was not saved.', 'error');
+      toast('Stockfish could not analyze that position, so it was not saved.', 'error');
       return;
     }
     const p = buildSaved(

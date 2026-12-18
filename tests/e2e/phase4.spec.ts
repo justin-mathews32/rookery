@@ -21,7 +21,7 @@ test.describe('learn mode', () => {
     await page.screenshot({ path: shotPath(4, 'lesson-intro-desktop') });
 
     await page.keyboard.press('ArrowRight'); // 1.e4
-    await expect(page.getByTestId('move-explanation')).toContainText('take the centre');
+    await expect(page.getByTestId('move-explanation')).toContainText('take the center');
     await expect(page.getByTestId('their-options')).toBeVisible();
     // Black's main reply first, then the less common ones from the Explorer data (1...d5).
     await expect(page.getByTestId('their-options').getByRole('button').first()).toContainText('…e5');

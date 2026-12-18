@@ -7,7 +7,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'italian-giuoco-piano',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'italian-giuoco-piano',
@@ -17,7 +17,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'italian-giuoco-piano',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4',
-    add: '3... h6 {Black plays the h-pawn to h6. About 18% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 4. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
+    add: '3... h6 {Black plays the h-pawn to h6. About 18% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 4. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
   },
   {
     id: 'italian-giuoco-piano',
@@ -82,7 +82,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'italian-giuoco-piano',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 a6 6. O-O',
-    add: '6... O-O {Black castles short and tucks the king away. About 24% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre, attacking the bishop on c5.} 7. d4 {Puts a pawn on d4 to fight for the centre, attacking the bishop on c5. Stockfish rates you as slightly better (about +0.5). | arrow: d3d4 green}',
+    add: '6... O-O {Black castles short and tucks the king away. About 24% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center, attacking the bishop on c5.} 7. d4 {Puts a pawn on d4 to fight for the center, attacking the bishop on c5. Stockfish rates you as slightly better (about +0.5). | arrow: d3d4 green}',
   },
   {
     id: 'italian-giuoco-piano',
@@ -97,7 +97,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'italian-giuoco-piano',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Qe7 5. O-O',
-    add: '5... d6 {Black plays the d-pawn to d6. About 31% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre, attacking the bishop on c5.} 6. d4 {Puts a pawn on d4 to fight for the centre, attacking the bishop on c5. Stockfish rates you as slightly better (about +1.0). | arrow: d2d4 green}',
+    add: '5... d6 {Black plays the d-pawn to d6. About 31% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center, attacking the bishop on c5.} 6. d4 {Puts a pawn on d4 to fight for the center, attacking the bishop on c5. Stockfish rates you as slightly better (about +1.0). | arrow: d2d4 green}',
   },
   {
     id: 'italian-giuoco-piano',
@@ -107,7 +107,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'italian-giuoco-piano',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3',
-    add: '4... d5 {Black puts a pawn on d5 to fight for the centre, attacking the bishop on c4. About 18% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 5. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.5). | arrow: e4d5 green}',
+    add: '4... d5 {Black puts a pawn on d5 to fight for the center, attacking the bishop on c4. About 18% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 5. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.5). | arrow: e4d5 green}',
   },
   {
     id: 'italian-giuoco-piano',
@@ -122,7 +122,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'italian-giuoco-piano',
     at: '1. e4 e5 2. Nf3 d6 3. Bc4',
-    add: '3... h6 {Black plays the h-pawn to h6. About 23% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 4. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
+    add: '3... h6 {Black plays the h-pawn to h6. About 23% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 4. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
   },
   {
     id: 'italian-giuoco-piano',
@@ -157,12 +157,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'italian-two-knights',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'italian-two-knights',
     at: '1. e4 e5 2. Nf3',
-    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 3. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 3. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'italian-two-knights',
@@ -177,7 +177,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'italian-two-knights',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4',
-    add: '3... h6 {Black plays the h-pawn to h6. About 18% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 4. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
+    add: '3... h6 {Black plays the h-pawn to h6. About 18% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 4. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
   },
   {
     id: 'italian-two-knights',
@@ -212,7 +212,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'italian-two-knights',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6 9. Nf3 e4 10. Ne5',
-    add: "10... Qd5 {Black moves the queen to d5. This is a mistake, so you can punish it. About 17% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre. It is Stockfish's top choice.} 11. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +1.4). | arrow: d2d4 green}",
+    add: "10... Qd5 {Black moves the queen to d5. This is a mistake, so you can punish it. About 17% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center. It is Stockfish's top choice.} 11. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +1.4). | arrow: d2d4 green}",
   },
   {
     id: 'italian-two-knights',
@@ -247,12 +247,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'fried-liver-attack',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'fried-liver-attack',
     at: '1. e4 e5 2. Nf3',
-    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 3. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.5). | arrow: d2d4 green}',
+    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 3. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.5). | arrow: d2d4 green}',
   },
   {
     id: 'fried-liver-attack',
@@ -267,7 +267,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'fried-liver-attack',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4',
-    add: '3... h6 {Black plays the h-pawn to h6. About 18% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 4. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
+    add: '3... h6 {Black plays the h-pawn to h6. About 18% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 4. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
   },
   {
     id: 'fried-liver-attack',
@@ -297,17 +297,17 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'fried-liver-attack',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Ke6 8. Nc3',
-    add: "8... Ne7 {Black moves the knight to e7. This is a mistake, so you can punish it. About 15% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre. It is Stockfish's top choice.} 9. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as clearly better (about +2.6). | arrow: d2d4 green}",
+    add: "8... Ne7 {Black moves the knight to e7. This is a mistake, so you can punish it. About 15% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center. It is Stockfish's top choice.} 9. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as clearly better (about +2.6). | arrow: d2d4 green}",
   },
   {
     id: 'scotch-game',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'scotch-game',
     at: '1. e4 e5 2. Nf3',
-    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 3. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.6). | arrow: d2d4 green}',
+    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 3. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.6). | arrow: d2d4 green}',
   },
   {
     id: 'scotch-game',
@@ -317,7 +317,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'scotch-game',
     at: '1. e4 e5 2. Nf3 Nc6 3. d4',
-    add: '3... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre, attacking the knight on c6.} 4. d5 {Puts a pawn on d5 to fight for the centre, attacking the knight on c6. Stockfish rates you as slightly better (about +1.0). | arrow: d4d5 green}',
+    add: '3... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center, attacking the knight on c6.} 4. d5 {Puts a pawn on d5 to fight for the center, attacking the knight on c6. Stockfish rates you as slightly better (about +1.0). | arrow: d4d5 green}',
   },
   {
     id: 'scotch-game',
@@ -402,7 +402,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'vienna-game',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'vienna-game',
@@ -422,7 +422,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'vienna-game',
     at: '1. e4 e5 2. Nc3 Nf6 3. Bc4',
-    add: '3... c6 {Black plays the c-pawn to c6. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 4. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
+    add: '3... c6 {Black plays the c-pawn to c6. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 4. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
   },
   {
     id: 'vienna-game',
@@ -437,7 +437,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'vienna-game',
     at: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Nxe4 4. Qh5',
-    add: "4... d5 {Black puts a pawn on d5 to fight for the centre, attacking the bishop on c4. This is a mistake, so you can punish it. About 14% of players at your level choose this here. | plan: Play Bxd5, which takes the pawn on d5 with the bishop. It is Stockfish's top choice.} 5. Bxd5 {Takes the pawn on d5 with the bishop. Stockfish rates you as clearly better (about +1.8). | arrow: c4d5 green}",
+    add: "4... d5 {Black puts a pawn on d5 to fight for the center, attacking the bishop on c4. This is a mistake, so you can punish it. About 14% of players at your level choose this here. | plan: Play Bxd5, which takes the pawn on d5 with the bishop. It is Stockfish's top choice.} 5. Bxd5 {Takes the pawn on d5 with the bishop. Stockfish rates you as clearly better (about +1.8). | arrow: c4d5 green}",
   },
   {
     id: 'vienna-game',
@@ -492,7 +492,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'vienna-gambit',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'vienna-gambit',
@@ -517,7 +517,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'vienna-gambit',
     at: '1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3',
-    add: '5... Bc5 {Black develops the bishop to c5. About 16% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre, attacking the bishop on c5.} 6. d4 {Puts a pawn on d4 to fight for the centre, attacking the bishop on c5. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '5... Bc5 {Black develops the bishop to c5. About 16% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center, attacking the bishop on c5.} 6. d4 {Puts a pawn on d4 to fight for the center, attacking the bishop on c5. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'vienna-gambit',
@@ -547,12 +547,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'vienna-gambit',
     at: '1. e4 e5 2. Nc3 Nf6 3. f4 Nc6 4. Nf3',
-    add: '4... exf4 {Black takes the pawn on f4 with the pawn. About 27% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 5. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '4... exf4 {Black takes the pawn on f4 with the pawn. About 27% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 5. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'vienna-gambit',
     at: '1. e4 e5 2. Nc3 Nf6 3. f4 Nc6 4. Nf3',
-    add: '4... d6 {Black plays the d-pawn to d6. About 26% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 5. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '4... d6 {Black plays the d-pawn to d6. About 26% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 5. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'vienna-gambit',
@@ -572,12 +572,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'ruy-lopez',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'ruy-lopez',
     at: '1. e4 e5 2. Nf3',
-    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 3. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
+    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 3. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
   },
   {
     id: 'ruy-lopez',
@@ -607,7 +607,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'ruy-lopez',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O',
-    add: '5... Nxe4 {Black takes the pawn on e4 with the knight. About 19% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 6. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '5... Nxe4 {Black takes the pawn on e4 with the knight. About 19% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 6. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'ruy-lopez',
@@ -627,17 +627,17 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'ruy-lopez',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3',
-    add: '9... Bb7 {Black develops the bishop to b7. About 23% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 10. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '9... Bb7 {Black develops the bishop to b7. About 23% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 10. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'ruy-lopez',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3',
-    add: '9... Be6 {Black develops the bishop to e6. About 15% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 10. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '9... Be6 {Black develops the bishop to e6. About 15% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 10. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'ruy-lopez',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2',
-    add: '10... Bb7 {Black develops the bishop to b7. About 12% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 11. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.6). | arrow: d2d4 green}',
+    add: '10... Bb7 {Black develops the bishop to b7. About 12% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 11. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.6). | arrow: d2d4 green}',
   },
   {
     id: 'ruy-lopez',
@@ -652,7 +652,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'ruy-lopez',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O',
-    add: '4... d6 {Black plays the d-pawn to d6. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 5. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.5). | arrow: d2d4 green}',
+    add: '4... d6 {Black plays the d-pawn to d6. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 5. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.5). | arrow: d2d4 green}',
   },
   {
     id: 'ruy-lopez',
@@ -697,12 +697,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'danish-gambit',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.6). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.6). | arrow: e4d5 green}',
   },
   {
     id: 'danish-gambit',
     at: '1. e4 e5 2. d4',
-    add: '2... Nc6 {Black develops the knight to c6. About 15% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre, attacking the knight on c6.} 3. d5 {Puts a pawn on d5 to fight for the centre, attacking the knight on c6. Stockfish rates you as slightly better (about +0.7). | arrow: d4d5 green}',
+    add: '2... Nc6 {Black develops the knight to c6. About 15% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center, attacking the knight on c6.} 3. d5 {Puts a pawn on d5 to fight for the center, attacking the knight on c6. Stockfish rates you as slightly better (about +0.7). | arrow: d4d5 green}',
   },
   {
     id: 'danish-gambit',
@@ -772,12 +772,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'evans-gambit',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'evans-gambit',
     at: '1. e4 e5 2. Nf3',
-    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 3. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.6). | arrow: d2d4 green}',
+    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 3. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.6). | arrow: d2d4 green}',
   },
   {
     id: 'evans-gambit',
@@ -792,12 +792,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'evans-gambit',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4',
-    add: '3... h6 {Black plays the h-pawn to h6. About 18% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 4. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
+    add: '3... h6 {Black plays the h-pawn to h6. About 18% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 4. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
   },
   {
     id: 'evans-gambit',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3',
-    add: '5... Bc5 {Black moves the bishop to c5. About 74% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre, attacking the bishop on c5.} 6. d4 {Puts a pawn on d4 to fight for the centre, attacking the bishop on c5. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '5... Bc5 {Black moves the bishop to c5. About 74% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center, attacking the bishop on c5.} 6. d4 {Puts a pawn on d4 to fight for the center, attacking the bishop on c5. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'evans-gambit',
@@ -822,7 +822,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'evans-gambit',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O d6 8. cxd4',
-    add: '8... Nf6 {Black develops the knight to f6. About 25% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre, attacking the knight on c6.} 9. d5 {Puts a pawn on d5 to fight for the centre, attacking the knight on c6. The position is roughly equal, so keep developing and play solid chess. | arrow: d4d5 green}',
+    add: '8... Nf6 {Black develops the knight to f6. About 25% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center, attacking the knight on c6.} 9. d5 {Puts a pawn on d5 to fight for the center, attacking the knight on c6. The position is roughly equal, so keep developing and play solid chess. | arrow: d4d5 green}',
   },
   {
     id: 'evans-gambit',
@@ -847,7 +847,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'bishops-opening',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'bishops-opening',
@@ -867,7 +867,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'bishops-opening',
     at: '1. e4 e5 2. Bc4 Nf6 3. d3',
-    add: '3... d5 {Black puts a pawn on d5 to fight for the centre, attacking the bishop on c4. About 16% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 4. exd5 {Takes the pawn on d5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e4d5 green}',
+    add: '3... d5 {Black puts a pawn on d5 to fight for the center, attacking the bishop on c4. About 16% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 4. exd5 {Takes the pawn on d5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e4d5 green}',
   },
   {
     id: 'bishops-opening',
@@ -882,7 +882,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'bishops-opening',
     at: '1. e4 e5 2. Bc4 Nf6 3. d3 c6 4. Nf3 d5 5. Bb3 Bd6 6. Nc3',
-    add: '6... d4 {Black puts a pawn on d4 to fight for the centre, attacking the knight on c3. About 33% of players at your level choose this here. | plan: Play Ne2, which moves the knight to e2.} 7. Ne2 {Moves the knight to e2. The position is roughly equal, so keep developing and play solid chess. | arrow: c3e2 green}',
+    add: '6... d4 {Black puts a pawn on d4 to fight for the center, attacking the knight on c3. About 33% of players at your level choose this here. | plan: Play Ne2, which moves the knight to e2.} 7. Ne2 {Moves the knight to e2. The position is roughly equal, so keep developing and play solid chess. | arrow: c3e2 green}',
   },
   {
     id: 'bishops-opening',
@@ -912,17 +912,17 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'bishops-opening',
     at: '1. e4 e5 2. Bc4 Bc5 3. Nf3 d6 4. c3',
-    add: '4... Bg4 {Black develops the bishop to g4. About 27% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre, attacking the bishop on c5.} 5. d4 {Puts a pawn on d4 to fight for the centre, attacking the bishop on c5. Stockfish rates you as slightly better (about +0.9). | arrow: d2d4 green}',
+    add: '4... Bg4 {Black develops the bishop to g4. About 27% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center, attacking the bishop on c5.} 5. d4 {Puts a pawn on d4 to fight for the center, attacking the bishop on c5. Stockfish rates you as slightly better (about +0.9). | arrow: d2d4 green}',
   },
   {
     id: 'bishops-opening',
     at: '1. e4 e5 2. Bc4 Bc5 3. Nf3 d6 4. c3',
-    add: '4... h6 {Black plays the h-pawn to h6. About 13% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre, attacking the bishop on c5.} 5. d4 {Puts a pawn on d4 to fight for the centre, attacking the bishop on c5. Stockfish rates you as slightly better (about +1.0). | arrow: d2d4 green}',
+    add: '4... h6 {Black plays the h-pawn to h6. About 13% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center, attacking the bishop on c5.} 5. d4 {Puts a pawn on d4 to fight for the center, attacking the bishop on c5. Stockfish rates you as slightly better (about +1.0). | arrow: d2d4 green}',
   },
   {
     id: 'bishops-opening',
     at: '1. e4 e5 2. Bc4 Bc5 3. Nf3 d6 4. c3',
-    add: '4... Nc6 {Black develops the knight to c6. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre, attacking the bishop on c5.} 5. d4 {Puts a pawn on d4 to fight for the centre, attacking the bishop on c5. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
+    add: '4... Nc6 {Black develops the knight to c6. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center, attacking the bishop on c5.} 5. d4 {Puts a pawn on d4 to fight for the center, attacking the bishop on c5. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
   },
   {
     id: 'bishops-opening',
@@ -932,12 +932,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'ponziani',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'ponziani',
     at: '1. e4 e5 2. Nf3',
-    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 3. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.6). | arrow: d2d4 green}',
+    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 3. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.6). | arrow: d2d4 green}',
   },
   {
     id: 'ponziani',
@@ -947,12 +947,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'ponziani',
     at: '1. e4 e5 2. Nf3 Nc6 3. c3',
-    add: '3... Bc5 {Black develops the bishop to c5. About 25% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre, attacking the bishop on c5.} 4. d4 {Puts a pawn on d4 to fight for the centre, attacking the bishop on c5. Stockfish rates you as slightly better (about +0.9). | arrow: d2d4 green}',
+    add: '3... Bc5 {Black develops the bishop to c5. About 25% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center, attacking the bishop on c5.} 4. d4 {Puts a pawn on d4 to fight for the center, attacking the bishop on c5. Stockfish rates you as slightly better (about +0.9). | arrow: d2d4 green}',
   },
   {
     id: 'ponziani',
     at: '1. e4 e5 2. Nf3 Nc6 3. c3',
-    add: '3... d6 {Black plays the d-pawn to d6. About 10% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 4. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.6). | arrow: d2d4 green}',
+    add: '3... d6 {Black plays the d-pawn to d6. About 10% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 4. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.6). | arrow: d2d4 green}',
   },
   {
     id: 'ponziani',
@@ -987,12 +987,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'ponziani',
     at: '1. e4 e5 2. Nf3 Nc6 3. c3 Nf6 4. d4',
-    add: '4... exd4 {Black takes the pawn on d4 with the pawn. About 61% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre, attacking the knight on f6.} 5. e5 {Puts a pawn on e5 to fight for the centre, attacking the knight on f6. The position is roughly equal, so keep developing and play solid chess. | arrow: e4e5 green}',
+    add: '4... exd4 {Black takes the pawn on d4 with the pawn. About 61% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center, attacking the knight on f6.} 5. e5 {Puts a pawn on e5 to fight for the center, attacking the knight on f6. The position is roughly equal, so keep developing and play solid chess. | arrow: e4e5 green}',
   },
   {
     id: 'ponziani',
     at: '1. e4 e5 2. Nf3 Nc6 3. c3 Nf6 4. d4',
-    add: '4... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre, attacking the knight on c6.} 5. d5 {Puts a pawn on d5 to fight for the centre, attacking the knight on c6. Stockfish rates you as slightly better (about +0.5). | arrow: d4d5 green}',
+    add: '4... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center, attacking the knight on c6.} 5. d5 {Puts a pawn on d5 to fight for the center, attacking the knight on c6. Stockfish rates you as slightly better (about +0.5). | arrow: d4d5 green}',
   },
   {
     id: 'ponziani',
@@ -1017,7 +1017,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'kings-gambit',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'kings-gambit',
@@ -1032,12 +1032,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'kings-gambit',
     at: '1. e4 e5 2. f4 exf4 3. Nf3',
-    add: '3... Nc6 {Black develops the knight to c6. About 24% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 4. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '3... Nc6 {Black develops the knight to c6. About 24% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 4. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'kings-gambit',
     at: '1. e4 e5 2. f4 exf4 3. Nf3',
-    add: '3... Nf6 {Black develops the knight to f6. About 19% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre, attacking the knight on f6.} 4. e5 {Puts a pawn on e5 to fight for the centre, attacking the knight on f6. The position is roughly equal, so keep developing and play solid chess. | arrow: e4e5 green}',
+    add: '3... Nf6 {Black develops the knight to f6. About 19% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center, attacking the knight on f6.} 4. e5 {Puts a pawn on e5 to fight for the center, attacking the knight on f6. The position is roughly equal, so keep developing and play solid chess. | arrow: e4e5 green}',
   },
   {
     id: 'kings-gambit',
@@ -1072,7 +1072,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'kings-gambit',
     at: '1. e4 e5 2. f4 Bc5 3. Nf3',
-    add: '3... exf4 {Black takes the pawn on f4 with the pawn. About 41% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre, attacking the bishop on c5.} 4. d4 {Puts a pawn on d4 to fight for the centre, attacking the bishop on c5. Stockfish rates you as slightly better (about +1.2). | arrow: d2d4 green}',
+    add: '3... exf4 {Black takes the pawn on f4 with the pawn. About 41% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center, attacking the bishop on c5.} 4. d4 {Puts a pawn on d4 to fight for the center, attacking the bishop on c5. Stockfish rates you as slightly better (about +1.2). | arrow: d2d4 green}',
   },
   {
     id: 'kings-gambit',
@@ -1127,12 +1127,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'four-knights-game',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'four-knights-game',
     at: '1. e4 e5 2. Nf3',
-    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 3. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
+    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 3. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.7). | arrow: d2d4 green}',
   },
   {
     id: 'four-knights-game',
@@ -1157,7 +1157,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'four-knights-game',
     at: '1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5',
-    add: '4... d6 {Black plays the d-pawn to d6. About 17% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 5. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.5). | arrow: d2d4 green}',
+    add: '4... d6 {Black plays the d-pawn to d6. About 17% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 5. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.5). | arrow: d2d4 green}',
   },
   {
     id: 'four-knights-game',
@@ -1187,7 +1187,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'four-knights-game',
     at: '1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bb4 5. O-O O-O 6. d3 Bxc3 7. bxc3',
-    add: '7... d5 {Black puts a pawn on d5 to fight for the centre. About 15% of players at your level choose this here. | plan: Play Bxc6, which takes the knight on c6 with the bishop.} 8. Bxc6 {Takes the knight on c6 with the bishop. The position is roughly equal, so keep developing and play solid chess. | arrow: b5c6 green}',
+    add: '7... d5 {Black puts a pawn on d5 to fight for the center. About 15% of players at your level choose this here. | plan: Play Bxc6, which takes the knight on c6 with the bishop.} 8. Bxc6 {Takes the knight on c6 with the bishop. The position is roughly equal, so keep developing and play solid chess. | arrow: b5c6 green}',
   },
   {
     id: 'four-knights-game',
@@ -1202,7 +1202,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'four-knights-game',
     at: '1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bb4 5. O-O O-O 6. d3 Bxc3 7. bxc3 d6 8. Bg5',
-    add: '8... Qe7 {Black moves the queen to e7. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 9. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d3d4 green}',
+    add: '8... Qe7 {Black moves the queen to e7. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 9. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d3d4 green}',
   },
   {
     id: 'four-knights-game',
@@ -1342,7 +1342,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'queens-gambit',
     at: '1. d4 d5 2. c4 e6 3. Nc3',
-    add: '3... dxc4 {Black takes the pawn on c4 with the pawn. About 17% of players at your level choose this here. | plan: Play e4, which puts a pawn on e4 to fight for the centre.} 4. e4 {Puts a pawn on e4 to fight for the centre. Stockfish rates you as slightly better (about +0.7). | arrow: e2e4 green}',
+    add: '3... dxc4 {Black takes the pawn on c4 with the pawn. About 17% of players at your level choose this here. | plan: Play e4, which puts a pawn on e4 to fight for the center.} 4. e4 {Puts a pawn on e4 to fight for the center. Stockfish rates you as slightly better (about +0.7). | arrow: e2e4 green}',
   },
   {
     id: 'queens-gambit',
@@ -1602,12 +1602,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'colle-system',
     at: '1. d4 d5 2. Nf3 Nf6 3. e3 c5 4. c3 Nc6 5. Bd3 Bg4 6. Nbd2',
-    add: '6... e5 {Black puts a pawn on e5 to fight for the centre. About 16% of players at your level choose this here. | plan: Play dxe5, which takes the pawn on e5 with the pawn.} 7. dxe5 {Takes the pawn on e5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: d4e5 green}',
+    add: '6... e5 {Black puts a pawn on e5 to fight for the center. About 16% of players at your level choose this here. | plan: Play dxe5, which takes the pawn on e5 with the pawn.} 7. dxe5 {Takes the pawn on e5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: d4e5 green}',
   },
   {
     id: 'english-opening',
     at: '1. c4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 12% of players at your level choose this here. | plan: Play cxd5, which takes the pawn on d5 with the pawn.} 2. cxd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: c4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 12% of players at your level choose this here. | plan: Play cxd5, which takes the pawn on d5 with the pawn.} 2. cxd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: c4d5 green}',
   },
   {
     id: 'english-opening',
@@ -1647,7 +1647,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'english-opening',
     at: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 d5 5. cxd5 Nxd5 6. Bg2 Nb6 7. O-O',
-    add: '7... Bd6 {Black develops the bishop to d6. About 10% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 8. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.9). | arrow: d2d4 green}',
+    add: '7... Bd6 {Black develops the bishop to d6. About 10% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 8. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.9). | arrow: d2d4 green}',
   },
   {
     id: 'english-opening',
@@ -1662,7 +1662,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'english-opening',
     at: '1. c4 c5 2. Nf3',
-    add: '2... d6 {Black plays the d-pawn to d6. About 17% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 3. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.5). | arrow: d2d4 green}',
+    add: '2... d6 {Black plays the d-pawn to d6. About 17% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 3. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.5). | arrow: d2d4 green}',
   },
   {
     id: 'english-opening',
@@ -1677,17 +1677,17 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'english-opening',
     at: '1. c4 c5 2. Nf3 Nf6 3. Nc3',
-    add: '3... d6 {Black plays the d-pawn to d6. About 13% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 4. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '3... d6 {Black plays the d-pawn to d6. About 13% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 4. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'english-opening',
     at: '1. c4 c5 2. Nf3 Nf6 3. Nc3',
-    add: '3... d5 {Black puts a pawn on d5 to fight for the centre. About 12% of players at your level choose this here. | plan: Play cxd5, which takes the pawn on d5 with the pawn.} 4. cxd5 {Takes the pawn on d5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: c4d5 green}',
+    add: '3... d5 {Black puts a pawn on d5 to fight for the center. About 12% of players at your level choose this here. | plan: Play cxd5, which takes the pawn on d5 with the pawn.} 4. cxd5 {Takes the pawn on d5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: c4d5 green}',
   },
   {
     id: 'english-opening',
     at: '1. c4 c5 2. Nf3 Nf6 3. Nc3 Nc6 4. g3',
-    add: '4... e5 {Black puts a pawn on e5 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Bg2, which develops the bishop to g2.} 5. Bg2 {Develops the bishop to g2. The position is roughly equal, so keep developing and play solid chess. | arrow: f1g2 green}',
+    add: '4... e5 {Black puts a pawn on e5 to fight for the center. About 22% of players at your level choose this here. | plan: Play Bg2, which develops the bishop to g2.} 5. Bg2 {Develops the bishop to g2. The position is roughly equal, so keep developing and play solid chess. | arrow: f1g2 green}',
   },
   {
     id: 'english-opening',
@@ -1697,17 +1697,17 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'english-opening',
     at: '1. c4 c5 2. Nf3 Nf6 3. Nc3 Nc6 4. g3',
-    add: '4... d5 {Black puts a pawn on d5 to fight for the centre. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 5. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '4... d5 {Black puts a pawn on d5 to fight for the center. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 5. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'english-opening',
     at: '1. c4 c5 2. Nf3 Nf6 3. Nc3 Nc6 4. g3',
-    add: '4... d6 {Black plays the d-pawn to d6. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 5. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '4... d6 {Black plays the d-pawn to d6. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 5. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'english-opening',
     at: '1. c4 c5 2. Nf3 Nf6 3. Nc3 Nc6 4. g3 g6 5. Bg2 Bg7 6. O-O O-O 7. d4',
-    add: '7... d5 {Black puts a pawn on d5 to fight for the centre. About 16% of players at your level choose this here. | plan: Play dxc5, which takes the pawn on c5 with the pawn.} 8. dxc5 {Takes the pawn on c5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: d4c5 green}',
+    add: '7... d5 {Black puts a pawn on d5 to fight for the center. About 16% of players at your level choose this here. | plan: Play dxc5, which takes the pawn on c5 with the pawn.} 8. dxc5 {Takes the pawn on c5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: d4c5 green}',
   },
   {
     id: 'english-opening',
@@ -1717,12 +1717,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'english-opening',
     at: '1. c4 Nf6 2. Nc3',
-    add: '2... g6 {Black plays the g-pawn to g6. About 33% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 3. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '2... g6 {Black plays the g-pawn to g6. About 33% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 3. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'english-opening',
     at: '1. c4 Nf6 2. Nc3',
-    add: '2... e5 {Black puts a pawn on e5 to fight for the centre. About 16% of players at your level choose this here. | plan: Play Nf3, which develops the knight to f3.} 3. Nf3 {Develops the knight to f3. The position is roughly equal, so keep developing and play solid chess. | arrow: g1f3 green}',
+    add: '2... e5 {Black puts a pawn on e5 to fight for the center. About 16% of players at your level choose this here. | plan: Play Nf3, which develops the knight to f3.} 3. Nf3 {Develops the knight to f3. The position is roughly equal, so keep developing and play solid chess. | arrow: g1f3 green}',
   },
   {
     id: 'english-opening',
@@ -1747,17 +1747,17 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'caro-kann',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
   },
   {
     id: 'caro-kann',
     at: '1. e4 c6',
-    add: '2. Nf3 {White develops the knight to f3. About 34% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '2. Nf3 {White develops the knight to f3. About 34% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'caro-kann',
     at: '1. e4 c6',
-    add: '2. Bc4 {White develops the bishop to c4. About 12% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre, attacking the bishop on c4.} d5 {Puts a pawn on d5 to fight for the centre, attacking the bishop on c4. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '2. Bc4 {White develops the bishop to c4. About 12% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center, attacking the bishop on c4.} d5 {Puts a pawn on d5 to fight for the center, attacking the bishop on c4. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'caro-kann',
@@ -1832,7 +1832,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'caro-kann',
     at: '1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3 Nf6',
-    add: '6. h3 {White plays the h-pawn to h3. About 29% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '6. h3 {White plays the h-pawn to h3. About 29% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'caro-kann',
@@ -1842,12 +1842,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'scandinavian',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
   },
   {
     id: 'scandinavian',
     at: '1. e4 d5',
-    add: '2. e5 {White puts a pawn on e5 to fight for the centre. About 19% of players at your level choose this here. | plan: Play c5, which plays the c-pawn to c5.} c5 {Plays the c-pawn to c5. The position is roughly equal, so keep developing and play solid chess. | arrow: c7c5 green}',
+    add: '2. e5 {White puts a pawn on e5 to fight for the center. About 19% of players at your level choose this here. | plan: Play c5, which plays the c-pawn to c5.} c5 {Plays the c-pawn to c5. The position is roughly equal, so keep developing and play solid chess. | arrow: c7c5 green}',
   },
   {
     id: 'scandinavian',
@@ -1952,17 +1952,17 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'french-defense',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
   },
   {
     id: 'french-defense',
     at: '1. e4 e6',
-    add: '2. Nf3 {White develops the knight to f3. About 36% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '2. Nf3 {White develops the knight to f3. About 36% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'french-defense',
     at: '1. e4 e6 2. d4 d5 3. Nc3 Nf6',
-    add: '4. e5 {White puts a pawn on e5 to fight for the centre, attacking the knight on f6. About 56% of players at your level choose this here. | plan: Play Nfd7, which moves the knight to d7.} Nfd7 {Moves the knight to d7. The position is roughly equal, so keep developing and play solid chess. | arrow: f6d7 green}',
+    add: '4. e5 {White puts a pawn on e5 to fight for the center, attacking the knight on f6. About 56% of players at your level choose this here. | plan: Play Nfd7, which moves the knight to d7.} Nfd7 {Moves the knight to d7. The position is roughly equal, so keep developing and play solid chess. | arrow: f6d7 green}',
   },
   {
     id: 'french-defense',
@@ -2112,7 +2112,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'sicilian-kan',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
   },
   {
     id: 'sicilian-kan',
@@ -2122,7 +2122,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'sicilian-kan',
     at: '1. e4 c5',
-    add: '2. d4 {White puts a pawn on d4 to fight for the centre. About 11% of players at your level choose this here. | plan: Play cxd4, which takes the pawn on d4 with the pawn.} cxd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: c5d4 green}',
+    add: '2. d4 {White puts a pawn on d4 to fight for the center. About 11% of players at your level choose this here. | plan: Play cxd4, which takes the pawn on d4 with the pawn.} cxd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: c5d4 green}',
   },
   {
     id: 'sicilian-kan',
@@ -2162,7 +2162,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'sicilian-kan',
     at: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 a6 5. Bd3 Nf6',
-    add: "6. e5 {White puts a pawn on e5 to fight for the centre, attacking the knight on f6. This is a mistake, so you can punish it. About 12% of players at your level choose this here. | plan: Play Qa5+, which moves the queen to a5, giving check. It is Stockfish's top choice.} Qa5+ {Moves the queen to a5, giving check. Stockfish rates you as slightly better (about +1.4). | arrow: d8a5 green}",
+    add: "6. e5 {White puts a pawn on e5 to fight for the center, attacking the knight on f6. This is a mistake, so you can punish it. About 12% of players at your level choose this here. | plan: Play Qa5+, which moves the queen to a5, giving check. It is Stockfish's top choice.} Qa5+ {Moves the queen to a5, giving check. Stockfish rates you as slightly better (about +1.4). | arrow: d8a5 green}",
   },
   {
     id: 'sicilian-kan',
@@ -2182,12 +2182,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'sicilian-kan',
     at: '1. e4 c5 2. c3 d5',
-    add: '3. d4 {White puts a pawn on d4 to fight for the centre. About 23% of players at your level choose this here. | plan: Play dxe4, which takes the pawn on e4 with the pawn.} dxe4 {Takes the pawn on e4 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: d5e4 green}',
+    add: '3. d4 {White puts a pawn on d4 to fight for the center. About 23% of players at your level choose this here. | plan: Play dxe4, which takes the pawn on e4 with the pawn.} dxe4 {Takes the pawn on e4 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: d5e4 green}',
   },
   {
     id: 'sicilian-kan',
     at: '1. e4 c5 2. c3 d5',
-    add: '3. e5 {White puts a pawn on e5 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nc6, which develops the knight to c6.} Nc6 {Develops the knight to c6. The position is roughly equal, so keep developing and play solid chess. | arrow: b8c6 green}',
+    add: '3. e5 {White puts a pawn on e5 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nc6, which develops the knight to c6.} Nc6 {Develops the knight to c6. The position is roughly equal, so keep developing and play solid chess. | arrow: b8c6 green}',
   },
   {
     id: 'sicilian-kan',
@@ -2197,7 +2197,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'sicilian-kan',
     at: '1. e4 c5 2. Nc3 Nc6',
-    add: '3. Nf3 {White develops the knight to f3. About 49% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '3. Nf3 {White develops the knight to f3. About 49% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'sicilian-kan',
@@ -2212,7 +2212,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'petrov-defense',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
   },
   {
     id: 'petrov-defense',
@@ -2257,12 +2257,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'petrov-defense',
     at: '1. e4 e5 2. Nf3 Nf6 3. d4 Nxe4',
-    add: '4. dxe5 {White takes the pawn on e5 with the pawn. About 42% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '4. dxe5 {White takes the pawn on e5 with the pawn. About 42% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'petrov-defense',
     at: '1. e4 e5 2. Nf3 Nf6 3. d4 Nxe4',
-    add: '4. Nxe5 {White takes the pawn on e5 with the knight. About 32% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '4. Nxe5 {White takes the pawn on e5 with the knight. About 32% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'petrov-defense',
@@ -2292,7 +2292,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'two-knights-defense-black',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
   },
   {
     id: 'two-knights-defense-black',
@@ -2307,7 +2307,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'two-knights-defense-black',
     at: '1. e4 e5 2. Nf3 Nc6',
-    add: '3. d4 {White puts a pawn on d4 to fight for the centre. About 16% of players at your level choose this here. | plan: Play exd4, which takes the pawn on d4 with the pawn.} exd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e5d4 green}',
+    add: '3. d4 {White puts a pawn on d4 to fight for the center. About 16% of players at your level choose this here. | plan: Play exd4, which takes the pawn on d4 with the pawn.} exd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e5d4 green}',
   },
   {
     id: 'two-knights-defense-black',
@@ -2362,7 +2362,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'two-knights-defense-black',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7',
-    add: '5. c3 {White plays the c-pawn to c3. About 11% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre, attacking the bishop on c4.} d5 {Puts a pawn on d5 to fight for the centre, attacking the bishop on c4. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '5. c3 {White plays the c-pawn to c3. About 11% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center, attacking the bishop on c4.} d5 {Puts a pawn on d5 to fight for the center, attacking the bishop on c4. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'two-knights-defense-black',
@@ -2372,7 +2372,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'two-knights-defense-black',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O',
-    add: '6. c3 {White plays the c-pawn to c3. About 17% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre, attacking the bishop on c4.} d5 {Puts a pawn on d5 to fight for the centre, attacking the bishop on c4. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '6. c3 {White plays the c-pawn to c3. About 17% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center, attacking the bishop on c4.} d5 {Puts a pawn on d5 to fight for the center, attacking the bishop on c4. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'two-knights-defense-black',
@@ -2427,7 +2427,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'ruy-lopez-black',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'ruy-lopez-black',
@@ -2442,7 +2442,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'ruy-lopez-black',
     at: '1. e4 e5 2. Nf3 Nc6',
-    add: '3. d4 {White puts a pawn on d4 to fight for the centre. About 16% of players at your level choose this here. | plan: Play exd4, which takes the pawn on d4 with the pawn.} exd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e5d4 green}',
+    add: '3. d4 {White puts a pawn on d4 to fight for the center. About 16% of players at your level choose this here. | plan: Play exd4, which takes the pawn on d4 with the pawn.} exd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e5d4 green}',
   },
   {
     id: 'ruy-lopez-black',
@@ -2472,12 +2472,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'ruy-lopez-black',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6',
-    add: '8. d4 {White puts a pawn on d4 to fight for the centre. About 11% of players at your level choose this here. | plan: Play Nxd4, which takes the pawn on d4 with the knight.} Nxd4 {Takes the pawn on d4 with the knight. The position is roughly equal, so keep developing and play solid chess. | arrow: c6d4 green}',
+    add: '8. d4 {White puts a pawn on d4 to fight for the center. About 11% of players at your level choose this here. | plan: Play Nxd4, which takes the pawn on d4 with the knight.} Nxd4 {Takes the pawn on d4 with the knight. The position is roughly equal, so keep developing and play solid chess. | arrow: c6d4 green}',
   },
   {
     id: 'ruy-lopez-black',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O',
-    add: '9. d4 {White puts a pawn on d4 to fight for the centre. About 71% of players at your level choose this here. | plan: Play Bg4, which develops the bishop to g4.} Bg4 {Develops the bishop to g4. The position is roughly equal, so keep developing and play solid chess. | arrow: c8g4 green}',
+    add: '9. d4 {White puts a pawn on d4 to fight for the center. About 71% of players at your level choose this here. | plan: Play Bg4, which develops the bishop to g4.} Bg4 {Develops the bishop to g4. The position is roughly equal, so keep developing and play solid chess. | arrow: c8g4 green}',
   },
   {
     id: 'ruy-lopez-black',
@@ -2557,7 +2557,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'kings-gambit-black',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
   },
   {
     id: 'kings-gambit-black',
@@ -2577,12 +2577,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'kings-gambit-black',
     at: '1. e4 e5 2. f4 exf4 3. Nf3 g5',
-    add: '4. d4 {White puts a pawn on d4 to fight for the centre. About 24% of players at your level choose this here. | plan: Play g4, which plays the g-pawn to g4, attacking the knight on f3.} g4 {Plays the g-pawn to g4, attacking the knight on f3. Stockfish rates you as slightly better (about +0.6). | arrow: g5g4 green}',
+    add: '4. d4 {White puts a pawn on d4 to fight for the center. About 24% of players at your level choose this here. | plan: Play g4, which plays the g-pawn to g4, attacking the knight on f3.} g4 {Plays the g-pawn to g4, attacking the knight on f3. Stockfish rates you as slightly better (about +0.6). | arrow: g5g4 green}',
   },
   {
     id: 'kings-gambit-black',
     at: '1. e4 e5 2. f4 exf4 3. Nf3 g5 4. h4 g4',
-    add: '5. Ng5 {White moves the knight to g5. About 41% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. Stockfish rates you as slightly better (about +1.2). | arrow: d7d5 green}',
+    add: '5. Ng5 {White moves the knight to g5. About 41% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. Stockfish rates you as slightly better (about +1.2). | arrow: d7d5 green}',
   },
   {
     id: 'kings-gambit-black',
@@ -2592,7 +2592,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'kings-gambit-black',
     at: '1. e4 e5 2. f4 exf4 3. Nf3 g5 4. h4 g4 5. Ne5 Nf6',
-    add: '6. d4 {White puts a pawn on d4 to fight for the centre. About 12% of players at your level choose this here. | plan: Play d6, which plays the d-pawn to d6, attacking the knight on e5.} d6 {Plays the d-pawn to d6, attacking the knight on e5. Stockfish rates you as slightly better (about +0.6). | arrow: d7d6 green}',
+    add: '6. d4 {White puts a pawn on d4 to fight for the center. About 12% of players at your level choose this here. | plan: Play d6, which plays the d-pawn to d6, attacking the knight on e5.} d6 {Plays the d-pawn to d6, attacking the knight on e5. Stockfish rates you as slightly better (about +0.6). | arrow: d7d6 green}',
   },
   {
     id: 'kings-gambit-black',
@@ -2642,7 +2642,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'pirc-defense',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
   },
   {
     id: 'pirc-defense',
@@ -2657,7 +2657,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'pirc-defense',
     at: '1. e4 d6 2. d4 Nf6',
-    add: "3. e5 {White puts a pawn on e5 to fight for the centre, attacking the knight on f6. This is a mistake, so you can punish it. About 13% of players at your level choose this here. | plan: Play dxe5, which takes the pawn on e5 with the pawn. It is Stockfish's top choice.} dxe5 {Takes the pawn on e5 with the pawn. Stockfish rates you as clearly better (about +1.6). | arrow: d6e5 green}",
+    add: "3. e5 {White puts a pawn on e5 to fight for the center, attacking the knight on f6. This is a mistake, so you can punish it. About 13% of players at your level choose this here. | plan: Play dxe5, which takes the pawn on e5 with the pawn. It is Stockfish's top choice.} dxe5 {Takes the pawn on e5 with the pawn. Stockfish rates you as clearly better (about +1.6). | arrow: d6e5 green}",
   },
   {
     id: 'pirc-defense',
@@ -2667,7 +2667,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'pirc-defense',
     at: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7',
-    add: '5. e5 {White puts a pawn on e5 to fight for the centre, attacking the knight on f6. About 21% of players at your level choose this here. | plan: Play dxe5, which takes the pawn on e5 with the pawn.} dxe5 {Takes the pawn on e5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: d6e5 green}',
+    add: '5. e5 {White puts a pawn on e5 to fight for the center, attacking the knight on f6. About 21% of players at your level choose this here. | plan: Play dxe5, which takes the pawn on e5 with the pawn.} dxe5 {Takes the pawn on e5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: d6e5 green}',
   },
   {
     id: 'pirc-defense',
@@ -2697,7 +2697,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'pirc-defense',
     at: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O c6',
-    add: '7. e5 {White puts a pawn on e5 to fight for the centre, attacking the knight on f6. About 20% of players at your level choose this here. | plan: Play dxe5, which takes the pawn on e5 with the pawn.} dxe5 {Takes the pawn on e5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: d6e5 green}',
+    add: '7. e5 {White puts a pawn on e5 to fight for the center, attacking the knight on f6. About 20% of players at your level choose this here. | plan: Play dxe5, which takes the pawn on e5 with the pawn.} dxe5 {Takes the pawn on e5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: d6e5 green}',
   },
   {
     id: 'pirc-defense',
@@ -2712,32 +2712,32 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'pirc-defense',
     at: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O c6 7. a4 Nbd7',
-    add: '8. h3 {White plays the h-pawn to h3. About 27% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '8. h3 {White plays the h-pawn to h3. About 27% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'pirc-defense',
     at: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O c6 7. a4 Nbd7',
-    add: '8. a5 {White plays the a-pawn to a5. About 21% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '8. a5 {White plays the a-pawn to a5. About 21% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'pirc-defense',
     at: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O c6 7. a4 Nbd7',
-    add: '8. b4 {White plays the b-pawn to b4. About 18% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '8. b4 {White plays the b-pawn to b4. About 18% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'pirc-defense',
     at: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O c6 7. a4 Nbd7',
-    add: '8. Be3 {White develops the bishop to e3. About 14% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '8. Be3 {White develops the bishop to e3. About 14% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'pirc-defense',
     at: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. f4 Bg7',
-    add: '5. e5 {White puts a pawn on e5 to fight for the centre, attacking the knight on f6. About 37% of players at your level choose this here. | plan: Play Nfd7, which moves the knight to d7.} Nfd7 {Moves the knight to d7. The position is roughly equal, so keep developing and play solid chess. | arrow: f6d7 green}',
+    add: '5. e5 {White puts a pawn on e5 to fight for the center, attacking the knight on f6. About 37% of players at your level choose this here. | plan: Play Nfd7, which moves the knight to d7.} Nfd7 {Moves the knight to d7. The position is roughly equal, so keep developing and play solid chess. | arrow: f6d7 green}',
   },
   {
     id: 'pirc-defense',
     at: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. f4 Bg7 5. Nf3 O-O',
-    add: '6. e5 {White puts a pawn on e5 to fight for the centre, attacking the knight on f6. About 24% of players at your level choose this here. | plan: Play dxe5, which takes the pawn on e5 with the pawn.} dxe5 {Takes the pawn on e5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: d6e5 green}',
+    add: '6. e5 {White puts a pawn on e5 to fight for the center, attacking the knight on f6. About 24% of players at your level choose this here. | plan: Play dxe5, which takes the pawn on e5 with the pawn.} dxe5 {Takes the pawn on e5 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: d6e5 green}',
   },
   {
     id: 'pirc-defense',
@@ -2757,12 +2757,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'pirc-defense',
     at: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. f4 Bg7 5. Nf3 O-O 6. Bd3 Na6',
-    add: '7. e5 {White puts a pawn on e5 to fight for the centre, attacking the knight on f6. About 13% of players at your level choose this here. | plan: Play Nd7, which moves the knight to d7.} Nd7 {Moves the knight to d7. The position is roughly equal, so keep developing and play solid chess. | arrow: f6d7 green}',
+    add: '7. e5 {White puts a pawn on e5 to fight for the center, attacking the knight on f6. About 13% of players at your level choose this here. | plan: Play Nd7, which moves the knight to d7.} Nd7 {Moves the knight to d7. The position is roughly equal, so keep developing and play solid chess. | arrow: f6d7 green}',
   },
   {
     id: 'queens-gambit-declined-black',
     at: '',
-    add: '1. e4 {White puts a pawn on e4 to fight for the centre. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '1. e4 {White puts a pawn on e4 to fight for the center. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'queens-gambit-declined-black',
@@ -2862,7 +2862,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'queens-gambit-declined-black',
     at: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7',
-    add: '5. e4 {White puts a pawn on e4 to fight for the centre. About 10% of players at your level choose this here. | plan: Play dxe4, which takes the pawn on e4 with the pawn.} dxe4 {Takes the pawn on e4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: d5e4 green}',
+    add: '5. e4 {White puts a pawn on e4 to fight for the center. About 10% of players at your level choose this here. | plan: Play dxe4, which takes the pawn on e4 with the pawn.} dxe4 {Takes the pawn on e4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: d5e4 green}',
   },
   {
     id: 'queens-gambit-declined-black',
@@ -2877,7 +2877,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'queens-gambit-declined-black',
     at: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 5. cxd5 exd5',
-    add: "6. e4 {White puts a pawn on e4 to fight for the centre. This is a mistake, so you can punish it. About 11% of players at your level choose this here. | plan: Play dxe4, which takes the pawn on e4 with the pawn. It is Stockfish's top choice.} dxe4 {Takes the pawn on e4 with the pawn. Stockfish rates you as slightly better (about +1.0). | arrow: d5e4 green}",
+    add: "6. e4 {White puts a pawn on e4 to fight for the center. This is a mistake, so you can punish it. About 11% of players at your level choose this here. | plan: Play dxe4, which takes the pawn on e4 with the pawn. It is Stockfish's top choice.} dxe4 {Takes the pawn on e4 with the pawn. Stockfish rates you as slightly better (about +1.0). | arrow: d5e4 green}",
   },
   {
     id: 'queens-gambit-declined-black',
@@ -2927,7 +2927,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'slav-defense',
     at: '',
-    add: '1. e4 {White puts a pawn on e4 to fight for the centre. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '1. e4 {White puts a pawn on e4 to fight for the center. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'slav-defense',
@@ -2972,7 +2972,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'slav-defense',
     at: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4',
-    add: '5. e4 {White puts a pawn on e4 to fight for the centre. About 50% of players at your level choose this here. | plan: Play b5, which plays the b-pawn to b5.} b5 {Plays the b-pawn to b5. The position is roughly equal, so keep developing and play solid chess. | arrow: b7b5 green}',
+    add: '5. e4 {White puts a pawn on e4 to fight for the center. About 50% of players at your level choose this here. | plan: Play b5, which plays the b-pawn to b5.} b5 {Plays the b-pawn to b5. The position is roughly equal, so keep developing and play solid chess. | arrow: b7b5 green}',
   },
   {
     id: 'slav-defense',
@@ -3032,7 +3032,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'kings-indian-defense',
     at: '',
-    add: '1. e4 {White puts a pawn on e4 to fight for the centre. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '1. e4 {White puts a pawn on e4 to fight for the center. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'kings-indian-defense',
@@ -3042,17 +3042,17 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'kings-indian-defense',
     at: '1. d4 Nf6',
-    add: '2. Nf3 {White develops the knight to f3. About 16% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '2. Nf3 {White develops the knight to f3. About 16% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'kings-indian-defense',
     at: '1. d4 Nf6',
-    add: '2. Nc3 {White develops the knight to c3. About 13% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '2. Nc3 {White develops the knight to c3. About 13% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'kings-indian-defense',
     at: '1. d4 Nf6',
-    add: '2. e3 {White plays the e-pawn to e3. About 10% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '2. e3 {White plays the e-pawn to e3. About 10% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'kings-indian-defense',
@@ -3062,7 +3062,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'kings-indian-defense',
     at: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7',
-    add: '4. Nf3 {White develops the knight to f3. About 25% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '4. Nf3 {White develops the knight to f3. About 25% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'kings-indian-defense',
@@ -3082,7 +3082,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'kings-indian-defense',
     at: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5',
-    add: '7. d5 {White puts a pawn on d5 to fight for the centre. About 52% of players at your level choose this here. | plan: Play a5, which plays the a-pawn to a5.} a5 {Plays the a-pawn to a5. The position is roughly equal, so keep developing and play solid chess. | arrow: a7a5 green}',
+    add: '7. d5 {White puts a pawn on d5 to fight for the center. About 52% of players at your level choose this here. | plan: Play a5, which plays the a-pawn to a5.} a5 {Plays the a-pawn to a5. The position is roughly equal, so keep developing and play solid chess. | arrow: a7a5 green}',
   },
   {
     id: 'kings-indian-defense',
@@ -3132,12 +3132,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'kings-indian-defense',
     at: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5',
-    add: '7. d5 {White puts a pawn on d5 to fight for the centre. About 75% of players at your level choose this here. | plan: Play Nh5, which moves the knight to h5.} Nh5 {Moves the knight to h5. Stockfish rates you a little worse (about -0.8), so play carefully. | arrow: f6h5 green}',
+    add: '7. d5 {White puts a pawn on d5 to fight for the center. About 75% of players at your level choose this here. | plan: Play Nh5, which moves the knight to h5.} Nh5 {Moves the knight to h5. Stockfish rates you a little worse (about -0.8), so play carefully. | arrow: f6h5 green}',
   },
   {
     id: 'kings-indian-defense',
     at: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5 7. Nge2 c6',
-    add: '8. d5 {White puts a pawn on d5 to fight for the centre. About 52% of players at your level choose this here. | plan: Play cxd5, which takes the pawn on d5 with the pawn.} cxd5 {Takes the pawn on d5 with the pawn. Stockfish rates you a little worse (about -0.6), so play carefully. | arrow: c6d5 green}',
+    add: '8. d5 {White puts a pawn on d5 to fight for the center. About 52% of players at your level choose this here. | plan: Play cxd5, which takes the pawn on d5 with the pawn.} cxd5 {Takes the pawn on d5 with the pawn. Stockfish rates you a little worse (about -0.6), so play carefully. | arrow: c6d5 green}',
   },
   {
     id: 'kings-indian-defense',
@@ -3152,22 +3152,22 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'kings-indian-defense',
     at: '1. d4 Nf6 2. c4 g6 3. g3 Bg7 4. Bg2 O-O 5. Nc3 d6',
-    add: '6. e4 {White puts a pawn on e4 to fight for the centre. About 25% of players at your level choose this here. | plan: Play c5, which plays the c-pawn to c5.} c5 {Plays the c-pawn to c5. The position is roughly equal, so keep developing and play solid chess. | arrow: c7c5 green}',
+    add: '6. e4 {White puts a pawn on e4 to fight for the center. About 25% of players at your level choose this here. | plan: Play c5, which plays the c-pawn to c5.} c5 {Plays the c-pawn to c5. The position is roughly equal, so keep developing and play solid chess. | arrow: c7c5 green}',
   },
   {
     id: 'kings-indian-defense',
     at: '1. d4 Nf6 2. c4 g6 3. g3 Bg7 4. Bg2 O-O 5. Nc3 d6',
-    add: '6. e3 {White plays the e-pawn to e3. About 17% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '6. e3 {White plays the e-pawn to e3. About 17% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'kings-indian-defense',
     at: '1. d4 Nf6 2. c4 g6 3. g3 Bg7 4. Bg2 O-O 5. Nc3 d6 6. Nf3 Nbd7',
-    add: '7. e4 {White puts a pawn on e4 to fight for the centre. About 13% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. Stockfish rates you a little worse (about -0.6), so play carefully. | arrow: e7e5 green}',
+    add: '7. e4 {White puts a pawn on e4 to fight for the center. About 13% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. Stockfish rates you a little worse (about -0.6), so play carefully. | arrow: e7e5 green}',
   },
   {
     id: 'englund-gambit',
     at: '',
-    add: '1. e4 {White puts a pawn on e4 to fight for the centre. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '1. e4 {White puts a pawn on e4 to fight for the center. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'englund-gambit',
@@ -3222,7 +3222,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'queens-gambit-accepted-black',
     at: '',
-    add: '1. e4 {White puts a pawn on e4 to fight for the centre. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '1. e4 {White puts a pawn on e4 to fight for the center. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'queens-gambit-accepted-black',
@@ -3247,7 +3247,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'queens-gambit-accepted-black',
     at: '1. d4 d5 2. c4 dxc4',
-    add: '3. e4 {White puts a pawn on e4 to fight for the centre. About 32% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '3. e4 {White puts a pawn on e4 to fight for the center. About 32% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'queens-gambit-accepted-black',
@@ -3272,7 +3272,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'nimzo-indian-defense',
     at: '',
-    add: '1. e4 {White puts a pawn on e4 to fight for the centre. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '1. e4 {White puts a pawn on e4 to fight for the center. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'nimzo-indian-defense',
@@ -3287,7 +3287,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'nimzo-indian-defense',
     at: '1. d4 Nf6',
-    add: '2. Nc3 {White develops the knight to c3. About 13% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '2. Nc3 {White develops the knight to c3. About 13% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'nimzo-indian-defense',
@@ -3297,7 +3297,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'nimzo-indian-defense',
     at: '1. d4 Nf6 2. c4 e6',
-    add: '3. Nf3 {White develops the knight to f3. About 16% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '3. Nf3 {White develops the knight to f3. About 16% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'nimzo-indian-defense',
@@ -3367,12 +3367,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'nimzo-indian-defense',
     at: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O',
-    add: '5. e4 {White puts a pawn on e4 to fight for the centre. About 14% of players at your level choose this here. | plan: Play d6, which plays the d-pawn to d6.} d6 {Plays the d-pawn to d6. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d6 green}',
+    add: '5. e4 {White puts a pawn on e4 to fight for the center. About 14% of players at your level choose this here. | plan: Play d6, which plays the d-pawn to d6.} d6 {Plays the d-pawn to d6. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d6 green}',
   },
   {
     id: 'nimzo-indian-defense',
     at: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O 5. a3 Bxc3+',
-    add: '6. bxc3 {White takes the bishop on c3 with the pawn. About 12% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre.} d5 {Puts a pawn on d5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '6. bxc3 {White takes the bishop on c3 with the pawn. About 12% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center.} d5 {Puts a pawn on d5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'nimzo-indian-defense',
@@ -3387,7 +3387,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'london-defense-black',
     at: '',
-    add: '1. e4 {White puts a pawn on e4 to fight for the centre. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '1. e4 {White puts a pawn on e4 to fight for the center. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'london-defense-black',
@@ -3467,7 +3467,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'albin-countergambit',
     at: '',
-    add: '1. e4 {White puts a pawn on e4 to fight for the centre. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the centre.} e5 {Puts a pawn on e5 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
+    add: '1. e4 {White puts a pawn on e4 to fight for the center. About 67% of players at your level choose this here. | plan: Play e5, which puts a pawn on e5 to fight for the center.} e5 {Puts a pawn on e5 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: e7e5 green}',
   },
   {
     id: 'albin-countergambit',
@@ -3537,7 +3537,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'scholars-mate-defense',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
   },
   {
     id: 'scholars-mate-defense',
@@ -3562,7 +3562,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'scholars-mate-defense',
     at: '1. e4 e5 2. Qh5 Nc6 3. Bc4 g6 4. Qf3 Nf6 5. Qb3 Nd4',
-    add: '6. Qd3 {White moves the queen to d3. About 14% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre, attacking the bishop on c4.} d5 {Puts a pawn on d5 to fight for the centre, attacking the bishop on c4. Stockfish rates this as winning for you (about +5.6). | arrow: d7d5 green}',
+    add: '6. Qd3 {White moves the queen to d3. About 14% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center, attacking the bishop on c4.} d5 {Puts a pawn on d5 to fight for the center, attacking the bishop on c4. Stockfish rates this as winning for you (about +5.6). | arrow: d7d5 green}',
   },
   {
     id: 'scholars-mate-defense',
@@ -3602,7 +3602,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'fried-liver-defense',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
   },
   {
     id: 'fried-liver-defense',
@@ -3617,7 +3617,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'fried-liver-defense',
     at: '1. e4 e5 2. Nf3 Nc6',
-    add: '3. d4 {White puts a pawn on d4 to fight for the centre. About 16% of players at your level choose this here. | plan: Play exd4, which takes the pawn on d4 with the pawn.} exd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e5d4 green}',
+    add: '3. d4 {White puts a pawn on d4 to fight for the center. About 16% of players at your level choose this here. | plan: Play exd4, which takes the pawn on d4 with the pawn.} exd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e5d4 green}',
   },
   {
     id: 'fried-liver-defense',
@@ -3702,12 +3702,12 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'fried-liver-defense',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7',
-    add: '5. c3 {White plays the c-pawn to c3. About 11% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the centre, attacking the bishop on c4.} d5 {Puts a pawn on d5 to fight for the centre, attacking the bishop on c4. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
+    add: '5. c3 {White plays the c-pawn to c3. About 11% of players at your level choose this here. | plan: Play d5, which puts a pawn on d5 to fight for the center, attacking the bishop on c4.} d5 {Puts a pawn on d5 to fight for the center, attacking the bishop on c4. The position is roughly equal, so keep developing and play solid chess. | arrow: d7d5 green}',
   },
   {
     id: 'halloween-gambit-defense',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
   },
   {
     id: 'halloween-gambit-defense',
@@ -3727,7 +3727,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'halloween-gambit-defense',
     at: '1. e4 e5 2. Nf3 Nc6',
-    add: '3. d4 {White puts a pawn on d4 to fight for the centre. About 16% of players at your level choose this here. | plan: Play exd4, which takes the pawn on d4 with the pawn.} exd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e5d4 green}',
+    add: '3. d4 {White puts a pawn on d4 to fight for the center. About 16% of players at your level choose this here. | plan: Play exd4, which takes the pawn on d4 with the pawn.} exd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e5d4 green}',
   },
   {
     id: 'halloween-gambit-defense',
@@ -3742,7 +3742,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'halloween-gambit-defense',
     at: '1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6',
-    add: '4. d4 {White puts a pawn on d4 to fight for the centre. About 20% of players at your level choose this here. | plan: Play exd4, which takes the pawn on d4 with the pawn.} exd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e5d4 green}',
+    add: '4. d4 {White puts a pawn on d4 to fight for the center. About 20% of players at your level choose this here. | plan: Play exd4, which takes the pawn on d4 with the pawn.} exd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e5d4 green}',
   },
   {
     id: 'halloween-gambit-defense',
@@ -3752,7 +3752,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'jerome-gambit-defense',
     at: '',
-    add: '1. d4 {White puts a pawn on d4 to fight for the centre. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
+    add: '1. d4 {White puts a pawn on d4 to fight for the center. About 22% of players at your level choose this here. | plan: Play Nf6, which develops the knight to f6.} Nf6 {Develops the knight to f6. The position is roughly equal, so keep developing and play solid chess. | arrow: g8f6 green}',
   },
   {
     id: 'jerome-gambit-defense',
@@ -3767,7 +3767,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'jerome-gambit-defense',
     at: '1. e4 e5 2. Nf3 Nc6',
-    add: '3. d4 {White puts a pawn on d4 to fight for the centre. About 16% of players at your level choose this here. | plan: Play exd4, which takes the pawn on d4 with the pawn.} exd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e5d4 green}',
+    add: '3. d4 {White puts a pawn on d4 to fight for the center. About 16% of players at your level choose this here. | plan: Play exd4, which takes the pawn on d4 with the pawn.} exd4 {Takes the pawn on d4 with the pawn. The position is roughly equal, so keep developing and play solid chess. | arrow: e5d4 green}',
   },
   {
     id: 'jerome-gambit-defense',
@@ -3797,7 +3797,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'jerome-gambit-defense',
     at: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. Bxf7+ Kxf7',
-    add: "5. d4 {White puts a pawn on d4 to fight for the centre, attacking the bishop on c5. This is a mistake, so you can punish it. About 12% of players at your level choose this here. | plan: Play Bxd4, which takes the pawn on d4 with the bishop. It is Stockfish's top choice.} Bxd4 {Takes the pawn on d4 with the bishop. Stockfish rates this as winning for you (about +4.6). | arrow: c5d4 green}",
+    add: "5. d4 {White puts a pawn on d4 to fight for the center, attacking the bishop on c5. This is a mistake, so you can punish it. About 12% of players at your level choose this here. | plan: Play Bxd4, which takes the pawn on d4 with the bishop. It is Stockfish's top choice.} Bxd4 {Takes the pawn on d4 with the bishop. Stockfish rates this as winning for you (about +4.6). | arrow: c5d4 green}",
   },
   {
     id: 'jerome-gambit-defense',
@@ -3837,17 +3837,17 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'stafford-gambit-defense',
     at: '1. e4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 10% of players at your level choose this here. | plan: Play exd5, which takes the pawn on d5 with the pawn.} 2. exd5 {Takes the pawn on d5 with the pawn. Stockfish rates you as slightly better (about +0.7). | arrow: e4d5 green}',
   },
   {
     id: 'stafford-gambit-defense',
     at: '1. e4 e5 2. Nf3',
-    add: '2... Nc6 {Black develops the knight to c6. About 62% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 3. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '2... Nc6 {Black develops the knight to c6. About 62% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 3. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'stafford-gambit-defense',
     at: '1. e4 e5 2. Nf3',
-    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 3. d4 {Puts a pawn on d4 to fight for the centre. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
+    add: '2... d6 {Black plays the d-pawn to d6. About 14% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 3. d4 {Puts a pawn on d4 to fight for the center. The position is roughly equal, so keep developing and play solid chess. | arrow: d2d4 green}',
   },
   {
     id: 'stafford-gambit-defense',
@@ -3857,22 +3857,22 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'stafford-gambit-defense',
     at: '1. e4 e5 2. Nf3 Nf6 3. Nxe5',
-    add: '3... Qe7 {Black moves the queen to e7. About 15% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 4. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +0.8). | arrow: d2d4 green}',
+    add: '3... Qe7 {Black moves the queen to e7. About 15% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 4. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +0.8). | arrow: d2d4 green}',
   },
   {
     id: 'stafford-gambit-defense',
     at: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 5. e5',
-    add: "5... Ng4 {Black moves the knight to g4. This is a mistake, so you can punish it. About 45% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre. It is Stockfish's top choice.} 6. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as clearly better (about +1.9). | arrow: d2d4 green}",
+    add: "5... Ng4 {Black moves the knight to g4. This is a mistake, so you can punish it. About 45% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center. It is Stockfish's top choice.} 6. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as clearly better (about +1.9). | arrow: d2d4 green}",
   },
   {
     id: 'stafford-gambit-defense',
     at: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 5. e5',
-    add: "5... Ne4 {Black moves the knight to e4. This is a mistake, so you can punish it. About 33% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre. It is Stockfish's top choice.} 6. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as clearly better (about +2.2). | arrow: d2d4 green}",
+    add: "5... Ne4 {Black moves the knight to e4. This is a mistake, so you can punish it. About 33% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center. It is Stockfish's top choice.} 6. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as clearly better (about +2.2). | arrow: d2d4 green}",
   },
   {
     id: 'stafford-gambit-defense',
     at: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 5. e5 Qe7 6. Qe2',
-    add: "6... Ng4 {Black moves the knight to g4. This is a mistake, so you can punish it. About 27% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre. It is Stockfish's top choice.} 7. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as clearly better (about +1.9). | arrow: d2d4 green}",
+    add: "6... Ng4 {Black moves the knight to g4. This is a mistake, so you can punish it. About 27% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center. It is Stockfish's top choice.} 7. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as clearly better (about +1.9). | arrow: d2d4 green}",
   },
   {
     id: 'stafford-gambit-defense',
@@ -3882,7 +3882,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'stafford-gambit-defense',
     at: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 5. e5 Qe7 6. Qe2',
-    add: '6... Nd7 {Black moves the knight to d7. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the centre.} 7. d4 {Puts a pawn on d4 to fight for the centre. Stockfish rates you as slightly better (about +1.1). | arrow: d2d4 green}',
+    add: '6... Nd7 {Black moves the knight to d7. About 11% of players at your level choose this here. | plan: Play d4, which puts a pawn on d4 to fight for the center.} 7. d4 {Puts a pawn on d4 to fight for the center. Stockfish rates you as slightly better (about +1.1). | arrow: d2d4 green}',
   },
   {
     id: 'stafford-gambit-defense',
@@ -3902,7 +3902,7 @@ export const AUTO_BRANCHES: BranchSource[] = [
   {
     id: 'englund-gambit-defense',
     at: '1. d4',
-    add: '1... d5 {Black puts a pawn on d5 to fight for the centre. About 55% of players at your level choose this here. | plan: Play c4, which plays the c-pawn to c4.} 2. c4 {Plays the c-pawn to c4. The position is roughly equal, so keep developing and play solid chess. | arrow: c2c4 green}',
+    add: '1... d5 {Black puts a pawn on d5 to fight for the center. About 55% of players at your level choose this here. | plan: Play c4, which plays the c-pawn to c4.} 2. c4 {Plays the c-pawn to c4. The position is roughly equal, so keep developing and play solid chess. | arrow: c2c4 green}',
   },
   {
     id: 'englund-gambit-defense',

@@ -3,14 +3,14 @@ import { unavailableMessage } from '@/lib/explorer/messages';
 import { clearLichessToken, getLichessToken, setLichessToken } from '@/lib/explorer/token';
 
 describe('unavailableMessage', () => {
-  it('says why there are no numbers, and says nothing for a success or a cancelled lookup', () => {
+  it('says why there are no numbers, and says nothing for a success or a canceled lookup', () => {
     expect(unavailableMessage({ status: 'no-token' })).toMatch(/Settings/);
     expect(unavailableMessage({ status: 'unauthorized' })).toMatch(/did not accept/);
     expect(unavailableMessage({ status: 'rate-limited', retryAt: 10_000 }, 4_000)).toMatch(/about 6 seconds/);
     expect(unavailableMessage({ status: 'rate-limited', retryAt: 4_100 }, 4_000)).toMatch(/about 1 second\./);
     expect(unavailableMessage({ status: 'offline', message: 'Failed to fetch' })).toMatch(/Failed to fetch/);
     expect(unavailableMessage({ status: 'error', message: 'HTTP 500' })).toBe('HTTP 500');
-    expect(unavailableMessage({ status: 'cancelled' })).toBe('');
+    expect(unavailableMessage({ status: 'canceled' })).toBe('');
   });
 });
 

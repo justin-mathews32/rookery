@@ -241,7 +241,7 @@ export function PlayGame({
     const at = store.getState().moves.length;
     setHintsUsed((h) => h + 1);
     const res = await getAnalysisEngine().search({ fen, multiPv: 1, limit: { depth: 14 } });
-    if (!res.cancelled && res.bestMove) setHint({ uci: res.bestMove, at });
+    if (!res.canceled && res.bestMove) setHint({ uci: res.bestMove, at });
   };
 
   const offerDraw = async () => {

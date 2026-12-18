@@ -29,7 +29,7 @@ describe('curated repertoire (validated by chess.js at test time)', () => {
     ],
     'Black vs 1.e4': ['caro-kann', 'scandinavian', 'french-defense', 'sicilian-kan', 'petrov-defense', 'two-knights-defense-black'],
     'Black vs 1.d4': ['queens-gambit-declined-black', 'slav-defense', 'kings-indian-defense', 'englund-gambit'],
-    'Defences': ['scholars-mate-defense', 'stafford-gambit-defense', 'fried-liver-defense', 'englund-gambit-defense', 'halloween-gambit-defense', 'jerome-gambit-defense'],
+    'Defenses': ['scholars-mate-defense', 'stafford-gambit-defense', 'fried-liver-defense', 'englund-gambit-defense', 'halloween-gambit-defense', 'jerome-gambit-defense'],
   };
   for (const [group, list] of Object.entries(required)) {
     it(`covers the required openings: ${group}`, () => {

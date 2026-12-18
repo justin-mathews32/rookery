@@ -1,4 +1,4 @@
-/** WCAG 2 contrast helpers, used by tests and to pick readable text colours for coloured badges. */
+/** WCAG 2 contrast helpers, used by tests and to pick readable text colors for colored badges. */
 export function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace('#', '');
   const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;

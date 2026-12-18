@@ -24,7 +24,7 @@ describe('starterOpening', () => {
 describe('isFirstVisit / continueLesson', () => {
   const o = openings.find((x) => x.id === 'scotch-game')!;
   const lines = allLines(o);
-  it('is a first visit until something is learned or practised', () => {
+  it('is a first visit until something is learned or practiced', () => {
     expect(isFirstVisit([], [])).toBe(true);
     expect(isFirstVisit([{ openingId: o.id, leaves: [], updatedAt: 1 }], [])).toBe(true);
     expect(isFirstVisit([{ openingId: o.id, leaves: [leafKey(lines[0]!.path)], updatedAt: 1 }], [])).toBe(false);

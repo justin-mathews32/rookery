@@ -2,7 +2,7 @@ import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'che
 
 const NAME: Record<PieceSymbol, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const VALUE: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
-const CENTRE: Square[] = ['d4', 'e4', 'd5', 'e5'];
+const CENTER: Square[] = ['d4', 'e4', 'd5', 'e5'];
 const FILES = 'abcdefgh';
 
 /** The same position with `color` to move (no en passant), so we can ask what that side's pieces could do. */
@@ -81,14 +81,14 @@ export function moveEffects(fenBefore: string, san: string): string[] {
   if (m.san.endsWith('#')) out.push('It is checkmate.');
   else if (m.san.endsWith('+')) out.push('Gives check, so your opponent must answer it right away.');
 
-  // Space and control of the centre.
+  // Space and control of the center.
   if (m.piece === 'p') {
     const attacked = pawnAttacks(m.to, me);
-    if (CENTRE.includes(m.to)) out.push(`Takes space in the centre; the pawn guards ${joinList(attacked)}.`);
+    if (CENTER.includes(m.to)) out.push(`Takes space in the center; the pawn guards ${joinList(attacked)}.`);
     else if (!m.captured) out.push(`Gains space and guards ${joinList(attacked)}.`);
   } else if (m.piece !== 'k') {
-    const eyed = CENTRE.filter((sq) => after.attackers(sq, me).some((a) => a === m.to) && !before.attackers(sq, me).some((a) => a === m.from));
-    if (eyed.length) out.push(`Aims at the centre: it now eyes ${joinList(eyed)}.`);
+    const eyed = CENTER.filter((sq) => after.attackers(sq, me).some((a) => a === m.to) && !before.attackers(sq, me).some((a) => a === m.from));
+    if (eyed.length) out.push(`Aims at the center: it now eyes ${joinList(eyed)}.`);
   }
 
   // Development and activity.
@@ -124,7 +124,7 @@ export function moveEffects(fenBefore: string, san: string): string[] {
     if (targets.length) out.push(`Creates a threat against the ${joinList(targets.slice(0, 2))}.`);
   }
 
-  // Defence: a piece of yours that was attacked and unprotected is now protected.
+  // Defense: a piece of yours that was attacked and unprotected is now protected.
   const defended: string[] = [];
   for (const row of after.board()) {
     for (const p of row) {

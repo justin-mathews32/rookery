@@ -33,7 +33,7 @@ describe('EngineService', () => {
     worker.emit('info depth 10 multipv 1 score cp -35 pv e7e5 g1f3');
     worker.emit('bestmove e7e5 ponder g1f3');
     const res = await p;
-    expect(res.cancelled).toBe(false);
+    expect(res.canceled).toBe(false);
     expect(res.bestMove).toBe('e7e5');
     expect(res.ponder).toBe('g1f3');
     // Black to move: engine's -35 is +35 for White.
@@ -63,14 +63,14 @@ describe('EngineService', () => {
     expect(worker.goCommands()).toHaveLength(1);
     worker.emit('bestmove e2e4'); // answer to the first search
     const r1 = await first;
-    expect(r1.cancelled).toBe(true);
+    expect(r1.canceled).toBe(true);
     await tick(5);
     expect(worker.goCommands()).toHaveLength(2);
     expect(worker.sent.lastIndexOf(`position fen ${AFTER_E4}`)).toBeGreaterThan(worker.sent.indexOf('stop'));
     worker.emit('info depth 8 multipv 1 score cp -10 pv e7e5');
     worker.emit('bestmove e7e5');
     const r2 = await second;
-    expect(r2.cancelled).toBe(false);
+    expect(r2.canceled).toBe(false);
     expect(r2.bestMove).toBe('e7e5');
   });
 
@@ -80,16 +80,16 @@ describe('EngineService', () => {
     await tick(5);
     const b = engine.search({ fen: START, limit: { depth: 21 } });
     const c = engine.search({ fen: AFTER_E4, limit: { depth: 22 } });
-    expect((await b).cancelled).toBe(true);
+    expect((await b).canceled).toBe(true);
     worker.emit('bestmove e2e4');
-    expect((await a).cancelled).toBe(true);
+    expect((await a).canceled).toBe(true);
     await tick(5);
     expect(worker.goCommands()).toEqual(['go depth 20', 'go depth 22']);
     worker.emit('bestmove e7e5');
-    expect((await c).cancelled).toBe(false);
+    expect((await c).canceled).toBe(false);
   });
 
-  it('does not emit onInfo for a cancelled search', async () => {
+  it('does not emit onInfo for a canceled search', async () => {
     const { engine, worker } = setup(false);
     let calls = 0;
     const p = engine.search({ fen: START, limit: { depth: 20 }, onInfo: () => calls++ });
@@ -97,7 +97,7 @@ describe('EngineService', () => {
     engine.cancel();
     worker.emit('info depth 9 multipv 1 score cp 10 pv e2e4');
     worker.emit('bestmove e2e4');
-    expect((await p).cancelled).toBe(true);
+    expect((await p).canceled).toBe(true);
     await tick(5);
     expect(calls).toBe(0);
   });

@@ -189,26 +189,26 @@ describe('ExplorerClient', () => {
     expect((await t.client.get(q())).status).toBe('ok'); // retried, not served from a bad answer
   });
 
-  it('drops a lookup that is cancelled while it waits its turn', async () => {
+  it('drops a lookup that is canceled while it waits its turn', async () => {
     const t = setup();
     const ctl = new AbortController();
     const first = t.client.get(q(START));
     const second = t.client.get(q(AFTER_E4), { signal: ctl.signal });
     ctl.abort();
     expect((await first).status).toBe('ok');
-    expect((await second).status).toBe('cancelled');
+    expect((await second).status).toBe('canceled');
     expect(t.calls).toHaveLength(1);
   });
 
-  it('a lookup that joins a request cancelled by someone else is simply asked again', async () => {
+  it('a lookup that joins a request canceled by someone else is simply asked again', async () => {
     const t = setup();
     const ctl = new AbortController();
     const first = t.client.get(q(START)); // takes the network slot
-    const cancelled = t.client.get(q(AFTER_E4), { signal: ctl.signal });
-    const joiner = t.client.get(q(AFTER_E4)); // shares the request that is about to be cancelled
+    const canceled = t.client.get(q(AFTER_E4), { signal: ctl.signal });
+    const joiner = t.client.get(q(AFTER_E4)); // shares the request that is about to be canceled
     ctl.abort();
     expect((await first).status).toBe('ok');
-    expect((await cancelled).status).toBe('cancelled');
+    expect((await canceled).status).toBe('canceled');
     expect((await joiner).status).toBe('ok');
     expect(t.calls).toHaveLength(2);
   });

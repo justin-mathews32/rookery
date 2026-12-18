@@ -38,8 +38,8 @@ function describe(m: Move, after: Chess): string {
   else if (m.flags.includes('q')) s = 'castles long';
   else if (m.captured) s = `takes the ${PIECE[m.captured]} on ${m.to} with the ${PIECE[m.piece]}`;
   else if (m.piece === 'p') {
-    const centre = ['d4', 'e4', 'd5', 'e5'].includes(m.to);
-    s = centre ? `puts a pawn on ${m.to} to fight for the centre` : `plays the ${m.from[0]}-pawn to ${m.to}`;
+    const center = ['d4', 'e4', 'd5', 'e5'].includes(m.to);
+    s = center ? `puts a pawn on ${m.to} to fight for the center` : `plays the ${m.from[0]}-pawn to ${m.to}`;
     // Does the pawn now attack something?
     const file = m.to.charCodeAt(0);
     const dir = m.color === 'w' ? 1 : -1;

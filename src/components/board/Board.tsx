@@ -197,7 +197,7 @@ export function Board(props: BoardProps) {
     setUserMarks((cur) => {
       const same = (x: Mark) => x.from === m.from && (x.to ?? '') === (m.to ?? '');
       const existing = cur.find(same);
-      // Drawing the same thing in the same colour again removes it; in another colour it recolours it.
+      // Drawing the same thing in the same color again removes it; in another color it recolors it.
       const next = existing
         ? cur.filter((x) => !same(x)).concat(existing.color === m.color ? [] : [m])
         : [...cur, m];

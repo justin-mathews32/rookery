@@ -42,4 +42,4 @@ export type ExplorerOutcome =
   | { status: 'rate-limited'; retryAt: number }
   | { status: 'offline'; message: string }
   | { status: 'error'; message: string; httpStatus?: number }
-  | { status: 'cancelled' };
+  | { status: 'canceled' };

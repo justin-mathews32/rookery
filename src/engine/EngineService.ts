@@ -14,7 +14,7 @@ interface Active {
   req: SearchRequest;
   turn: Turn;
   lines: Map<number, PvLine>;
-  cancelled: boolean;
+  canceled: boolean;
   resolve: (r: SearchResult) => void;
   lastEmit: number;
   emitTimer: ReturnType<typeof setTimeout> | null;
@@ -35,10 +35,10 @@ export interface EngineServiceOptions {
  * Typed wrapper around a UCI engine running in a Web Worker.
  *
  *  - One search runs at a time. Starting a new search stops the running one (its promise resolves
- *    with cancelled = true) and the new `go` is only sent after the old `bestmove` arrives, so a
+ *    with canceled = true) and the new `go` is only sent after the old `bestmove` arrives, so a
  *    stale result can never be attributed to a newer position.
- *  - If several searches are waiting, only the newest is kept; the rest resolve as cancelled.
- *  - Scores are normalised to White's point of view.
+ *  - If several searches are waiting, only the newest is kept; the rest resolve as canceled.
+ *  - Scores are normalized to White's point of view.
  */
 export class EngineService {
   private worker: WorkerLike | null = null;
@@ -165,11 +165,11 @@ export class EngineService {
   }
 
   private scheduleEmit(a: Active): void {
-    if (!a.req.onInfo || a.cancelled || a.emitTimer) return;
+    if (!a.req.onInfo || a.canceled || a.emitTimer) return;
     const wait = Math.max(0, a.lastEmit + this.infoIntervalMs - Date.now());
     a.emitTimer = setTimeout(() => {
       a.emitTimer = null;
-      if (this.active !== a || a.cancelled) return;
+      if (this.active !== a || a.canceled) return;
       a.lastEmit = Date.now();
       a.req.onInfo?.(this.sortedLines(a));
     }, wait);
@@ -179,8 +179,8 @@ export class EngineService {
     if (a.emitTimer) clearTimeout(a.emitTimer);
     this.active = null;
     const lines = this.sortedLines(a);
-    if (!a.cancelled) a.req.onInfo?.(lines);
-    a.resolve({ bestMove: move, ponder, lines, cancelled: a.cancelled });
+    if (!a.canceled) a.req.onInfo?.(lines);
+    a.resolve({ bestMove: move, ponder, lines, canceled: a.canceled });
     this.startPending();
   }
 
@@ -192,7 +192,7 @@ export class EngineService {
     if (this.active) {
       const a = this.active;
       this.active = null;
-      a.resolve({ bestMove: null, lines: this.sortedLines(a), cancelled: true });
+      a.resolve({ bestMove: null, lines: this.sortedLines(a), canceled: true });
     }
   }
 
@@ -233,7 +233,7 @@ export class EngineService {
       req,
       turn,
       lines: new Map(),
-      cancelled: false,
+      canceled: false,
       resolve: p.resolve,
       lastEmit: 0,
       emitTimer: null,
@@ -241,10 +241,10 @@ export class EngineService {
     this.active = a;
     try {
       await this.setOptions({ multiPv: req.multiPv ?? 1, ...req.options });
-      if (a.cancelled) {
-        // Cancelled while we were applying options; no `go` was sent so nothing will answer.
+      if (a.canceled) {
+        // Canceled while we were applying options; no `go` was sent so nothing will answer.
         this.active = null;
-        a.resolve({ bestMove: null, lines: [], cancelled: true });
+        a.resolve({ bestMove: null, lines: [], canceled: true });
         this.startPending();
         return;
       }
@@ -262,11 +262,11 @@ export class EngineService {
     }
   }
 
-  /** Run a search. Resolves when the engine reports `bestmove` (or the search is cancelled). */
+  /** Run a search. Resolves when the engine reports `bestmove` (or the search is canceled). */
   async search(req: SearchRequest): Promise<SearchResult> {
     await this.init();
     return new Promise<SearchResult>((resolve, reject) => {
-      if (this.pending) this.pending.resolve({ bestMove: null, lines: [], cancelled: true });
+      if (this.pending) this.pending.resolve({ bestMove: null, lines: [], canceled: true });
       this.pending = { req, resolve, reject };
       if (this.active) this.stopActive();
       else this.startPending();
@@ -275,8 +275,8 @@ export class EngineService {
 
   private stopActive(): void {
     const a = this.active;
-    if (!a || a.cancelled) return;
-    a.cancelled = true;
+    if (!a || a.canceled) return;
+    a.canceled = true;
     if (a.emitTimer) clearTimeout(a.emitTimer);
     this.send('stop');
   }
@@ -284,7 +284,7 @@ export class EngineService {
   /** Stop whatever is running or waiting. */
   cancel(): void {
     if (this.pending) {
-      this.pending.resolve({ bestMove: null, lines: [], cancelled: true });
+      this.pending.resolve({ bestMove: null, lines: [], canceled: true });
       this.pending = null;
     }
     this.stopActive();

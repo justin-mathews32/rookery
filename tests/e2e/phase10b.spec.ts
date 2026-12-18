@@ -70,7 +70,7 @@ test.describe('move guide', () => {
     await page.goto('/#/learn/italian-giuoco-piano');
     await expect(page.getByTestId('lesson-intro')).toBeVisible();
     await page.keyboard.press('ArrowRight'); // 1.e4
-    await expect(page.getByTestId('move-explanation')).toContainText('Centre pawn');
+    await expect(page.getByTestId('move-explanation')).toContainText('Center pawn');
   });
 });
 

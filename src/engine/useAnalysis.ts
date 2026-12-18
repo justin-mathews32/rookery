@@ -57,7 +57,7 @@ export function useAnalysis(
           },
         })
         .then((res) => {
-          if (alive && !res.cancelled) {
+          if (alive && !res.canceled) {
             setState({ lines: res.lines, depth: res.lines[0]?.depth ?? 0, searching: false, error: null, terminal: null });
           }
         })

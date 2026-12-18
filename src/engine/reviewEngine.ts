@@ -11,11 +11,11 @@ export function getReviewEngine(): EngineService {
 }
 
 export interface ReviewJob {
-  cancelled: boolean;
+  canceled: boolean;
 }
 
 /**
- * Analyse each position with MultiPV 2 at a fixed depth. Resolves null when cancelled.
+ * Analyze each position with MultiPV 2 at a fixed depth. Resolves null when canceled.
  * Positions where the game is already over get no lines.
  */
 export async function analyzePositions(
@@ -27,7 +27,7 @@ export async function analyzePositions(
   const eng = getReviewEngine();
   const out: StoredPosition[] = [];
   for (let i = 0; i < fens.length; i++) {
-    if (job.cancelled) {
+    if (job.canceled) {
       eng.cancel();
       return null;
     }
@@ -36,7 +36,7 @@ export async function analyzePositions(
       out.push({ lines: [] });
     } else {
       const res = await eng.search({ fen, multiPv: 2, limit: { depth } });
-      if (res.cancelled || job.cancelled) return null;
+      if (res.canceled || job.canceled) return null;
       out.push({ lines: res.lines.map((l) => ({ kind: l.score.kind, value: l.score.value, pv: l.pv.slice(0, 5) })) });
     }
     onProgress(i + 1, fens.length);

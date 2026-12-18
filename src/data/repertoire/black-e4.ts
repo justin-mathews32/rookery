@@ -13,9 +13,9 @@ export const blackE4: OpeningSource[] = [
     difficulty: 1,
     tags: ['solid', 'positional'],
     summary:
-      'A very solid defence to 1.e4. You support ...d5 with a pawn on c6 and your light-squared bishop gets out before you close the pawn chain. There are few traps and the plans are clear, ideal for 500-1000 players.',
+      'A very solid defense to 1.e4. You support ...d5 with a pawn on c6 and your light-squared bishop gets out before you close the pawn chain. There are few traps and the plans are clear, ideal for 500-1000 players.',
     keyIdeas: [
-      'Play ...c6 and ...d5 to challenge the centre safely.',
+      'Play ...c6 and ...d5 to challenge the center safely.',
       'Develop your light-squared bishop (...Bf5) before playing ...e6.',
       'Your pawn structure is healthy, so you can play patiently and wait for mistakes.',
     ],
@@ -29,16 +29,16 @@ export const blackE4: OpeningSource[] = [
     traps: [],
     aliases: ['Caro-Kann', 'Caro Kann', 'Caro-Kann Defense'],
     line: `
-1. e4 {White takes the centre. | plan: Reply with ...c6. It prepares ...d5 with a solid pawn chain.}
+1. e4 {White takes the center. | plan: Reply with ...c6. It prepares ...d5 with a solid pawn chain.}
 1... c6 {The Caro-Kann. You prepare ...d5 and keep your pieces safe.}
 2. d4 {White takes more space. | plan: Strike back at once with ...d5.}
-2... d5 {You challenge the centre. Your pawn is protected by the c6 pawn.}
+2... d5 {You challenge the center. Your pawn is protected by the c6 pawn.}
 3. Nc3 {White defends e4. | plan: Take the pawn with ...dxe4. Your light bishop will have a good square.}
 (3. e5 {The Advance Variation. White gains space. | plan: Bring your bishop out with ...Bf5 before you play ...e6.}
 3... Bf5 {Your bishop gets outside the pawn chain.}
 4. Nf3 {White develops. | plan: Play ...e6. It supports d5 and prepares ...c5.}
 4... e6 {Solid. The bishop is already outside the chain.}
-5. Be2 {White develops. | plan: Attack the centre with ...c5.}
+5. Be2 {White develops. | plan: Attack the center with ...c5.}
 5... c5 {You hit d4, the base of White's pawn chain.}
 6. Be3 {White protects d4. | plan: Develop with ...Nc6 to add more pressure on d4.}
 6... Nc6 {Another attacker on d4.})
@@ -76,7 +76,7 @@ export const blackE4: OpeningSource[] = [
     difficulty: 1,
     tags: ['solid', 'aggressive'],
     summary:
-      'You take the centre pawn at once with 1...d5. After 2.exd5 Qxd5 your queen comes out early, which is unusual, but you develop quickly and have an easy position. A simple opening with few moves to learn.',
+      'You take the center pawn at once with 1...d5. After 2.exd5 Qxd5 your queen comes out early, which is unusual, but you develop quickly and have an easy position. A simple opening with few moves to learn.',
     keyIdeas: [
       'Hit e4 straight away with ...d5, and take back with the queen.',
       'After Nc3 move the queen to a5 and keep developing.',
@@ -90,14 +90,14 @@ export const blackE4: OpeningSource[] = [
       'Forgetting that White gains time when you move the queen.',
     ],
     traps: [],
-    aliases: ['Scandinavian Defense', 'Scandinavian', 'Center Counter Defense', 'Centre Counter'],
+    aliases: ['Scandinavian Defense', 'Scandinavian', 'Center Counter Defense', 'Center Counter'],
     line: `
-1. e4 {White takes the centre. | plan: Hit the e4 pawn with ...d5. This is the Scandinavian.}
-1... d5 {You challenge the centre immediately.}
+1. e4 {White takes the center. | plan: Hit the e4 pawn with ...d5. This is the Scandinavian.}
+1... d5 {You challenge the center immediately.}
 2. exd5 {White takes the pawn. | plan: Take it back with the queen, ...Qxd5, or with ...Nf6.}
 2... Qxd5 {The most common recapture. Your queen is active.}
 (2... Nf6 {The Modern Scandinavian. You develop first and take back later. | plan: After d4 take the pawn back with ...Nxd5.}
-3. d4 {White takes the centre. | plan: Take back with ...Nxd5.}
+3. d4 {White takes the center. | plan: Take back with ...Nxd5.}
 3... Nxd5 {You win the pawn back.}
 4. Nf3 {White develops. | plan: Develop with ...Bg4 or ...g6. Stay solid.}
 4... Bg4 {Pins the knight and develops.}
@@ -111,7 +111,7 @@ export const blackE4: OpeningSource[] = [
 4. Be2 {White unpins and develops. | plan: Develop with ...Nc6.}
 4... Nc6 {Develops and eyes d4.})
 3... Qa5 {The queen is safe and eyes the c3 knight.}
-4. d4 {White takes the centre. | plan: Develop with ...Nf6.}
+4. d4 {White takes the center. | plan: Develop with ...Nf6.}
 4... Nf6 {Develops and attacks e4.}
 5. Nf3 {White develops. | plan: Play ...c6. It gives the queen a retreat to c7.}
 5... c6 {Solid. It guards d5 and gives the queen the c7 square.}
@@ -132,7 +132,7 @@ export const blackE4: OpeningSource[] = [
     difficulty: 2,
     tags: ['solid', 'positional'],
     summary:
-      'You answer 1.e4 with ...e6 and then ...d5. It gives you a solid pawn chain and a clear plan: attack White\'s centre with ...c5. Your light bishop can be a bit passive, so learn how to free it.',
+      'You answer 1.e4 with ...e6 and then ...d5. It gives you a solid pawn chain and a clear plan: attack White\'s center with ...c5. Your light bishop can be a bit passive, so learn how to free it.',
     keyIdeas: [
       'Play ...e6 and ...d5, then attack d4 with ...c5.',
       'Your pawn chain points at the queen side: that is where you play.',
@@ -141,16 +141,16 @@ export const blackE4: OpeningSource[] = [
     pawnStructureNote:
       'Your pawns on e6 and d5 form a solid chain. White often has a pawn on e5 which cramps you, but it can become a target for ...c5 and ...f6.',
     commonMistakes: [
-      'Forgetting to attack the centre with ...c5.',
+      'Forgetting to attack the center with ...c5.',
       'Leaving your light bishop on c8 and never freeing it.',
       'Ignoring the danger on your king side when White plays Bd3 and Qg4.',
     ],
     traps: [],
-    aliases: ['French Defense', 'French Defence', 'French'],
+    aliases: ['French Defense', 'French Defense', 'French'],
     line: `
-1. e4 {White takes the centre. | plan: Play ...e6. This is the French Defense.}
+1. e4 {White takes the center. | plan: Play ...e6. This is the French Defense.}
 1... e6 {You prepare ...d5 with a solid pawn chain.}
-2. d4 {White takes the centre. | plan: Strike with ...d5.}
+2. d4 {White takes the center. | plan: Strike with ...d5.}
 2... d5 {You challenge e4.}
 3. Nc3 {White defends e4. | plan: Develop with ...Nf6 and attack e4 again.}
 (3. Nd2 {The Tarrasch. White keeps the c1 bishop free. | plan: Play ...c5 at once. It attacks d4.}
@@ -186,9 +186,9 @@ export const blackE4: OpeningSource[] = [
 5... Nfd7 {The knight retreats to a good square.}
 6. Bxe7 {White trades bishops. | plan: Take back with the queen: ...Qxe7.}
 6... Qxe7 {You recapture.}
-7. f4 {White builds a big centre. | plan: Castle to get your king safe.}
+7. f4 {White builds a big center. | plan: Castle to get your king safe.}
 7... O-O {Your king is safe.}
-8. Nf3 {White develops. | plan: Strike at the centre with ...c5.}
+8. Nf3 {White develops. | plan: Strike at the center with ...c5.}
 8... c5 {You attack d4. This is the main idea of the French.}
 9. Qd2 {White protects. | plan: Develop with ...Nc6 and keep the pressure on d4.}
 9... Nc6 {More pressure on d4.}
@@ -206,7 +206,7 @@ export const blackE4: OpeningSource[] = [
     summary:
       'A beginner-friendly Sicilian. You play ...c5, ...e6 and ...a6, then bring pieces out to flexible squares. You avoid the heavy theory of the Najdorf, and White gets no easy attack.',
     keyIdeas: [
-      'Play ...c5 to fight the centre from the side and create an imbalance.',
+      'Play ...c5 to fight the center from the side and create an imbalance.',
       'Use ...e6 and ...a6 for a flexible setup and extra queen side space.',
       'Develop with ...Nf6, ...Qc7 and ...d6, castle and wait to counterattack.',
     ],
@@ -220,14 +220,14 @@ export const blackE4: OpeningSource[] = [
     traps: [],
     aliases: ['Sicilian Defense', 'Sicilian Kan', 'Kan Variation', 'Sicilian'],
     line: `
-1. e4 {White takes the centre. | plan: Play ...c5. This is the Sicilian Defense.}
-1... c5 {You fight the centre from the side. The game becomes unbalanced.}
+1. e4 {White takes the center. | plan: Play ...c5. This is the Sicilian Defense.}
+1... c5 {You fight the center from the side. The game becomes unbalanced.}
 2. Nf3 {White develops. | plan: Play ...e6 to prepare ...d5 or ...a6.}
-(2. c3 {The Alapin. White prepares d4. | plan: Meet it with ...d5. Take the centre.}
-2... d5 {You fight the centre immediately.}
+(2. c3 {The Alapin. White prepares d4. | plan: Meet it with ...d5. Take the center.}
+2... d5 {You fight the center immediately.}
 3. exd5 {White takes. | plan: Take back with the queen: ...Qxd5.}
 3... Qxd5 {Your queen is active.}
-4. d4 {White takes the centre. | plan: Develop with ...Nf6.}
+4. d4 {White takes the center. | plan: Develop with ...Nf6.}
 4... Nf6 {Develops and attacks nothing yet.}
 5. Nf3 {White develops. | plan: Pin the knight with ...Bg4.}
 5... Bg4 {Develops with a pin.})
@@ -238,15 +238,15 @@ export const blackE4: OpeningSource[] = [
 4. Bg2 {White develops. | plan: Develop your bishop with ...Bg7.}
 4... Bg7 {The bishop gets the long diagonal.})
 2... e6 {Solid. You prepare ...a6 and ...d5 in some lines.}
-3. d4 {White opens the centre. | plan: Take with ...cxd4. You trade your side pawn for White's centre pawn.}
-3... cxd4 {You trade a wing pawn for a centre pawn.}
+3. d4 {White opens the center. | plan: Take with ...cxd4. You trade your side pawn for White's center pawn.}
+3... cxd4 {You trade a wing pawn for a center pawn.}
 4. Nxd4 {White recaptures. | plan: Play ...a6. It stops Nb5 and Bb5 ideas and prepares ...b5.}
 4... a6 {The Kan move. It keeps your options open.}
 5. Bd3 {White develops. | plan: Develop with ...Nf6. It attacks e4.}
 5... Nf6 {Develops and attacks e4.}
 6. O-O {White castles. | plan: Play ...Qc7. It develops the queen and prepares ...Nc6.}
 6... Qc7 {Develops the queen. It protects e5 and eyes the c-file.}
-7. Qe2 {White develops. | plan: Play ...d6 to solidify the centre.}
+7. Qe2 {White develops. | plan: Play ...d6 to solidify the center.}
 7... d6 {Solid. It gives the bishop on c8 room.}
 8. c4 {White takes space. | plan: Develop with ...Nbd7. You are ready to castle.}
 8... Nbd7 {Develops the last minor piece to a good square.}
@@ -269,7 +269,7 @@ export const blackE4: OpeningSource[] = [
       'You get an equal, solid position with easy development.',
     ],
     pawnStructureNote:
-      'The centre is open after the early trades. Pawns are symmetrical, so piece activity decides the game. Black has to be careful about the e4 pawn tricks.',
+      'The center is open after the early trades. Pawns are symmetrical, so piece activity decides the game. Black has to be careful about the e4 pawn tricks.',
     commonMistakes: [
       'Taking on e4 too early: 3...Nxe4? 4.Qe2! and Black has to find only moves.',
       'Playing ...Nxe4 when your king is exposed to an e-file pin.',
@@ -278,15 +278,15 @@ export const blackE4: OpeningSource[] = [
     traps: ['petrov-trap'],
     aliases: ['Petrov Defense', 'Petroff Defense', 'Russian Game', "Petrov's Defense", 'Petroff'],
     line: `
-1. e4 {White takes the centre. | plan: Play ...e5 to take the centre too.}
-1... e5 {You fight for the centre.}
+1. e4 {White takes the center. | plan: Play ...e5 to take the center too.}
+1... e5 {You fight for the center.}
 2. Nf3 {White attacks e5. | plan: Counterattack with ...Nf6. This is the Petrov.}
 2... Nf6 {You attack e4 instead of defending e5.}
 3. Nxe5 {White takes your pawn. | plan: Do NOT take e4 yet. Kick the knight away with ...d6 first. | trap: petrov-trap}
-(3. d4 {White takes the centre. | plan: Take on e4 with ...Nxe4. It is fine here.}
+(3. d4 {White takes the center. | plan: Take on e4 with ...Nxe4. It is fine here.}
 3... Nxe4 {Takes a pawn.}
 4. Bd3 {White develops. | plan: Support the knight with ...d5.}
-4... d5 {Supports the knight and holds the centre.}
+4... d5 {Supports the knight and holds the center.}
 5. Nxe5 {White takes e5. | plan: Develop with ...Nd7. You are trading pieces to relieve the pressure.}
 5... Nd7 {Offers a knight trade.}
 6. Nxd7 {White trades. | plan: Take back with the bishop: ...Bxd7.}
@@ -296,8 +296,8 @@ export const blackE4: OpeningSource[] = [
 3... d6 {Attacks the knight. It is the key move of the Petrov.}
 4. Nf3 {The knight retreats. | plan: Now take on e4 with ...Nxe4. It is safe.}
 4... Nxe4 {Takes the pawn. Everything is protected.}
-5. d4 {White takes the centre. | plan: Support the knight with ...d5.}
-5... d5 {Supports the e4 knight and fights for the centre.}
+5. d4 {White takes the center. | plan: Support the knight with ...d5.}
+5... d5 {Supports the e4 knight and fights for the center.}
 6. Bd3 {White develops. | plan: Develop with ...Nc6 and attack d4.}
 6... Nc6 {Develops and attacks d4.}
 7. O-O {White castles. | plan: Develop with ...Be7 and castle.}
@@ -326,7 +326,7 @@ export const blackE4: OpeningSource[] = [
       'Do not recapture on d5 with the knight: that allows Nxf7.',
     ],
     pawnStructureNote:
-      'The centre opens quickly. After ...d5 and the exchanges Black gets an extra pawn but White gets active pieces, so be ready to give the pawn back and play solidly.',
+      'The center opens quickly. After ...d5 and the exchanges Black gets an extra pawn but White gets active pieces, so be ready to give the pawn back and play solidly.',
     commonMistakes: [
       'Recapturing 5...Nxd5? and falling into the Fried Liver Attack.',
       'Forgetting to defend f7, the weakest square.',
@@ -335,8 +335,8 @@ export const blackE4: OpeningSource[] = [
     traps: ['blackburne-shilling'],
     aliases: ['Two Knights Defense', 'Two Knights', 'Italian Game'],
     line: `
-1. e4 {White takes the centre. | plan: Play ...e5.}
-1... e5 {You fight for the centre.}
+1. e4 {White takes the center. | plan: Play ...e5.}
+1... e5 {You fight for the center.}
 2. Nf3 {White attacks e5. | plan: Defend with ...Nc6.}
 2... Nc6 {Defends the pawn and develops.}
 3. Bc4 {The Italian Game. The bishop aims at f7. | plan: Develop with ...Nf6. It attacks e4 and keeps f7 safe.}
@@ -350,12 +350,12 @@ export const blackE4: OpeningSource[] = [
 6... Qxe4+ {Check! The king is stuck.}
 7. Be2 {White blocks the check. | plan: Checkmate with ...Nf3#.}
 7... Nf3# {Checkmate! The bishop on e2 blocks the king's escape.})
-4. Ng5 {White attacks f7 twice. | plan: Strike in the centre with ...d5. It blocks the bishop's attack.}
+4. Ng5 {White attacks f7 twice. | plan: Strike in the center with ...d5. It blocks the bishop's attack.}
 (4. d3 {A quiet reply. | plan: Develop with ...Be7 and castle.}
 4... Be7 {A solid setup.}
 5. O-O {White castles. | plan: Castle too.}
 5... O-O {Both kings are safe.}
-6. Re1 {White develops. | plan: Play ...d6 to hold the centre.}
+6. Re1 {White develops. | plan: Play ...d6 to hold the center.}
 6... d6 {Solid. Your position is comfortable.})
 (4. Nc3 {White defends e4 and develops. | plan: Take on e4 with ...Nxe4 and then play ...d5 to fork the pieces.}
 4... Nxe4 {You take the pawn.}
@@ -405,8 +405,8 @@ export const blackE4: OpeningSource[] = [
     traps: ['noahs-ark-trap', 'fishing-pole'],
     aliases: ['Ruy Lopez', 'Spanish Game', 'Morphy Defense', 'Ruy Lopez Black'],
     line: `
-1. e4 {White takes the centre. | plan: Play ...e5.}
-1... e5 {You take the centre.}
+1. e4 {White takes the center. | plan: Play ...e5.}
+1... e5 {You take the center.}
 2. Nf3 {White attacks e5. | plan: Defend with ...Nc6.}
 2... Nc6 {Defends the pawn.}
 3. Bb5 {The Ruy Lopez. White pins the knight. | plan: Ask the bishop a question with ...a6. It is the normal reply.}
@@ -427,13 +427,13 @@ export const blackE4: OpeningSource[] = [
 4... dxc6 {You get the two bishops.}
 5. O-O {White castles. | plan: Play ...f6 to protect e5, then develop.}
 5... f6 {Protects e5 and keeps the structure solid.}
-6. d4 {White opens the centre. | plan: Take with ...exd4.}
+6. d4 {White opens the center. | plan: Take with ...exd4.}
 6... exd4 {Takes the pawn.}
 7. Nxd4 {White recaptures. | plan: Develop with ...c5. It kicks the knight and develops.}
 7... c5 {Kicks the knight.})
 4... Nf6 {Develops and attacks e4.}
 (4... d6 {The Steinitz Deferred. A solid, if old-fashioned, setup. | plan: Be careful with ...b5 ideas. See the trap.}
-5. d4 {White opens the centre. | plan: Play ...b5 to chase the bishop. But be ready for the trap!}
+5. d4 {White opens the center. | plan: Play ...b5 to chase the bishop. But be ready for the trap!}
 5... b5 {Attacks the bishop.}
 6. Bb3 {The bishop retreats. | plan: Take with ...Nxd4. Trade a pair of knights.}
 6... Nxd4 {Takes the pawn.}
@@ -451,9 +451,9 @@ export const blackE4: OpeningSource[] = [
 8... O-O {Your king is safe.}
 9. h3 {White prevents ...Bg4. | plan: Attack the bishop with ...Na5.}
 9... Na5 {Attacks the bishop on b3.}
-10. Bc2 {The bishop retreats. | plan: Strike in the centre with ...c5.}
+10. Bc2 {The bishop retreats. | plan: Strike in the center with ...c5.}
 10... c5 {Takes space and prepares ...Qc7.}
-11. d4 {White opens the centre. | plan: Play ...Qc7. It protects e5 and develops.}
+11. d4 {White opens the center. | plan: Play ...Qc7. It protects e5 and develops.}
 11... Qc7 {Defends e5 and develops. This is the Chigorin Variation.}
 `,
   },
@@ -482,11 +482,11 @@ export const blackE4: OpeningSource[] = [
     traps: [],
     aliases: ["King's Gambit", 'Kings Gambit', "King's Gambit Accepted", 'Falkbeer Counter-Gambit'],
     line: `
-1. e4 {White takes the centre. | plan: Play ...e5.}
-1... e5 {You take the centre.}
+1. e4 {White takes the center. | plan: Play ...e5.}
+1... e5 {You take the center.}
 2. f4 {The King's Gambit. White offers a pawn. | plan: Accept it with ...exf4. It is the main reply.}
 2... exf4 {You take the pawn.}
-(2... d5 {The Falkbeer Counter-Gambit. You strike in the centre. | plan: After exd5, play ...e4.}
+(2... d5 {The Falkbeer Counter-Gambit. You strike in the center. | plan: After exd5, play ...e4.}
 3. exd5 {White takes. | plan: Push ...e4 to gain space and attack.}
 3... e4 {Gains space.}
 4. d3 {White challenges. | plan: Develop with ...Nf6.}
@@ -507,8 +507,8 @@ export const blackE4: OpeningSource[] = [
 4... g4 {Attacks the f3 knight.}
 5. Ne5 {The knight jumps. | plan: Develop with ...Nf6. It attacks g4 and develops.}
 5... Nf6 {Develops and defends the g4 pawn.}
-6. Bc4 {White develops. | plan: Strike in the centre with ...d5.}
-6... d5 {Attacks the bishop and the centre.}
+6. Bc4 {White develops. | plan: Strike in the center with ...d5.}
+6... d5 {Attacks the bishop and the center.}
 7. exd5 {White takes. | plan: Develop with ...Bd6. It attacks the knight on e5.}
 7... Bd6 {Attacks the knight on e5.}
 `,
@@ -522,25 +522,25 @@ export const blackE4: OpeningSource[] = [
     difficulty: 2,
     tags: ['solid', 'positional'],
     summary:
-      'You let White build a big centre and then attack it from the side. You fianchetto your bishop on g7, castle and strike with ...c5 or ...e5. It is a flexible hypermodern opening with simple moves.',
+      'You let White build a big center and then attack it from the side. You fianchetto your bishop on g7, castle and strike with ...c5 or ...e5. It is a flexible hypermodern opening with simple moves.',
     keyIdeas: [
       'Play ...d6, ...Nf6 and ...g6 with a fianchetto on g7.',
-      'Castle early and attack the centre with ...c5 or ...e5.',
-      'Do not panic when White builds a big centre: you will attack it.',
+      'Castle early and attack the center with ...c5 or ...e5.',
+      'Do not panic when White builds a big center: you will attack it.',
     ],
     pawnStructureNote:
-      'White has pawns on e4 and d4. You have d6 and later e5 or c5. Your bishop on g7 is very strong if the centre opens.',
+      'White has pawns on e4 and d4. You have d6 and later e5 or c5. Your bishop on g7 is very strong if the center opens.',
     commonMistakes: [
       'Allowing White a strong attack with f4 and Nf3 and Bd3 without a plan.',
-      'Waiting too long to strike at the centre.',
+      'Waiting too long to strike at the center.',
       'Forgetting to castle.',
     ],
     traps: [],
-    aliases: ['Pirc Defense', 'Pirc Defence', 'Pirc', 'Modern Defense'],
+    aliases: ['Pirc Defense', 'Pirc Defense', 'Pirc', 'Modern Defense'],
     line: `
-1. e4 {White takes the centre. | plan: Play ...d6. It prepares ...Nf6 and ...g6.}
-1... d6 {A flexible start. You let White build a centre.}
-2. d4 {White takes the centre. | plan: Develop with ...Nf6. It attacks e4.}
+1. e4 {White takes the center. | plan: Play ...d6. It prepares ...Nf6 and ...g6.}
+1... d6 {A flexible start. You let White build a center.}
+2. d4 {White takes the center. | plan: Develop with ...Nf6. It attacks e4.}
 2... Nf6 {Develops and attacks e4.}
 3. Nc3 {White defends e4. | plan: Play ...g6. You will fianchetto the bishop.}
 3... g6 {Prepares the fianchetto.}
@@ -549,10 +549,10 @@ export const blackE4: OpeningSource[] = [
 4... Bg7 {Develops the bishop.}
 5. Nf3 {White develops. | plan: Castle. Your king is safe.}
 5... O-O {Your king is safe.}
-6. Bd3 {White develops. | plan: Develop with ...Na6. Then strike at the centre with ...c5.}
+6. Bd3 {White develops. | plan: Develop with ...Na6. Then strike at the center with ...c5.}
 6... Na6 {Prepares ...c5.}
 7. O-O {White castles. | plan: Strike with ...c5.}
-7... c5 {You counterattack in the centre.})
+7... c5 {You counterattack in the center.})
 4... Bg7 {The bishop controls the long diagonal.}
 5. Be2 {White develops. | plan: Castle to get your king safe.}
 5... O-O {Your king is safe.}
@@ -560,8 +560,8 @@ export const blackE4: OpeningSource[] = [
 6... c6 {Prepares ...e5 and gives the queen the c7 square.}
 7. a4 {White gains queen side space. | plan: Develop with ...Nbd7.}
 7... Nbd7 {Develops and prepares ...e5.}
-8. Re1 {White develops. | plan: Strike the centre with ...e5. You have equal chances.}
-8... e5 {You strike at the centre.}
+8. Re1 {White develops. | plan: Strike the center with ...e5. You have equal chances.}
+8... e5 {You strike at the center.}
 `,
   },
 ]

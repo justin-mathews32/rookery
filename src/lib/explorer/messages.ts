@@ -1,6 +1,6 @@
 import type { ExplorerOutcome } from './types';
 
-/** Plain-language text for a lookup that did not produce numbers. Empty for 'ok' and 'cancelled'. */
+/** Plain-language text for a lookup that did not produce numbers. Empty for 'ok' and 'canceled'. */
 export function unavailableMessage(o: ExplorerOutcome, now = Date.now()): string {
   switch (o.status) {
     case 'no-token':

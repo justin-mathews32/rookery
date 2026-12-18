@@ -152,7 +152,7 @@ body {
   background-color: rgba(129, 182, 76, 0.55);
 }
 
-/* coordinates on the board edge, coloured against the square beneath */
+/* coordinates on the board edge, colored against the square beneath */
 .rk-board .cg-wrap coords {
   font-size: clamp(10px, 2.2cqw, 16px);
   font-weight: 700;

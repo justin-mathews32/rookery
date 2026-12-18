@@ -30,7 +30,7 @@ const ROLE_HELP: Record<MoveRole, string> = {
 
 type Filter = 'all' | 'book' | 'unknown' | MoveKindId;
 
-/** Colour of the arrow shown on the board while a row is hovered. */
+/** Color of the arrow shown on the board while a row is hovered. */
 export function previewBrush(role: MoveRole): string {
   if (role === 'mistake') return 'red';
   if (role === 'not-in-book') return 'yellow';

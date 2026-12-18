@@ -142,7 +142,7 @@ export function ProgressPage() {
           value={`${view.streak.current}`}
           label="Day streak"
           testId="stat-streak"
-          hint={view.streak.activeToday ? 'You practised today' : view.streak.current > 0 ? 'Practise today to keep it' : `Longest: ${view.streak.longest}`}
+          hint={view.streak.activeToday ? 'You practiced today' : view.streak.current > 0 ? 'Practice today to keep it' : `Longest: ${view.streak.longest}`}
         />
         <Stat icon={<CalendarCheck size={18} />} value={`${view.due}`} label="Drills due" testId="stat-due" hint={view.due ? 'Ready in Drill' : 'All caught up'} />
         <Stat icon={<Award size={18} />} value={`${view.mastered}`} label="Lines mastered" testId="stat-mastered" hint={`of ${view.totalLines} · ${view.started} started`} />
@@ -167,7 +167,7 @@ export function ProgressPage() {
             {view.days.map((x) => (
               <div
                 key={x.day}
-                title={`${x.day}${x.active ? ' · practised' : ''}`}
+                title={`${x.day}${x.active ? ' · practiced' : ''}`}
                 className={`aspect-square rounded-md ${x.active ? 'bg-accent' : 'bg-raise'}`}
               />
             ))}
@@ -244,17 +244,17 @@ export function ProgressPage() {
       <div className="mt-4">
         <Panel
           title="Your lines"
-          hint="Every line you have practised, with how often you played its moves right the first time."
+          hint="Every line you have practiced, with how often you played its moves right the first time."
           testId="panel-lines"
         >
-          {view.stats.every((s) => s.practised === 0) ? (
+          {view.stats.every((s) => s.practiced === 0) ? (
             <p className="text-sm text-muted">
-              No lines practised yet. Open a lesson and press <b>Practice</b>, or start a <Link to="/drill" className="text-accent underline">drill</Link>.
+              No lines practiced yet. Open a lesson and press <b>Practice</b>, or start a <Link to="/drill" className="text-accent underline">drill</Link>.
             </p>
           ) : (
             <ul className="flex flex-col gap-2">
               {view.stats
-                .filter((s) => s.practised > 0)
+                .filter((s) => s.practiced > 0)
                 .map((s) => (
                   <li key={s.opening.id}>
                     <details className="group rounded-lg bg-panel-2" data-testid={`lines-${s.opening.id}`}>
@@ -263,7 +263,7 @@ export function ProgressPage() {
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">{s.opening.name}</span>
                           <span className="block text-xs text-muted">
-                            {s.practised} of {s.lines.length} lines practised · {s.mastered} mastered
+                            {s.practiced} of {s.lines.length} lines practiced · {s.mastered} mastered
                           </span>
                         </span>
                         <span className="shrink-0 text-right">

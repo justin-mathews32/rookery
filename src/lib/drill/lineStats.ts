@@ -19,7 +19,7 @@ export interface LineStat {
 export interface OpeningStats {
   opening: Opening;
   lines: LineStat[];
-  practised: number;
+  practiced: number;
   mastered: number;
   /** Overall first-try accuracy across the opening, or null before any practice. */
   accuracy: number | null;
@@ -36,7 +36,7 @@ export function lineStatus(card: SrsCard | undefined, seenInLearn: boolean): Lin
   return card.streak >= 3 ? 'known' : 'learning';
 }
 
-/** Per-line practice record for every opening: what has been practised, how accurately, and what is still weak. */
+/** Per-line practice record for every opening: what has been practiced, how accurately, and what is still weak. */
 export function openingStats(
   openings: readonly Opening[],
   cards: readonly SrsCard[],
@@ -62,7 +62,7 @@ export function openingStats(
     return {
       opening,
       lines,
-      practised: lines.filter((l) => l.status === 'learning' || l.status === 'known' || l.status === 'mastered').length,
+      practiced: lines.filter((l) => l.status === 'learning' || l.status === 'known' || l.status === 'mastered').length,
       mastered: lines.filter((l) => l.status === 'mastered').length,
       accuracy: moves > 0 ? right / moves : null,
     };

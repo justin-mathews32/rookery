@@ -7,7 +7,7 @@ export interface PlayerCardProps {
   name: string;
   rating?: string | number;
   bot?: boolean;
-  /** Pieces this player has captured, and their colour. */
+  /** Pieces this player has captured, and their color. */
   captured: PieceSymbol[];
   capturedColor: 'w' | 'b';
   materialDiff: number;

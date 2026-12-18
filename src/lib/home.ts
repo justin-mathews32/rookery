@@ -36,7 +36,7 @@ export function continueLesson(openings: readonly Opening[], rows: readonly Less
   return null;
 }
 
-/** True when nothing has been learned or practised yet. */
+/** True when nothing has been learned or practiced yet. */
 export function isFirstVisit(rows: readonly LessonRow[], cards: readonly SrsCard[]): boolean {
   return rows.every((r) => r.leaves.length === 0) && cards.length === 0;
 }

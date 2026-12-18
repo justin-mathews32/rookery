@@ -42,7 +42,7 @@ describe('weakScore', () => {
 describe('weakLines', () => {
   const o = compileOpening(OPENING_SOURCES.find((x) => x.id === 'scotch-game')!);
   const lines = allLines(o);
-  it('lists practised, struggling lines worst first, and ignores lines with no card', () => {
+  it('lists practiced, struggling lines worst first, and ignores lines with no card', () => {
     const cards = [
       card({ id: lines[0]!.id, openingId: o.id, attempts: 2, failures: 1, lastGrade: 3 }),
       card({ id: lines[1]!.id, openingId: o.id, attempts: 5, failures: 5, lapses: 3, lastGrade: 1, ease: 1.5 }),

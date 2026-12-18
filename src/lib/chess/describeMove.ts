@@ -9,7 +9,7 @@ export type MoveKindId =
   | 'capture'
   | 'develop'
   | 'fianchetto'
-  | 'centre'
+  | 'center'
   | 'break'
   | 'queen'
   | 'retreat'
@@ -25,13 +25,13 @@ export interface MoveKind {
 }
 
 export const MOVE_KINDS: Record<MoveKindId, MoveKind> = {
-  castle: { id: 'castle', label: 'Castles', help: 'Tucks the king into safety and brings a rook toward the centre.' },
+  castle: { id: 'castle', label: 'Castles', help: 'Tucks the king into safety and brings a rook toward the center.' },
   promotion: { id: 'promotion', label: 'Promotion', help: 'A pawn reaches the last rank and becomes a stronger piece.' },
   check: { id: 'check', label: 'Check', help: 'Attacks the enemy king, which must respond at once.' },
   capture: { id: 'capture', label: 'Capture', help: 'Takes an enemy pawn or piece.' },
   develop: { id: 'develop', label: 'Develops', help: 'Brings a knight or bishop off its starting square into the game.' },
   fianchetto: { id: 'fianchetto', label: 'Fianchetto', help: 'Places a bishop on the long diagonal behind a pawn on b or g.' },
-  centre: { id: 'centre', label: 'Centre pawn', help: 'A pawn move to d4, e4, d5 or e5 to take space in the middle.' },
+  center: { id: 'center', label: 'Center pawn', help: 'A pawn move to d4, e4, d5 or e5 to take space in the middle.' },
   break: { id: 'break', label: 'Challenges a pawn', help: 'A pawn move that attacks an enemy pawn and tries to open lines.' },
   queen: { id: 'queen', label: 'Queen move', help: 'Moving the queen. Doing it early can lose time if she gets chased.' },
   retreat: { id: 'retreat', label: 'Retreat', help: 'A piece steps back toward its own side, often to stay safe.' },
@@ -41,7 +41,7 @@ export const MOVE_KINDS: Record<MoveKindId, MoveKind> = {
 };
 
 // Shown first to last; a move gets at most three.
-const PRIORITY: MoveKindId[] = ['castle', 'promotion', 'check', 'capture', 'develop', 'fianchetto', 'centre', 'break', 'queen', 'retreat', 'king', 'pawn', 'piece'];
+const PRIORITY: MoveKindId[] = ['castle', 'promotion', 'check', 'capture', 'develop', 'fianchetto', 'center', 'break', 'queen', 'retreat', 'king', 'pawn', 'piece'];
 
 function attacksEnemyPawn(after: Chess, m: Move): boolean {
   const file = m.to.charCodeAt(0);
@@ -73,7 +73,7 @@ export function moveKinds(fenBefore: string, san: string): MoveKind[] {
   if ((m.piece === 'n' || m.piece === 'b') && m.from[1] === homeRank) found.add('develop');
   if (m.piece === 'b' && ['b2', 'g2', 'b7', 'g7'].includes(m.to)) found.add('fianchetto');
   if (m.piece === 'p') {
-    if (['d4', 'e4', 'd5', 'e5'].includes(m.to)) found.add('centre');
+    if (['d4', 'e4', 'd5', 'e5'].includes(m.to)) found.add('center');
     if (attacksEnemyPawn(board, m)) found.add('break');
     if (found.size === 0) found.add('pawn');
   }
@@ -101,8 +101,8 @@ export function describeMove(fenBefore: string, san: string): string {
   else if (m.flags.includes('q')) s = 'castles long';
   else if (m.captured) s = `takes the ${PIECE[m.captured]} on ${m.to} with the ${PIECE[m.piece]}`;
   else if (m.piece === 'p') {
-    const centre = ['d4', 'e4', 'd5', 'e5'].includes(m.to);
-    s = centre ? `puts a pawn on ${m.to} to fight for the centre` : `plays the ${m.from[0]}-pawn to ${m.to}`;
+    const center = ['d4', 'e4', 'd5', 'e5'].includes(m.to);
+    s = center ? `puts a pawn on ${m.to} to fight for the center` : `plays the ${m.from[0]}-pawn to ${m.to}`;
     const file = m.to.charCodeAt(0);
     const rank = Number(m.to[1]) + (m.color === 'w' ? 1 : -1);
     for (const f of [file - 1, file + 1]) {

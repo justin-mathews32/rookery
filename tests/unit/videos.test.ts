@@ -19,7 +19,7 @@ const FIX = [
 const OPENINGS = OPENING_SOURCES.map((o) => ({ id: o.id, name: o.name, aliases: o.aliases ?? [] }));
 
 describe('title matching', () => {
-  it('normalises punctuation so Caro-Kann and Caro Kann are the same', () => {
+  it('normalizes punctuation so Caro-Kann and Caro Kann are the same', () => {
     expect(normalizeText('Caro-Kann Defense!')).toBe('caro kann defense');
     expect(normalizeText("King's Gambit")).toBe('kings gambit');
   });

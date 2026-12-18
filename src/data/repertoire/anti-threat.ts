@@ -13,14 +13,14 @@ export const antiThreat: OpeningSource[] = [
     difficulty: 1,
     tags: ['solid', 'trappy'],
     summary:
-      "Many beginners bring the queen and bishop out early to attack f7. You can stop it easily with ...g6 or ...Qe7, and often gain time by attacking the queen. This is the first defence every player should know.",
+      "Many beginners bring the queen and bishop out early to attack f7. You can stop it easily with ...g6 or ...Qe7, and often gain time by attacking the queen. This is the first defense every player should know.",
     keyIdeas: [
       'f7 is the weak square. Count how many attackers White has and how many defenders you have.',
       "Defend with ...g6 (it also attacks the queen later with ...Nf6) or with ...Qe7.",
       "Attack the queen with knights and pawns: every time you attack it, you gain a tempo.",
     ],
     pawnStructureNote:
-      'Your pawn on e5 holds the centre. After ...g6 your king side is a little looser but nothing is weak. If White keeps moving the queen, you get a big lead in development.',
+      'Your pawn on e5 holds the center. After ...g6 your king side is a little looser but nothing is weak. If White keeps moving the queen, you get a big lead in development.',
     commonMistakes: [
       "Playing ...Nf6?? and allowing Qxf7# (Scholar's Mate).",
       'Moving pawns in front of your king without a reason.',
@@ -29,8 +29,8 @@ export const antiThreat: OpeningSource[] = [
     traps: ['scholars-mate'],
     aliases: ["Scholar's Mate", 'Scholars Mate', 'Four Move Checkmate', 'Queen Attack'],
     line: `
-1. e4 {White takes the centre. | plan: Play ...e5. Take the centre too.}
-1... e5 {You take the centre.}
+1. e4 {White takes the center. | plan: Play ...e5. Take the center too.}
+1... e5 {You take the center.}
 2. Qh5 {White brings the queen out early. It attacks e5 and starts the Scholar's Mate plan. | plan: Defend e5 and develop with ...Nc6.}
 (2. Bc4 {White prepares Qh5 next. | plan: Develop with ...Nc6. Keep f7 protected.}
 2... Nc6 {Develops and keeps e5 safe.}
@@ -66,7 +66,7 @@ export const antiThreat: OpeningSource[] = [
     summary:
       'In the Two Knights Defense, 5...Nxd5? allows 6.Nxf7, the Fried Liver Attack. It is dangerous but not lost. Learn how to avoid it with 5...Na5, and how to survive it if you do fall into it.',
     keyIdeas: [
-      'The best defence is not to enter it: play 5...Na5 instead of 5...Nxd5.',
+      'The best defense is not to enter it: play 5...Na5 instead of 5...Nxd5.',
       'If White sacrifices on f7, take the knight and run to e6 with the king.',
       'Hit back with ...Nb4 and ...c6 to get your pieces working.',
     ],
@@ -80,8 +80,8 @@ export const antiThreat: OpeningSource[] = [
     traps: [],
     aliases: ['Fried Liver Attack', 'Fried Liver', 'Fegatello', 'Fried Liver Defense'],
     line: `
-1. e4 {White takes the centre. | plan: Play ...e5.}
-1... e5 {You take the centre.}
+1. e4 {White takes the center. | plan: Play ...e5.}
+1... e5 {You take the center.}
 2. Nf3 {White attacks e5. | plan: Defend with ...Nc6.}
 2... Nc6 {Defends the pawn.}
 3. Bc4 {White aims at f7. | plan: Develop with ...Nf6.}
@@ -98,14 +98,14 @@ export const antiThreat: OpeningSource[] = [
 6. Nxf7 {The Fried Liver Attack! White sacrifices a knight on f7. | plan: Take the knight: ...Kxf7. If you do not, you lose material.}
 6... Kxf7 {You win a knight, but your king is in danger.}
 7. Qf3+ {Check! The queen also attacks your d5 knight. | plan: Move the king to e6. It is the only good square. Do not play ...Ke8?}
-7... Ke6 {The king runs to the centre. It looks scary and White is a little better, but you are a piece up and can defend.}
+7... Ke6 {The king runs to the center. It looks scary and White is a little better, but you are a piece up and can defend.}
 8. Nc3 {White adds another attacker on d5. | plan: Play ...Nb4. It attacks the c2 pawn and keeps the d5 knight protected by the queen.}
 8... Nb4 {Counterattacks c2.}
 9. Bb3 {White protects c2 and keeps the bishop on the diagonal. | plan: Play ...c6. It supports the knight on d5 and prepares ...Qb6 and ...Kf7.}
 9... c6 {Supports the knight and opens a flight square for the king.}
 10. a3 {White kicks the knight. | plan: Retreat with ...Na6. It stays safe and defends your king.}
 10... Na6 {The knight retreats and covers c7.}
-11. d4 {White opens the centre. | plan: Play ...Nac7. It keeps the king safe and adds a defender.})
+11. d4 {White opens the center. | plan: Play ...Nac7. It keeps the king safe and adds a defender.})
 6. Bb5+ {White gives check. | plan: Block with ...c6. Your pawn attacks the bishop.}
 6... c6 {Blocks the check and attacks the bishop.}
 7. dxc6 {White takes. | plan: Take back with the b-pawn.}
@@ -130,7 +130,7 @@ export const antiThreat: OpeningSource[] = [
       'You are a piece up: trade pieces, develop and castle.',
     ],
     pawnStructureNote:
-      'White has a pawn centre with d4 and e5. Your extra knight gives you a material edge, and the pawn centre is not that dangerous once your pieces are developed.',
+      'White has a pawn center with d4 and e5. Your extra knight gives you a material edge, and the pawn center is not that dangerous once your pieces are developed.',
     commonMistakes: [
       'Taking the e4 pawn too early (...Nxe4?) instead of the calm ...Ng6.',
       'Retreating the knight to the wrong square and getting trapped.',
@@ -139,8 +139,8 @@ export const antiThreat: OpeningSource[] = [
     traps: [],
     aliases: ['Halloween Gambit', 'Halloween Gambit Defense', 'Leipzig Gambit'],
     line: `
-1. e4 {White takes the centre. | plan: Play ...e5.}
-1... e5 {You take the centre.}
+1. e4 {White takes the center. | plan: Play ...e5.}
+1... e5 {You take the center.}
 2. Nf3 {White attacks e5. | plan: Defend with ...Nc6.}
 2... Nc6 {Defends the pawn.}
 3. Nc3 {White develops. | plan: Develop with ...Nf6.}
@@ -172,7 +172,7 @@ export const antiThreat: OpeningSource[] = [
     keyIdeas: [
       'Take the bishop with the king: ...Kxf7. It is the only good move.',
       'When White checks with the knight, take it with the knight.',
-      'Then fight for the centre with ...Bxd4 and keep your king safe.',
+      'Then fight for the center with ...Bxd4 and keep your king safe.',
     ],
     pawnStructureNote:
       'White has given up two pieces for two pawns. Black has an extra piece and a normal pawn structure. Black\'s king is a little exposed, so be careful with checks.',
@@ -184,8 +184,8 @@ export const antiThreat: OpeningSource[] = [
     traps: [],
     aliases: ['Jerome Gambit', 'Jerome Gambit Defense'],
     line: `
-1. e4 {White takes the centre. | plan: Play ...e5.}
-1... e5 {You take the centre.}
+1. e4 {White takes the center. | plan: Play ...e5.}
+1... e5 {You take the center.}
 2. Nf3 {White attacks e5. | plan: Defend with ...Nc6.}
 2... Nc6 {Defends the pawn.}
 3. Bc4 {White aims at f7. | plan: Develop with ...Bc5.}
@@ -231,7 +231,7 @@ export const antiThreat: OpeningSource[] = [
     traps: [],
     aliases: ['Stafford Gambit', 'Stafford', 'Stafford Gambit Defense', 'Petrov Stafford'],
     line: `
-1. e4 {You take the centre.}
+1. e4 {You take the center.}
 1... e5 {Black copies you. | plan: Develop your knight.}
 2. Nf3 {Develops and attacks e5.}
 2... Nf6 {Black plays the Petrov. | plan: Take the pawn: Nxe5. It is safe here.}
@@ -239,14 +239,14 @@ export const antiThreat: OpeningSource[] = [
 3... Nc6 {The Stafford Gambit. Black offers the pawn for active play. | plan: Take the knight with Nxc6. It removes Black's active piece.}
 (3... d6 {The Petrov. | plan: Kick the knight away: ...d6 forces it to retreat. Play Nf3 and then take on e4 later.}
 4. Nf3 {The knight retreats.}
-4... Nxe4 {Black takes e4. | plan: Play d4 and take the centre.}
-5. d4 {You take the centre.})
+4... Nxe4 {Black takes e4. | plan: Play d4 and take the center.}
+5. d4 {You take the center.})
 4. Nxc6 {You trade a knight and damage Black's pawns.}
 4... dxc6 {Black recaptures and has doubled pawns. | plan: Push e5! It kicks the f6 knight and gains space.}
 5. e5 {Kicks the f6 knight. It is the safest and most effective move.}
 5... Qe7 {Black attacks e5. | plan: Defend with Qe2. It also pins the e-pawn against the king.}
 6. Qe2 {Defends the e5 pawn and develops.}
-6... Nd5 {The knight goes to d5. | plan: Support your centre with d3. It keeps your pieces safe.}
+6... Nd5 {The knight goes to d5. | plan: Support your center with d3. It keeps your pieces safe.}
 7. d3 {Solid. It opens the c1 bishop and protects the king side.}
 7... Bf5 {Black develops. | plan: Develop with Nd2. You are a pawn up and solid.}
 8. Nd2 {Develops the last minor piece safely.}
@@ -278,7 +278,7 @@ export const antiThreat: OpeningSource[] = [
     traps: [],
     aliases: ['Englund Gambit', 'Englund', 'Englund Gambit Defense', 'Englund Gambit Trap'],
     line: `
-1. d4 {You take space in the centre.}
+1. d4 {You take space in the center.}
 1... e5 {The Englund Gambit. Black offers a pawn. | plan: Take it: dxe5. The gambit is not sound.}
 2. dxe5 {You win a pawn.}
 2... Nc6 {Black attacks e5. | plan: Defend with Nf3. It also develops a piece.}

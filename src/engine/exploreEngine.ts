@@ -59,7 +59,7 @@ export function analyzePosition(
     signal?.addEventListener('abort', stop);
     try {
       const res = await eng.search({ fen, multiPv, limit });
-      if (res.cancelled || signal?.aborted) return null;
+      if (res.canceled || signal?.aborted) return null;
       remember(key, res.lines);
       return { lines: res.lines, depth: res.lines[0]?.depth ?? 0 };
     } finally {

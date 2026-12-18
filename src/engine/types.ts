@@ -48,7 +48,7 @@ export interface SearchResult {
   /** Final lines, sorted by multipv. */
   lines: PvLine[];
   /** True when the search was stopped early by cancel() or superseded. */
-  cancelled: boolean;
+  canceled: boolean;
 }
 
 export interface SpinRange {

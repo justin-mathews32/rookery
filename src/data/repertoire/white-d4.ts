@@ -23,12 +23,12 @@ export const whiteD4: OpeningSource[] = [
     commonMistakes: [
       'Forgetting about ...Qb6 attacking b2 when you play c3. Keep Qb3 or Qc1 ready.',
       'Moving the bishop to g3 too early and then losing a tempo.',
-      'Never playing e4: if Black is passive, use your space and break the centre open.',
+      'Never playing e4: if Black is passive, use your space and break the center open.',
     ],
     traps: [],
     aliases: ['London System', 'London Opening'],
     line: `
-1. d4 {You take space in the centre and free your queen and bishop.}
+1. d4 {You take space in the center and free your queen and bishop.}
 1... d5 {Black copies you. | plan: Develop your c1 bishop outside the pawn chain with Bf4. This is the London idea.}
 2. Bf4 {Gets the bishop out before Black plays ...e6 and locks it in. | arrow: c1f4 green}
 2... Nf6 {Black develops. This is by far the most common reply. | plan: Play e3. It supports d4 and frees your f1 bishop.}
@@ -62,9 +62,9 @@ export const whiteD4: OpeningSource[] = [
     difficulty: 2,
     tags: ['positional', 'solid'],
     summary:
-      "After 1.d4 d5 you play 2.c4. It is not a real gambit: if Black takes the pawn you get it back. It fights for the centre and gives you a long-term space advantage. A classic opening with simple, healthy ideas.",
+      "After 1.d4 d5 you play 2.c4. It is not a real gambit: if Black takes the pawn you get it back. It fights for the center and gives you a long-term space advantage. A classic opening with simple, healthy ideas.",
     keyIdeas: [
-      'c4 attacks Black\'s d5 pawn and fights for the centre.',
+      'c4 attacks Black\'s d5 pawn and fights for the center.',
       'If Black takes ...dxc4, play e3 and win the pawn back with the bishop.',
       'Develop your pieces to natural squares and castle, then look for e4.',
     ],
@@ -78,9 +78,9 @@ export const whiteD4: OpeningSource[] = [
     traps: [],
     aliases: ["Queen's Gambit", 'Queens Gambit', "Queen's Gambit Declined", "Queen's Gambit Accepted", 'Slav'],
     line: `
-1. d4 {You take space in the centre.}
+1. d4 {You take space in the center.}
 1... d5 {Black copies you. | plan: Attack the d5 pawn with c4. This is the Queen's Gambit.}
-2. c4 {Attacks d5 and fights for the centre. | arrow: c2c4 green}
+2. c4 {Attacks d5 and fights for the center. | arrow: c2c4 green}
 2... e6 {The Queen's Gambit Declined. Black protects d5 solidly. This is the most common reply. | plan: Develop with Nc3.}
 (2... dxc4 {The Queen's Gambit Accepted. Black takes the pawn. | plan: Play e3. You will take the pawn back with the bishop.}
 3. e3 {Opens the bishop to take c4 back.}
@@ -88,7 +88,7 @@ export const whiteD4: OpeningSource[] = [
 4. Bxc4 {You win the pawn back and your bishop is active.}
 4... e6 {Black solidifies. | plan: Develop with Nf3.}
 5. Nf3 {Develops a piece.}
-5... c5 {Black fights for the centre. | plan: Castle. Your king will be safe.}
+5... c5 {Black fights for the center. | plan: Castle. Your king will be safe.}
 6. O-O {Your king is safe.}
 6... a6 {Black prepares ...b5. | plan: Play Qe2. It supports Bb3 if Black pushes ...b5.}
 7. Qe2 {Prepares to meet ...b5 with Bb3.})
@@ -132,14 +132,14 @@ export const whiteD4: OpeningSource[] = [
     difficulty: 1,
     tags: ['solid', 'positional'],
     summary:
-      'A very easy system: Nf3, e3, Bd3, c3 and Nbd2. You then aim for the e4 break to attack the centre and the king. You can play it against nearly any Black setup.',
+      'A very easy system: Nf3, e3, Bd3, c3 and Nbd2. You then aim for the e4 break to attack the center and the king. You can play it against nearly any Black setup.',
     keyIdeas: [
       'Place the pawns on d4, e3 and c3 and the bishop on d3.',
       'Prepare the big e4 push with Nbd2 and castling.',
       'After e4, your bishop on d3 and knights aim at Black\'s king.',
     ],
     pawnStructureNote:
-      'Your pawns are on c3, d4 and e3 for most of the opening. When the pawn goes to e4, you have a big centre and Black must be careful.',
+      'Your pawns are on c3, d4 and e3 for most of the opening. When the pawn goes to e4, you have a big center and Black must be careful.',
     commonMistakes: [
       'Playing e4 before you are castled and ready.',
       'Forgetting about Black\'s ...c5 break and ...Qb6 pressure on b2.',
@@ -148,7 +148,7 @@ export const whiteD4: OpeningSource[] = [
     traps: [],
     aliases: ['Colle System', 'Colle'],
     line: `
-1. d4 {You take space in the centre.}
+1. d4 {You take space in the center.}
 1... d5 {Black copies you. | plan: Develop your knight with Nf3.}
 2. Nf3 {Develops and controls e5.}
 2... Nf6 {Black develops. | plan: Play e3 to open the bishop and support d4.}
@@ -184,16 +184,16 @@ export const whiteD4: OpeningSource[] = [
     difficulty: 2,
     tags: ['positional', 'solid'],
     summary:
-      'You start with 1.c4 and keep your options open. Often the game turns into a Sicilian with colours reversed. It is flexible and has very little forced theory, a good practical choice if you want to avoid memorising.',
+      'You start with 1.c4 and keep your options open. Often the game turns into a Sicilian with colors reversed. It is flexible and has very little forced theory, a good practical choice if you want to avoid memorizing.',
     keyIdeas: [
-      'c4 fights for d5 and keeps the centre flexible.',
+      'c4 fights for d5 and keeps the center flexible.',
       'Develop with Nc3, Nf3 and a fianchetto with g3 and Bg2.',
       'Castle, then play d3 or d4 depending on what Black does.',
     ],
     pawnStructureNote:
       'You usually keep a pawn on c4 and then play d3 or d4. After 1...e5 it is like a Sicilian with an extra tempo for you. Pawn structure varies, so know the typical piece squares.',
     commonMistakes: [
-      'Playing too slowly. Do not forget to challenge in the centre.',
+      'Playing too slowly. Do not forget to challenge in the center.',
       'Forgetting about ...d5 and what to do when Black grabs space.',
       'Leaving the long diagonal blocked by your own pieces.',
     ],
@@ -201,41 +201,41 @@ export const whiteD4: OpeningSource[] = [
     aliases: ['English Opening', 'English'],
     line: `
 1. c4 {You control d5 and keep your options open.}
-1... e5 {Black takes the centre. This is a very common reply. | plan: Develop your knight with Nc3.}
+1... e5 {Black takes the center. This is a very common reply. | plan: Develop your knight with Nc3.}
 (1... c5 {The Symmetrical English. Black copies you. | plan: Develop with Nf3 and Nc3, then fianchetto with g3.}
-2. Nf3 {Develops and controls the centre.}
+2. Nf3 {Develops and controls the center.}
 2... Nf6 {Black develops. | plan: Develop with Nc3.}
 3. Nc3 {Brings a knight out and guards e4 and d5.}
 3... Nc6 {Black develops. | plan: Play g3 and Bg2, then castle.}
 4. g3 {Prepares the fianchetto.}
 4... g6 {Black does the same. | plan: Develop your bishop with Bg2.}
 5. Bg2 {The bishop gets the long diagonal.}
-5... Bg7 {Black develops. | plan: Castle. Then play d4 to open the centre.}
+5... Bg7 {Black develops. | plan: Castle. Then play d4 to open the center.}
 6. O-O {Your king is safe.}
 6... O-O {Black castles. | plan: Play d4. Your pieces are ready for a central fight.}
-7. d4 {Opens the centre.}
-7... cxd4 {Black takes. | plan: Take back with the knight. It is centralised.}
+7. d4 {Opens the center.}
+7... cxd4 {Black takes. | plan: Take back with the knight. It is centralized.}
 8. Nxd4 {A strong central knight.})
 (1... Nf6 {Black develops and attacks nothing yet. | plan: Develop with Nc3.}
 2. Nc3 {Develops a piece and controls d5 and e4.}
 2... e6 {Black prepares ...d5. | plan: Develop with Nf3.}
-3. Nf3 {Develops another piece and controls the centre.}
-3... d5 {Black strikes in the centre. | plan: Play d4. You have a Queen's Gambit setup.}
+3. Nf3 {Develops another piece and controls the center.}
+3... d5 {Black strikes in the center. | plan: Play d4. You have a Queen's Gambit setup.}
 4. d4 {Transposes to a Queen's Gambit Declined.}
 4... Be7 {Black develops. | plan: Pin the knight with Bg5 and castle.}
 5. Bg5 {Pins the knight.})
 2. Nc3 {Develops and controls d5 and e4.}
 2... Nf6 {Black develops. | plan: Develop with Nf3.}
 3. Nf3 {Develops and attacks e5.}
-3... Nc6 {Black defends e5. | plan: Play g3. Your bishop will aim at the centre and the queen's side.}
+3... Nc6 {Black defends e5. | plan: Play g3. Your bishop will aim at the center and the queen's side.}
 4. g3 {Prepares the fianchetto.}
-4... d5 {Black strikes in the centre. | plan: Take on d5. Then recapture with the bishop.}
+4... d5 {Black strikes in the center. | plan: Take on d5. Then recapture with the bishop.}
 5. cxd5 {Opens the c-file.}
 5... Nxd5 {Black recaptures. | plan: Develop with Bg2. The bishop attacks the knight and the long diagonal.}
 6. Bg2 {The bishop attacks the d5 knight.}
 6... Nb6 {The knight retreats. | plan: Castle. Your king is safe and the rook is active.}
 7. O-O {Castling puts your king in safety and activates the rook.}
-7... Be7 {Black develops. | plan: Play d3. It keeps the centre solid and prepares Be3.}
+7... Be7 {Black develops. | plan: Play d3. It keeps the center solid and prepares Be3.}
 8. d3 {A solid move.}
 8... O-O {Black castles. | plan: Develop with Be3. Your position is comfortable and you can play for a small edge.}
 9. Be3 {Develops the last minor piece.}

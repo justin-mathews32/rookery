@@ -75,7 +75,7 @@ test.describe('active practice in Learn', () => {
     await expect(page.getByTestId('weak-count')).toHaveText('0');
     await expect(page.getByRole('button', { name: 'Practice weak spots' })).toBeDisabled();
 
-    // Practise one line from Learn and get a move wrong on the way.
+    // Practice one line from Learn and get a move wrong on the way.
     await page.goto('/#/learn/scotch-game');
     await expect(page.getByTestId('lesson-intro')).toBeVisible();
     await page.getByTestId('practice-line').click();

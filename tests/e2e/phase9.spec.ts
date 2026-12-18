@@ -71,7 +71,7 @@ test.describe('progress dashboard', () => {
     });
     await page.reload();
     await expect(page.getByTestId('stat-streak')).toContainText('3'); // today, yesterday, day before; the gap breaks the 9-days-ago day
-    await expect(page.getByTestId('stat-streak')).toContainText('practised today');
+    await expect(page.getByTestId('stat-streak')).toContainText('practiced today');
     await expect(page.getByTestId('stat-mastered')).toContainText('1');
     await expect(page.getByTestId('stat-games')).toContainText('4'); // the imported game is not counted
     await expect(page.getByTestId('record-bot-800')).toHaveText('1W 1D 1L');
@@ -198,8 +198,8 @@ test.describe('accessibility', () => {
         const named = (el: Element) => {
           const label = el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('aria-labelledby');
           const text = (el.textContent ?? '').trim();
-          const labelled = (el as HTMLInputElement).labels?.length ? true : false;
-          return !!(label || text || labelled);
+          const labeled = (el as HTMLInputElement).labels?.length ? true : false;
+          return !!(label || text || labeled);
         };
         document.querySelectorAll('button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"]').forEach((el) => {
           if (!named(el)) out.push(el.outerHTML.slice(0, 90));

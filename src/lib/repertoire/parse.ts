@@ -80,7 +80,7 @@ export function parseAnnotation(raw: string, id: string, where: string): Annotat
       if (!SQUARE.test(from) || !SQUARE.test(to) || squares?.length !== 4) {
         throw new RepertoireError(id, `bad arrow "${value}" at ${where}`);
       }
-      if (!COLORS.includes(color as ArrowColor)) throw new RepertoireError(id, `bad arrow colour "${color}" at ${where}`);
+      if (!COLORS.includes(color as ArrowColor)) throw new RepertoireError(id, `bad arrow color "${color}" at ${where}`);
       ann.arrows.push({ from, to, color: color as ArrowColor });
     }
   });

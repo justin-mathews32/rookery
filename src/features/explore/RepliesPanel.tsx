@@ -180,7 +180,7 @@ function Ready({
               onClick={() => onSavePunishment(punish)}
               data-testid="save-punishment"
             >
-              Practise the punishment later
+              Practice the punishment later
             </Button>
           </div>
         </div>

@@ -18,7 +18,7 @@ export interface Streak {
   activeToday: boolean;
 }
 
-/** `activeDays` are the YYYY-MM-DD keys on which something was practised. */
+/** `activeDays` are the YYYY-MM-DD keys on which something was practiced. */
 export function computeStreak(activeDays: Iterable<string>, today: string): Streak {
   const set = new Set(activeDays);
   const activeToday = set.has(today);

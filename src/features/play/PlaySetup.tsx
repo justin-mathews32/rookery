@@ -92,10 +92,10 @@ export function PlaySetup({
           <div className="flex flex-col gap-5">
         {section(
           <Palette size={18} />,
-          'Your colour',
+          'Your color',
           <>
             <Segmented<SideChoice>
-              label="Your colour"
+              label="Your color"
               value={followLocksSide ? (opening!.side) : side}
               onChange={setSide}
               options={[{ value: 'white', label: 'White' }, { value: 'black', label: 'Black' }, { value: 'random', label: 'Random' }]}

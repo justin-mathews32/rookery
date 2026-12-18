@@ -13,7 +13,7 @@ export function cancelBotSearch(): void {
   botEngine?.cancel();
 }
 
-/** Ask the bot for a move (UCI). Returns null if the search was cancelled. */
+/** Ask the bot for a move (UCI). Returns null if the search was canceled. */
 export async function pickBotMove(fen: string, level: BotLevel, clockMs: number | null, rng: () => number): Promise<string | null> {
   const turn = fen.split(' ')[1] === 'b' ? 'b' : 'w';
   const res = await getBotEngine().search({
@@ -22,6 +22,6 @@ export async function pickBotMove(fen: string, level: BotLevel, clockMs: number 
     limit: { depth: level.depth, movetimeMs: thinkTimeMs(level, clockMs) },
     options: level.uciElo ? { limitStrength: true, uciElo: level.uciElo, skillLevel: 20 } : { limitStrength: false, skillLevel: 20 },
   });
-  if (res.cancelled) return null;
+  if (res.canceled) return null;
   return selectBotMove(toCandidates(res.lines, turn), level, rng) ?? res.bestMove;
 }

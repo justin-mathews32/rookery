@@ -12,7 +12,7 @@ const token = (name: string): string => {
   return m[1]!;
 };
 
-describe('colour contrast (WCAG 2.x)', () => {
+describe('color contrast (WCAG 2.x)', () => {
   it('computes known ratios', () => {
     expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 0);
     expect(contrastRatio('#777777', '#777777')).toBeCloseTo(1, 5);
@@ -27,7 +27,7 @@ describe('colour contrast (WCAG 2.x)', () => {
     });
   }
 
-  it('accent, warning and info text are readable on the panel colours', () => {
+  it('accent, warning and info text are readable on the panel colors', () => {
     for (const surface of ['panel', 'panel-2', 'bg']) {
       for (const t of ['accent', 'warn', 'info']) {
         expect(contrastRatio(token(t), token(surface)), `${t} on ${surface}`).toBeGreaterThanOrEqual(4.5);
@@ -35,7 +35,7 @@ describe('colour contrast (WCAG 2.x)', () => {
     }
   });
 
-  it('error text (danger-text) is readable on the panel colours', () => {
+  it('error text (danger-text) is readable on the panel colors', () => {
     for (const surface of ['panel', 'panel-2', 'bg']) {
       expect(contrastRatio(token('danger-text'), token(surface)), `danger-text on ${surface}`).toBeGreaterThanOrEqual(4.5);
     }
@@ -54,7 +54,7 @@ describe('colour contrast (WCAG 2.x)', () => {
 
   it('board coordinates stay legible on both squares of every board theme', () => {
     for (const t of BOARD_THEMES) {
-      // coordinates use a dark colour on light squares and white on dark squares
+      // coordinates use a dark color on light squares and white on dark squares
       expect(contrastRatio('#3c3c37', t.light), `${t.id} light`).toBeGreaterThanOrEqual(3);
       expect(contrastRatio('#ffffff', t.dark), `${t.id} dark`).toBeGreaterThanOrEqual(2.5);
     }

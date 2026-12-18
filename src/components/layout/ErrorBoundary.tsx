@@ -4,7 +4,7 @@ interface State {
   error: Error | null;
 }
 
-/** Last line of defence: a friendly message instead of a blank page. */
+/** Last line of defense: a friendly message instead of a blank page. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   state: State = { error: null };
   static getDerivedStateFromError(error: Error): State {

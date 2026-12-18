@@ -34,7 +34,7 @@ export function useReplies(fen: string, bandId: string): RepliesState {
         { fen, ratings: band.ratings, speeds: DEFAULT_SPEEDS },
         { signal: ctl.signal },
       );
-      if (ctl.signal.aborted || outcome.status === 'cancelled') return;
+      if (ctl.signal.aborted || outcome.status === 'canceled') return;
       if (outcome.status === 'ok') {
         setState({
           kind: 'ready',

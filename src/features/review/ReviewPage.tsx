@@ -44,7 +44,7 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
   const [review, setReview] = useState<GameReview | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [cacheChecked, setCacheChecked] = useState(false);
-  const job = useRef<ReviewJob>({ cancelled: false });
+  const job = useRef<ReviewJob>({ canceled: false });
   const [showBest, setShowBest] = useState(false);
   const [retry, setRetry] = useState<{ ply: number; message: string | null } | null>(null);
   const autoStarted = useRef(false);
@@ -85,7 +85,7 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
   }, [game.id, fensOf, build]);
 
   const start = useCallback(async () => {
-    job.current = { cancelled: false };
+    job.current = { canceled: false };
     setProgress({ done: 0, total: fensOf.length });
     const positions = await analyzePositions(fensOf, depth, (done, total) => setProgress({ done, total }), job.current);
     setProgress(null);
@@ -321,7 +321,7 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
           <p className="mb-3 flex items-center gap-2 text-sm text-muted">
             <Loader2 size={14} className="animate-spin" /> Position {progress.done} of {progress.total}
           </p>
-          <Button onClick={() => (job.current.cancelled = true)}>Cancel</Button>
+          <Button onClick={() => (job.current.canceled = true)}>Cancel</Button>
         </div>
       ) : (
         <>

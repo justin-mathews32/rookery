@@ -5,13 +5,13 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const text = (fen: string, san: string) => moveEffects(fen, san).join(' | ');
 
 describe('moveEffects', () => {
-  it('1.e4 takes the centre and opens the bishop and queen', () => {
+  it('1.e4 takes the center and opens the bishop and queen', () => {
     const t = text(START, 'e4');
-    expect(t).toMatch(/Takes space in the centre; the pawn guards d5 and f5/);
+    expect(t).toMatch(/Takes space in the center; the pawn guards d5 and f5/);
     expect(t).toMatch(/Opens lines for your (bishop on f1|queen on d1)/);
   });
 
-  it('1.Nf3 develops, eyes the centre and clears the way to castle short', () => {
+  it('1.Nf3 develops, eyes the center and clears the way to castle short', () => {
     const t = text(START, 'Nf3');
     expect(t).toMatch(/Brings the knight into play: from f3 it can reach \d+ squares?/);
     expect(t).toMatch(/eyes (e5 and d4|d4 and e5)|eyes (d4|e5)/);

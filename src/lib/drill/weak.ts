@@ -15,7 +15,7 @@ export interface WeakLine {
 
 const MIN_SCORE = 0.75;
 
-/** How much a practised line needs attention, from its review record. Lines never practised score 0 (they are new, not weak). */
+/** How much a practiced line needs attention, from its review record. Lines never practiced score 0 (they are new, not weak). */
 export function weakScore(card: SrsCard): number {
   const attempts = card.attempts ?? 0;
   const failures = card.failures ?? 0;

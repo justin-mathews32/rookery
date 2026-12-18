@@ -2,7 +2,7 @@ import type { PieceSymbol } from 'chess.js';
 import { pieceUrl, type PieceSetId } from '@/lib/themes';
 import { useSettings } from '@/stores/settingsStore';
 
-/** `pieces` are the pieces this player has captured; `ofColor` is the colour those pieces are. */
+/** `pieces` are the pieces this player has captured; `ofColor` is the color those pieces are. */
 export function CapturedPieces({ pieces, ofColor, diff }: { pieces: PieceSymbol[]; ofColor: 'w' | 'b'; diff: number }) {
   const set = useSettings((s) => s.pieceSet) as PieceSetId;
   return (

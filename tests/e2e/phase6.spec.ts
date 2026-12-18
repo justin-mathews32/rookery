@@ -91,7 +91,7 @@ test.describe('play against the engine', () => {
     await expect(modal.getByRole('button', { name: 'New game' })).toBeVisible();
     await page.screenshot({ path: shotPath(6, 'play-result-desktop') });
 
-    await modal.getByRole('button', { name: 'Rematch' }).click(); // colours swap: the bot (white) opens
+    await modal.getByRole('button', { name: 'Rematch' }).click(); // colors swap: the bot (white) opens
     await expect(page.locator('.rk-board.orientation-black')).toHaveCount(1);
     await expect.poll(() => moveCount(page), { timeout: 15_000 }).toBe(1);
 

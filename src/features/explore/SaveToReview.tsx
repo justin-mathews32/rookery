@@ -42,7 +42,7 @@ export function SaveToReview({
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           <span className="min-w-0 flex-1 text-muted">
-            Want to practise this position? Review mode will ask you to find the best move for{' '}
+            Want to practice this position? Review mode will ask you to find the best move for{' '}
             {side === 'white' ? 'White' : 'Black'} here.
           </span>
           <Button

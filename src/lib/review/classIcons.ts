@@ -4,7 +4,7 @@ import type { Classification } from './classify';
  * Icons for the move-quality badges. Text glyphs for the exclamation / question families, and small
  * vector icons for the rest (an open book for Book moves, a checkmark for Good, a thumbs-up for
  * Excellent, a star for Best, a cross for Miss). SVG bodies are drawn in a 24x24 box; the token
- * `COLOR` is replaced with whatever colour reads best on the badge.
+ * `COLOR` is replaced with whatever color reads best on the badge.
  */
 export type ClassIcon = { kind: 'text'; text: string } | { kind: 'svg'; body: string };
 
@@ -38,7 +38,7 @@ export const CLASS_ICONS: Record<Classification, ClassIcon> = {
   blunder: { kind: 'text', text: '??' },
 };
 
-/** SVG markup for an icon's body, in the given colour (empty string for text icons). */
+/** SVG markup for an icon's body, in the given color (empty string for text icons). */
 export function iconBody(c: Classification, color: string): string {
   const icon = CLASS_ICONS[c];
   return icon.kind === 'svg' ? icon.body.replaceAll('COLOR', color) : '';

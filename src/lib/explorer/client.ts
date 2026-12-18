@@ -38,7 +38,7 @@ export function cacheKey(q: ExplorerQuery): string {
 /**
  * Looks positions up in the Lichess opening explorer, politely: one request at a time with a pause between,
  * saved answers (memory, then IndexedDB) so a position is fetched once, a back-off after "too many requests",
- * and stale lookups can be cancelled while they wait their turn. It never invents data: every result is either
+ * and stale lookups can be canceled while they wait their turn. It never invents data: every result is either
  * the API's numbers or a status that says why there are none.
  */
 export class ExplorerClient {
@@ -81,8 +81,8 @@ export class ExplorerClient {
     const pending = this.inflight.get(key);
     if (pending && !opts.refresh) {
       const shared = await pending;
-      // The request we joined may have been cancelled by its own caller; ours was not, so ask again.
-      if (shared.status === 'cancelled' && !opts.signal?.aborted) return this.get(q, opts);
+      // The request we joined may have been canceled by its own caller; ours was not, so ask again.
+      if (shared.status === 'canceled' && !opts.signal?.aborted) return this.get(q, opts);
       return shared;
     }
     const run = this.enqueue(key, q, opts.signal).finally(() => this.inflight.delete(key));
@@ -110,14 +110,14 @@ export class ExplorerClient {
   }
 
   private async request(key: string, q: ExplorerQuery, signal?: AbortSignal): Promise<ExplorerOutcome> {
-    if (signal?.aborted) return { status: 'cancelled' };
+    if (signal?.aborted) return { status: 'canceled' };
     const token = this.o.getToken();
     if (!token) return { status: 'no-token' };
     if (this.blockedUntil > this.o.now()) return { status: 'rate-limited', retryAt: this.blockedUntil };
 
     const wait = this.lastRequestAt + this.o.minIntervalMs - this.o.now();
     if (wait > 0) await this.o.sleep(wait);
-    if (signal?.aborted) return { status: 'cancelled' };
+    if (signal?.aborted) return { status: 'canceled' };
 
     const url =
       `${this.o.baseUrl}?` +
@@ -163,7 +163,7 @@ export class ExplorerClient {
       }
       return { status: 'ok', data, fromCache: false, fetchedAt: entry.fetchedAt };
     } catch (e) {
-      if (signal?.aborted) return { status: 'cancelled' };
+      if (signal?.aborted) return { status: 'canceled' };
       if (ctl.signal.aborted) return { status: 'offline', message: 'The explorer took too long to answer.' };
       return { status: 'offline', message: e instanceof Error ? e.message : 'Could not reach the explorer.' };
     } finally {

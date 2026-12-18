@@ -1,5 +1,5 @@
 // Pure geometry for the board's arrow overlay. Coordinates are in "square units": the board is 8 x 8,
-// the centre of the top-left square (as the viewer sees it) is (0.5, 0.5).
+// the center of the top-left square (as the viewer sees it) is (0.5, 0.5).
 export type Orientation = 'white' | 'black';
 export interface Pt {
   x: number;
@@ -9,7 +9,7 @@ export interface Pt {
 export const SHAFT_WIDTH = 0.19;
 export const HEAD_LENGTH = 0.46;
 export const HEAD_HALF_WIDTH = 0.3;
-/** How far the tip stops short of the target square's centre. */
+/** How far the tip stops short of the target square's center. */
 const TIP_PULLBACK = 0.06;
 
 const FILES = 'abcdefgh';
@@ -36,7 +36,7 @@ export function isKnightMove(from: string, to: string): boolean {
   return (dx === 1 && dy === 2) || (dx === 2 && dy === 1);
 }
 
-/** Centre-line of an arrow. Knight moves bend: two squares along the long side, then one across. */
+/** Center-line of an arrow. Knight moves bend: two squares along the long side, then one across. */
 export function arrowPath(from: string, to: string, orientation: Orientation): Pt[] {
   const a = squareToXY(from, orientation);
   const b = squareToXY(to, orientation);

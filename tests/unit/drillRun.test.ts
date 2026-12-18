@@ -12,7 +12,7 @@ import { newCard, review } from '@/lib/srs/scheduler';
 const NOW = new Date(2026, 11, 15, 12).getTime();
 const tree = parseMovetext(
   't',
-  `1. e4 {You take the centre. | plan: Reply} e5 {Copy. | plan: Develop}
+  `1. e4 {You take the center. | plan: Reply} e5 {Copy. | plan: Develop}
    (1... c5 {Sicilian. | plan: Develop} 2. Nf3 {Knight. } d6 {Solid. | plan: Open})
    2. Nf3 {Develops and attacks e5. Nice.} (2. Bc4 {Bishop out. Good.}) 2... Nc6 {Defends.}
    3. Bb5 {Pins the knight. | plan: x}`,
@@ -44,7 +44,7 @@ describe('drill run (white)', () => {
     expect(s.mistakes).toBe(1);
     expect(s.pending?.correct.san).toBe('e4');
     expect(s.pending?.wrongSquare).toBe('d4');
-    expect(whyBookMove(s.pending!.correct)).toBe('e4 is the book move. You take the centre.');
+    expect(whyBookMove(s.pending!.correct)).toBe('e4 is the book move. You take the center.');
     // more wrong tries do not add more mistakes
     s = playUserMove(s, 'a3', 'a3');
     expect(s.mistakes).toBe(1);

@@ -22,7 +22,7 @@ test.describe('arrows and highlights', () => {
     const arrow = (uci: string) => page.locator(`[data-arrow="${uci}"]`);
     await rightDrag(page, 'a2', 'a4');
     await expect(arrow('a2a4')).toHaveCount(1);
-    await rightDrag(page, 'a2', 'a4'); // same arrow, same colour: removed
+    await rightDrag(page, 'a2', 'a4'); // same arrow, same color: removed
     await expect(arrow('a2a4')).toHaveCount(0);
     await rightDrag(page, 'g1', 'f3');
     await rightDrag(page, 'b8', 'c6', ['Shift']);

@@ -6,14 +6,14 @@ describe('movetext parser', () => {
   it('builds a tree with variations and annotations', () => {
     const root = parseMovetext(
       't',
-      `1. e4 {Centre. | plan: Reply ...e5 | arrow: e2e4 green} 1... e5 {Copy.}
+      `1. e4 {Center. | plan: Reply ...e5 | arrow: e2e4 green} 1... e5 {Copy.}
        (1... c5 {Sicilian. | plan: Develop.} 2. Nf3 {Knight.})
        2. Nf3 {Attack e5.}`,
     );
     expect(root.children).toHaveLength(1);
     const e4 = root.children[0]!;
     expect(e4.san).toBe('e4');
-    expect(e4.comment).toBe('Centre.');
+    expect(e4.comment).toBe('Center.');
     expect(e4.plan).toBe('Reply ...e5');
     expect(e4.arrows).toEqual([{ from: 'e2', to: 'e4', color: 'green' }]);
     expect(e4.children.map((c) => c.san)).toEqual(['e5', 'c5']);

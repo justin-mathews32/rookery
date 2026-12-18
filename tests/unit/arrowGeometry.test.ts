@@ -17,7 +17,7 @@ describe('arrow geometry', () => {
     expect(squareFromPoint(800, 10, 800, 800, 'white')).toBeNull();
   });
 
-  it('recognises knight moves and bends their arrows', () => {
+  it('recognizes knight moves and bends their arrows', () => {
     expect(isKnightMove('g1', 'f3')).toBe(true);
     expect(isKnightMove('e2', 'e4')).toBe(false);
     const p = arrowPath('g1', 'f3', 'white');
@@ -31,7 +31,7 @@ describe('arrow geometry', () => {
     const s = arrowShape(arrowPath('e2', 'e4', 'white'));
     const tip = s.head[0];
     expect(tip.x).toBeCloseTo(4.5);
-    expect(tip.y).toBeGreaterThan(4.5); // pulled back from the centre of e4
+    expect(tip.y).toBeGreaterThan(4.5); // pulled back from the center of e4
     expect(tip.y).toBeLessThan(5.5);
     const end = s.shaft[s.shaft.length - 1]!;
     expect(end.y).toBeGreaterThan(tip.y); // base is behind the tip (further from the target)

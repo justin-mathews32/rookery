@@ -25,7 +25,7 @@ describe('move-quality icons', () => {
     expect(CLASS_ICONS.blunder).toEqual({ kind: 'text', text: '??' });
   });
 
-  it('substitutes the colour into the icon and leaves no placeholder behind', () => {
+  it('substitutes the color into the icon and leaves no placeholder behind', () => {
     for (const c of CLASSIFICATION_ORDER) {
       if (CLASS_ICONS[c].kind !== 'svg') continue;
       const body = iconBody(c, '#123456');

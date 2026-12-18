@@ -346,7 +346,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
           <div data-testid="item-result" className="rounded-xl border border-accent/40 bg-panel-2 p-4 text-sm">
             <div className="mb-2 flex items-center gap-2 text-base font-bold">
               {result.grade >= 4 ? <CheckCircle2 className="text-accent" size={20} /> : <XCircle className="text-warn" size={20} />}
-              {result.grade === 5 ? 'Perfect!' : result.grade >= 3 ? 'Good, keep practising' : 'Needs more practice'}
+              {result.grade === 5 ? 'Perfect!' : result.grade >= 3 ? 'Good, keep practicing' : 'Needs more practice'}
             </div>
             <p className="mb-2 text-muted">
               {result.kind === 'position' || result.kind === 'saved' ? 'Position' : 'Line'}: <span className="font-mono">{result.line || '—'}</span>

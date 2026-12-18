@@ -224,7 +224,7 @@ test.describe('opponent replies with real percentages', () => {
     await expect(page.getByTestId('reply-row')).toHaveCount(0);
   });
 
-  test('without a token: shipped numbers for book positions (labelled), a plain message elsewhere', async ({
+  test('without a token: shipped numbers for book positions (labeled), a plain message elsewhere', async ({
     page,
   }) => {
     await page.goto('/#/explore');
@@ -299,7 +299,7 @@ test.describe('move check with Stockfish', () => {
     expect(['great', 'best', 'excellent', 'good']).toContain(good);
     await expect(page.getByTestId('move-check-popularity')).toContainText('played in 63% of games');
     await expect(page.getByTestId('move-check-popularity')).toContainText('most popular move');
-    await expect(page.getByTestId('move-check-aims')).toContainText('centre');
+    await expect(page.getByTestId('move-check-aims')).toContainText('center');
     await expect(card).toContainText('depth');
     await page.screenshot({ path: shotPath(12, 'move-check-good-desktop') });
 
@@ -382,7 +382,7 @@ test.describe('best next move and the edge of theory', () => {
     const top = (await page.getByTestId('rec-engine').getAttribute('data-san'))!;
     const uci: Record<string, string> = { e4: 'e2e4', d4: 'd2d4', Nf3: 'g1f3', c4: 'c2c4' };
     expect(Object.keys(uci)).toContain(top);
-    // Now the crowd's favourite is exactly the engine's choice. A different rating range forces a fresh lookup.
+    // Now the crowd's favorite is exactly the engine's choice. A different rating range forces a fresh lookup.
     await page.unroute('https://explorer.lichess.ovh/**');
     await mockExplorer(page, {
       white: 1000,
@@ -435,7 +435,7 @@ test.describe('best next move and the edge of theory', () => {
 });
 
 test.describe('review mode for explored positions', () => {
-  test('a position can be saved from Explore, survives a reload, and is practised in Drill', async ({
+  test('a position can be saved from Explore, survives a reload, and is practiced in Drill', async ({
     page,
   }) => {
     test.slow();

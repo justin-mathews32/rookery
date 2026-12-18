@@ -23,7 +23,7 @@ test.describe('game review', () => {
     await expect(page.getByTestId('accuracy-white')).toContainText('%');
     await expect(page.getByTestId('accuracy-black')).toContainText('%');
     await expect(page.getByTestId('eval-graph')).toBeVisible();
-    // the opening moves are recognised as book
+    // the opening moves are recognized as book
     await expect(page.getByTestId('count-white-book')).not.toHaveText('0');
     await page.screenshot({ path: shotPath(7, 'review-summary-desktop') });
   });
@@ -90,7 +90,7 @@ test.describe('game review', () => {
     await expect(page.getByTestId('games-list')).toContainText('Rookie');
   });
 
-  test('analyzing can be cancelled', async ({ page }) => {
+  test('analyzing can be canceled', async ({ page }) => {
     await page.goto('/#/review');
     await page.getByLabel('PGN to review').fill(LONGER);
     await page.getByRole('button', { name: 'Analyze' }).click();

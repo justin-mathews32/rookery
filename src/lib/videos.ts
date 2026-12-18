@@ -27,7 +27,7 @@ export function normalizeText(s: string): string {
 }
 
 /** Single words that are too generic to match on their own. */
-const STOP = new Set(['english', 'french', 'london', 'spanish', 'russian', 'modern', 'center', 'centre', 'indian', 'queens', 'kings']);
+const STOP = new Set(['english', 'french', 'london', 'spanish', 'russian', 'modern', 'center', 'center', 'indian', 'queens', 'kings']);
 
 /** Search terms for an opening: its full name, the parts around the colon, and its aliases. */
 export function searchTerms(opening: { name: string; aliases: readonly string[] }): string[] {
