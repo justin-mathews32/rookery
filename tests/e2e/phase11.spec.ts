@@ -94,5 +94,18 @@ test.describe('active practice in Learn', () => {
     await page.screenshot({ path: shotPath(11, 'weak-spots-desktop') });
     await page.getByRole('button', { name: 'Practice weak spots' }).click();
     await expect(page.getByTestId('drill-progress')).toContainText('Line 1 of 1');
+
+    // The same practice shows up on the Progress page, line by line, and survives a reload.
+    await page.goto('/#/progress');
+    const lines = page.getByTestId('lines-scotch-game');
+    await expect(lines).toBeVisible();
+    await expect(lines).toContainText('1 of');
+    await lines.locator('summary').click();
+    await expect(lines.locator('[data-status="learning"]')).toHaveCount(1);
+    await expect(lines.locator('[data-status="learning"]')).toContainText('weak');
+    await expect(lines.locator('[data-status="learning"]')).toContainText('1 run');
+    await page.screenshot({ path: shotPath(11, 'progress-lines-desktop') });
+    await page.reload();
+    await expect(page.getByTestId('lines-scotch-game')).toBeVisible();
   });
 });

@@ -10,6 +10,7 @@ import { getGames } from '@/db/gamesRepo';
 import { getAllCards, getDrillSessions, getMistakes } from '@/db/srsRepo';
 import { BOT_LEVELS } from '@/engine/bots';
 import { allLines, dueQueue, masteryByOpening, queueSize } from '@/lib/drill/queue';
+import { formatLine, openingStats, type LineStatus } from '@/lib/drill/lineStats';
 import { getAllLessonProgress } from '@/db/progressRepo';
 import type { SavedGame } from '@/lib/play/game';
 import { computeStreak, dayKey, mistakesByOpening, recentDays, recordByLevel } from '@/lib/progress';
@@ -44,6 +45,15 @@ function useProgressData(): Loaded | null {
   }, []);
   return data;
 }
+
+const STATUS_LABEL: Record<LineStatus, string> = { new: 'new', seen: 'seen', learning: 'learning', known: 'known', mastered: 'mastered' };
+const STATUS_STYLE: Record<LineStatus, string> = {
+  new: 'bg-white/10 text-muted',
+  seen: 'bg-info/20 text-info',
+  learning: 'bg-warn/20 text-warn',
+  known: 'bg-accent/20 text-accent',
+  mastered: 'bg-accent text-accent-ink',
+};
 
 function Stat({ icon, value, label, testId, hint }: { icon: React.ReactNode; value: string; label: string; testId: string; hint?: string }) {
   return (
@@ -84,7 +94,9 @@ export function ProgressPage() {
     const lineCards = d.cards.filter((c) => c.kind === 'line');
     const mastered = lineCards.filter(isMastered).length;
     const records = recordByLevel(d.games).sort((a, b) => BOT_LEVELS.findIndex((l) => l.id === a.level) - BOT_LEVELS.findIndex((l) => l.id === b.level));
+    const stats = openingStats(rep.openings, d.cards, d.learned);
     return {
+      stats,
       streak,
       days: recentDays(active, today, 28),
       due: queueSize(queue),
@@ -220,6 +232,57 @@ export function ProgressPage() {
                   <span className="w-16 text-right text-xs text-muted">{new Date(s.finishedAt).toLocaleDateString()}</span>
                 </li>
               ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+
+      <div className="mt-4">
+        <Panel
+          title="Your lines"
+          hint="Every line you have practised, with how often you played its moves right the first time."
+          testId="panel-lines"
+        >
+          {view.stats.every((s) => s.practised === 0) ? (
+            <p className="text-sm text-muted">
+              No lines practised yet. Open a lesson and press <b>Practice</b>, or start a <Link to="/drill" className="text-accent underline">drill</Link>.
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {view.stats
+                .filter((s) => s.practised > 0)
+                .map((s) => (
+                  <li key={s.opening.id}>
+                    <details className="group rounded-lg bg-panel-2" data-testid={`lines-${s.opening.id}`}>
+                      <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 text-sm">
+                        <MasteryRing value={view.mastery.get(s.opening.id) ?? 0} size={30} label={`${s.opening.name} line progress`} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-semibold">{s.opening.name}</span>
+                          <span className="block text-xs text-muted">
+                            {s.practised} of {s.lines.length} lines practised · {s.mastered} mastered
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-right">
+                          <span className="block text-lg font-extrabold tabular-nums">{s.accuracy === null ? '–' : `${Math.round(s.accuracy * 100)}%`}</span>
+                          <span className="block text-[10px] uppercase tracking-wide text-muted">accuracy</span>
+                        </span>
+                      </summary>
+                      <ul className="divide-y divide-line/60 border-t border-line/60 px-3 pb-1">
+                        {s.lines.map((l) => (
+                          <li key={l.line.id} className="flex items-center gap-2 py-2 text-xs" data-status={l.status}>
+                            <span className="min-w-0 flex-1 truncate font-mono text-ink/90">{formatLine(l.line.path)}</span>
+                            {l.weak && <span className="rounded bg-danger/20 px-1.5 py-0.5 font-bold uppercase text-danger-text">weak</span>}
+                            <span className={`rounded px-1.5 py-0.5 font-bold uppercase ${STATUS_STYLE[l.status]}`}>{STATUS_LABEL[l.status]}</span>
+                            <span className="w-24 shrink-0 text-right tabular-nums text-muted">
+                              {l.accuracy === null ? '' : `${Math.round(l.accuracy * 100)}% · `}
+                              {l.attempts > 0 ? `${l.attempts} run${l.attempts === 1 ? '' : 's'}` : ''}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  </li>
+                ))}
             </ul>
           )}
         </Panel>
