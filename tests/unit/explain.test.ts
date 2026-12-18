@@ -24,6 +24,7 @@ describe('popularityText', () => {
     expect(popularityText({ kind: 'listed', share: 0.001, games: 1, rank: 7, total: 1000 }, 'Club')).toContain('under 1%');
     expect(popularityText({ kind: 'not-listed', total: 5 }, 'Club')).toContain('not among the 12 most played');
     expect(popularityText({ kind: 'unavailable' }, 'Club')).toContain('unavailable');
+    expect(popularityText({ kind: 'loading' }, 'Club')).toContain('still looking');
   });
 });
 

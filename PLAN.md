@@ -353,3 +353,13 @@ Each phase ends with lint ✅ typecheck ✅ tests ✅ dev server ✅ screenshots
 6. **Home screen**: "Start here" for newcomers (steps plus one button to the easiest White opening, a product choice, not a theory claim) and "Today" for returning users (continue, review due, weak spots). The move guide in Learn starts folded.
 - Note: the 788 generated lines still carry templated explanations; they are descriptive, not expert commentary.
 - Tests that assumed the opponent always plays the main reply (`1.e4 e5`) were made order-independent, because replies are now chosen by real frequency.
+
+## Follow-up: Explore, an interactive analysis mode
+Approved plan, built in six steps (each with tests):
+1. **Explorer client**: Lichess opening explorer with the user's own token (Settings), cache, rate limit, statuses. CLAUDE.md rule 3 now allows exactly this runtime call.
+2. **Explore page**: move both sides, "Practice my side" / "Explore both sides", opening-name card.
+3. **Opponent replies**: percentages and game counts from the explorer at a chosen rating range (6 bands; default 1000-1399 to match the shipped data). Without a token the shipped data is used for book positions and labelled; otherwise a message. Practice mode plays replies by real frequency.
+4. **Move check**: Stockfish (worker, capped) rates the move just played with the same thresholds as Game Review, with popularity and a generated explanation (what it aims to do, what it gives up).
+5. **Best next move**: Stockfish's top choice next to the most popular move at the rating, what each does, what the popular move costs. Positions with too few games (<50) are marked "left known theory" and switch to engine-only (practice replies come from Stockfish).
+6. **Learning links**: "Add to review" (Drill -> Saved positions, part of today's review), and popular replies that Stockfish calls mistakes are flagged with the punishing move, which can be saved too.
+Limits worth knowing: Stockfish lite at depth <= 14 is a guide, not a verdict; explanations are templated from facts (not coach commentary); percentages need the user's own Lichess token; the bundled fallback covers only positions in the book at one rating range.

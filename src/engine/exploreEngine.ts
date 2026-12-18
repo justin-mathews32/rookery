@@ -4,6 +4,8 @@ import type { PvLine } from './types';
 
 /** Search caps that keep Explore quick: whichever limit is reached first ends the search. */
 export const EXPLORE_LIMIT = { depth: 14, movetimeMs: 1500 } as const;
+/** A lighter cap for judging several popular replies in a row. */
+export const QUICK_LIMIT = { depth: 12, movetimeMs: 700 } as const;
 
 let engine: EngineService | null = null;
 /** A dedicated engine for Explore (its own worker), so it never competes with the analysis board or the bots. */
@@ -39,8 +41,13 @@ export interface Analysis {
  * at a time; aborting the signal stops a search in progress. Resolves null when aborted, and `lines: []` for a
  * position that is already over. Scores are from White's point of view.
  */
-export function analyzePosition(fen: string, multiPv: number, signal?: AbortSignal): Promise<Analysis | null> {
-  const key = `${epd(fen)}|${multiPv}`;
+export function analyzePosition(
+  fen: string,
+  multiPv: number,
+  signal?: AbortSignal,
+  limit: { depth: number; movetimeMs: number } = EXPLORE_LIMIT,
+): Promise<Analysis | null> {
+  const key = `${epd(fen)}|${multiPv}|${limit.depth}`;
   const hit = cache.get(key);
   if (hit) return Promise.resolve({ lines: hit, depth: hit[0]?.depth ?? 0 });
 
@@ -51,7 +58,7 @@ export function analyzePosition(fen: string, multiPv: number, signal?: AbortSign
     const stop = () => eng.cancel();
     signal?.addEventListener('abort', stop);
     try {
-      const res = await eng.search({ fen, multiPv, limit: EXPLORE_LIMIT });
+      const res = await eng.search({ fen, multiPv, limit });
       if (res.cancelled || signal?.aborted) return null;
       remember(key, res.lines);
       return { lines: res.lines, depth: res.lines[0]?.depth ?? 0 };

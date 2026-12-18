@@ -1,7 +1,10 @@
 /** Fewer games than this and the percentages are too thin to lean on. */
 export const MIN_THEORY_GAMES = 50;
 
-export type DatabaseState = { state: 'ok'; total: number; source: 'lichess' | 'bundled' } | { state: 'unavailable' } | { state: 'loading' };
+export type DatabaseState =
+  | { state: 'ok'; total: number; source: 'lichess' | 'bundled' }
+  | { state: 'unavailable' }
+  | { state: 'loading' };
 
 export type TheoryKind =
   /** Plenty of real games reach this position (and/or it has an opening name). */
@@ -27,11 +30,23 @@ export interface PositionStatus {
  * opening catalog has a name for this exact position; `db` is what the explorer (or the bundled data) said.
  */
 export function positionStatus(named: boolean, db: DatabaseState): PositionStatus {
-  if (db.state === 'loading') return { kind: 'loading', engineOnly: false, title: 'Checking the game database…', detail: '' };
+  if (db.state === 'loading')
+    return { kind: 'loading', engineOnly: false, title: 'Checking the game database…', detail: '' };
   if (db.state === 'unavailable') {
     return named
-      ? { kind: 'theory', engineOnly: false, title: 'Named opening', detail: 'The opening catalog knows this position. The game database is not available right now, so there are no percentages.' }
-      : { kind: 'unknown', engineOnly: false, title: 'Cannot tell if this is still theory', detail: 'The game database is not available right now. Stockfish’s analysis below still works.' };
+      ? {
+          kind: 'theory',
+          engineOnly: false,
+          title: 'Named opening',
+          detail:
+            'The opening catalog knows this position. The game database is not available right now, so there are no percentages.',
+        }
+      : {
+          kind: 'unknown',
+          engineOnly: false,
+          title: 'Cannot tell if this is still theory',
+          detail: 'The game database is not available right now. Stockfish’s analysis below still works.',
+        };
   }
   if (db.total >= MIN_THEORY_GAMES) {
     return {

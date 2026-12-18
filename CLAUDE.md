@@ -54,6 +54,12 @@ All nine phases of `PLAN.md` are built. Per-phase notes and deviations are in `P
 - **Test the production build, not only dev**: `npm run build && PW_PREVIEW=1 npx playwright test <spec>`. Dev hides bugs such as relative URLs inside CSS variables (they resolve against the stylesheet's folder `dist/assets/`, so piece images 404). Use absolute URLs (`pieceUrl()` does) and keep the "no request fails" check in `phase9.spec.ts` passing in both modes.
 - Bot strength can only be verified empirically: `npx tsx scripts/bot-ladder.ts --games=10`.
 
+## Explore (interactive analysis)
+- `lib/explorer/` is the only code that talks to Lichess: `ExplorerClient` (one request at a time, ≥1.1 s apart, 429 back-off, answers cached in memory and IndexedDB `explorerCache` for a week, cancellable). It needs the user's own token (Settings → localStorage `rookery.lichessToken`, never in the repo, bundle or saved settings). Results are either the API's numbers or a status (`no-token`, `unauthorized`, `rate-limited`, `offline`, `error`); **the UI must show a message for those and never a made-up number**. Move lists from the API are filtered to legal moves.
+- `engine/exploreEngine.ts` is a dedicated Stockfish worker for Explore with caps (`EXPLORE_LIMIT` depth 14 / 1.5 s, `QUICK_LIMIT` depth 12 / 0.7 s), one search at a time, cached. Engine start failures surface as errors (`EngineService.init` rejects).
+- Pure logic lives in `lib/explore/` (`replies`, `explain`, `recommend`, `status`, `mistakes`, `saved`) with unit tests; wording is generated from facts and labelled as generated in the UI.
+- Saved positions (Dexie v7 `savedPositions`) are practised in Drill as `kind: 'saved'` items and scheduled with the same SRS (`pos:<epd>` cards).
+
 ## Phase protocol
 At the end of every phase: `npm run lint && npm run typecheck && npm test`, start the dev server, run Playwright and **look at the screenshots**, commit, then report (works / next / what the user must do). Don't start the next phase until the report is given.
 
@@ -64,7 +70,7 @@ scripts/   data pipelines (build-openings, build-repertoire, fetch-frequencies, 
 src/app/        app root, routes
 src/components/ board/ layout/ ui/
 src/engine/     EngineService, UCI parser, bots
-src/features/   play learn drill review analysis openings progress settings videos
+src/features/   home play learn drill review explore analysis openings progress settings videos
 src/lib/        pure logic: review/ srs/ tree/ chess/
 src/data/       types, repertoire/*.rep, generated JSON
 src/db/         Dexie schema + repositories

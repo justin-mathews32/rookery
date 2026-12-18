@@ -6,6 +6,10 @@ import { RATING_BANDS, getBand } from '@/lib/explorer';
 import type { RepliesView } from '@/lib/explore/replies';
 import { useSettings } from '@/stores/settingsStore';
 import type { RepliesState } from './useReplies';
+import { LEVEL_LABEL, topPunishable, type ReplyQuality } from '@/lib/explore/mistakes';
+import { scoreText } from '@/lib/explore/explain';
+import { Button } from '@/components/ui/Button';
+import { Swords } from 'lucide-react';
 
 function ResultsBar({ r }: { r: { white: number; draws: number; black: number } }) {
   const n = r.white + r.draws + r.black;
@@ -32,19 +36,28 @@ export function RepliesPanel({
   title,
   onPlay,
   onHover,
+  quality,
+  onSavePunishment,
 }: {
   state: RepliesState;
   turn: 'white' | 'black';
   title: string;
   onPlay: (uci: string) => void;
   onHover: (uci: string | null) => void;
+  /** Stockfish's verdict on the popular replies, filled in as it is computed. */
+  quality: Map<string, ReplyQuality>;
+  onSavePunishment: (q: ReplyQuality) => void;
 }) {
   const bandId = useSettings((s) => s.explorerBand);
   const set = useSettings((s) => s.set);
   const band = getBand(bandId);
 
   return (
-    <section aria-label="What players choose" data-testid="replies" className="mx-3 mb-3 rounded-xl bg-panel-2 p-3">
+    <section
+      aria-label="What players choose"
+      data-testid="replies"
+      className="mx-3 mb-3 rounded-xl bg-panel-2 p-3"
+    >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-wide text-muted">{title}</h2>
         <label className="flex items-center gap-1.5 text-xs text-muted">
@@ -73,7 +86,11 @@ export function RepliesPanel({
       )}
 
       {state.kind === 'unavailable' && (
-        <div role="status" data-testid="replies-unavailable" className="flex gap-2 rounded-lg bg-warn/10 p-3 text-sm text-warn">
+        <div
+          role="status"
+          data-testid="replies-unavailable"
+          className="flex gap-2 rounded-lg bg-warn/10 p-3 text-sm text-warn"
+        >
           <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>
             <span className="block font-semibold">No move percentages right now</span>
@@ -91,7 +108,16 @@ export function RepliesPanel({
       )}
 
       {state.kind === 'ready' && (
-        <Ready view={state.view} note={state.note} bandLabel={`${band.label} (${band.range})`} turn={turn} onPlay={onPlay} onHover={onHover} />
+        <Ready
+          view={state.view}
+          note={state.note}
+          bandLabel={`${band.label} (${band.range})`}
+          turn={turn}
+          onPlay={onPlay}
+          onHover={onHover}
+          quality={quality}
+          onSavePunishment={onSavePunishment}
+        />
       )}
     </section>
   );
@@ -104,6 +130,8 @@ function Ready({
   turn,
   onPlay,
   onHover,
+  quality,
+  onSavePunishment,
 }: {
   view: RepliesView;
   note: string | null;
@@ -111,19 +139,56 @@ function Ready({
   turn: 'white' | 'black';
   onPlay: (uci: string) => void;
   onHover: (uci: string | null) => void;
+  quality: Map<string, ReplyQuality>;
+  onSavePunishment: (q: ReplyQuality) => void;
 }) {
   const max = Math.max(...view.moves.map((m) => m.share), 0.0001);
+  const punish = topPunishable([...quality.values()]);
+  const other = turn === 'white' ? 'Black' : 'White';
   return (
     <>
       {note && (
-        <p role="status" data-testid="replies-note" className="mb-2 flex gap-2 rounded-lg bg-warn/10 p-2 text-xs text-warn">
+        <p
+          role="status"
+          data-testid="replies-note"
+          className="mb-2 flex gap-2 rounded-lg bg-warn/10 p-2 text-xs text-warn"
+        >
           <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
           {note}
         </p>
       )}
+      {punish && punish.punishSan && (
+        <div data-testid="punish" className="mb-2 rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm">
+          <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-warn">
+            <Swords size={13} aria-hidden="true" /> A common mistake you can punish
+          </div>
+          <p className="leading-relaxed">
+            {punish.share < 0.005 ? 'Under 1%' : `${Math.round(punish.share * 100)}%`} of{' '}
+            {turn === 'white' ? 'White' : 'Black'} players choose <b className="font-mono">{punish.san}</b>{' '}
+            here. Stockfish rates it a {LEVEL_LABEL[punish.level!].toLowerCase()}: it costs about{' '}
+            {Math.round(punish.drop)} points of winning chance. {other} should answer{' '}
+            <b className="font-mono">{punish.punishSan}</b>
+            {punish.punishScore ? ` (${scoreText(punish.punishScore)})` : ''}.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button size="sm" onClick={() => onPlay(punish.uci)}>
+              Play {punish.san}
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => onSavePunishment(punish)}
+              data-testid="save-punishment"
+            >
+              Practise the punishment later
+            </Button>
+          </div>
+        </div>
+      )}
       {view.moves.length === 0 ? (
         <p className="py-2 text-sm text-muted" data-testid="replies-empty">
-          No games in this database reached this position{view.source === 'lichess' ? ' at this rating range' : ''}, so there are no percentages to show.
+          No games in this database reached this position
+          {view.source === 'lichess' ? ' at this rating range' : ''}, so there are no percentages to show.
         </p>
       ) : (
         <ul className="flex flex-col gap-1.5">
@@ -139,13 +204,26 @@ function Ready({
                 data-san={m.san}
                 className="group relative w-full overflow-hidden rounded-lg bg-panel px-3 py-2 text-left transition hover:bg-raise"
               >
-                <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-accent/15" style={{ width: `${Math.max(2, (m.share / max) * 100)}%` }} />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-0 bg-accent/15"
+                  style={{ width: `${Math.max(2, (m.share / max) * 100)}%` }}
+                />
                 <span className="relative flex items-center gap-2">
                   <span className="font-mono text-sm font-bold">
                     {turn === 'black' ? '…' : ''}
                     <MoveText san={m.san} color={turn} />
                   </span>
                   {m.opening && <span className="min-w-0 truncate text-xs text-muted">{m.opening.name}</span>}
+                  {quality.get(m.uci)?.level && (
+                    <span
+                      data-testid="reply-level"
+                      title={`Stockfish: costs about ${Math.round(quality.get(m.uci)!.drop)} points of winning chance`}
+                      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${quality.get(m.uci)!.level === 'inaccuracy' ? 'bg-warn/20 text-warn' : 'bg-danger/20 text-danger-text'}`}
+                    >
+                      {LEVEL_LABEL[quality.get(m.uci)!.level!]}
+                    </span>
+                  )}
                   <span className="ml-auto text-sm font-semibold tabular-nums" data-testid="reply-pct">
                     {m.share < 0.005 ? '<1' : Math.round(m.share * 100)}%
                   </span>
@@ -168,11 +246,17 @@ function Ready({
         <Database size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
         {view.source === 'lichess' ? (
           <span>
-            {view.total.toLocaleString()} real Lichess games reached this position · {bandLabel} · blitz, rapid and classical
-            {view.fromCache && view.fetchedAt ? ` · saved on this device ${new Date(view.fetchedAt).toLocaleDateString()}` : ''}
+            {view.total.toLocaleString()} real Lichess games reached this position · {bandLabel} · blitz,
+            rapid and classical
+            {view.fromCache && view.fetchedAt
+              ? ` · saved on this device ${new Date(view.fetchedAt).toLocaleDateString()}`
+              : ''}
           </span>
         ) : (
-          <span>{view.total.toLocaleString()} games · bundled data: players rated 1000–1399 · blitz, rapid and classical</span>
+          <span>
+            {view.total.toLocaleString()} games · bundled data: players rated 1000–1399 · blitz, rapid and
+            classical
+          </span>
         )}
       </p>
     </>

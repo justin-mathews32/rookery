@@ -242,7 +242,7 @@ describe('queue and mastery with the real repertoire', () => {
     expect(q.due.map((l) => l.id)).toEqual([a!.id]);
     expect(q.fresh.map((l) => l.id)).toEqual([c!.id]);
     expect(queueSize(q)).toBe(2);
-    expect(dueQueue([o], [], new Map(), NOW)).toEqual({ due: [], fresh: [] });
+    expect(dueQueue([o], [], new Map(), NOW)).toEqual({ due: [], fresh: [], saved: [] });
   });
 
   it('computes mastery from intervals', () => {

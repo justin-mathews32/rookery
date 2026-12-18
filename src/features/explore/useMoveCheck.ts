@@ -17,9 +17,17 @@ export type MoveCheckState =
   | { kind: 'idle' }
   | { kind: 'thinking' }
   | { kind: 'error'; message: string }
-  | { kind: 'ready'; analysis: MoveAnalysis; explanation: Explanation; depth: number; bestSan: string | null; before: PvLine[] };
+  | {
+      kind: 'ready';
+      analysis: MoveAnalysis;
+      explanation: Explanation;
+      depth: number;
+      bestSan: string | null;
+      before: PvLine[];
+    };
 
 function popularityOf(replies: RepliesState, uci: string): Popularity {
+  if (replies.kind === 'loading') return { kind: 'loading' };
   if (replies.kind !== 'ready') return { kind: 'unavailable' };
   const i = replies.view.moves.findIndex((m) => m.uci === uci);
   const m = replies.view.moves[i];
@@ -34,11 +42,17 @@ const toLine = (l: PvLine): EngineLine => ({ score: l.score, pv: l.pv });
  * it, and the position after it when the move was not among them. Combined with how often real players choose
  * the move, it becomes a verdict plus a plain-language explanation.
  */
-export function useMoveCheck(move: MoveToCheck | null, replies: RepliesState, bandLabel: string, ply: number): MoveCheckState {
+export function useMoveCheck(
+  move: MoveToCheck | null,
+  replies: RepliesState,
+  bandLabel: string,
+  ply: number,
+): MoveCheckState {
   const [state, setState] = useState<MoveCheckState>({ kind: 'idle' });
 
   const key = move ? `${move.fenAfter}|${move.uci}` : '';
-  const popularityKey = replies.kind === 'ready' ? `${replies.view.source}:${replies.view.total}` : replies.kind;
+  const popularityKey =
+    replies.kind === 'ready' ? `${replies.view.source}:${replies.view.total}` : replies.kind;
 
   useEffect(() => {
     if (!move) {
@@ -82,9 +96,18 @@ export function useMoveCheck(move: MoveToCheck | null, replies: RepliesState, ba
         });
         const bestUci = analysis.bestUci;
         const bestSan = bestUci ? uciToSan(move.fenBefore, bestUci) : null;
-        if (!ctl.signal.aborted) setState({ kind: 'ready', analysis, explanation, depth: before.depth, bestSan, before: before.lines });
+        if (!ctl.signal.aborted)
+          setState({
+            kind: 'ready',
+            analysis,
+            explanation,
+            depth: before.depth,
+            bestSan,
+            before: before.lines,
+          });
       } catch (e) {
-        if (!ctl.signal.aborted) setState({ kind: 'error', message: e instanceof Error ? e.message : 'The engine could not run.' });
+        if (!ctl.signal.aborted)
+          setState({ kind: 'error', message: e instanceof Error ? e.message : 'The engine could not run.' });
       }
     })();
     return () => ctl.abort();

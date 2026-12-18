@@ -52,7 +52,12 @@ function lineSans(fen: string, pv: readonly string[]): string[] {
   return out;
 }
 
-function suggestion(fen: string, mover: 'white' | 'black', uci: string, line: PvLine | null): Suggestion | null {
+function suggestion(
+  fen: string,
+  mover: 'white' | 'black',
+  uci: string,
+  line: PvLine | null,
+): Suggestion | null {
   const san = uciToSan(fen, uci);
   if (!san) return null;
   return {
@@ -89,13 +94,32 @@ export function recommend(
   if (first) {
     const inLines = engineLines.find((l) => l.pv[0] === first.uci);
     const score = inLines?.score ?? popularEval;
-    const base = suggestion(fen, mover, first.uci, inLines ?? (popularEval ? ({ score: popularEval, pv: [first.uci], multipv: 1, depth: 0 } as PvLine) : null));
+    const base = suggestion(
+      fen,
+      mover,
+      first.uci,
+      inLines ??
+        (popularEval ? ({ score: popularEval, pv: [first.uci], multipv: 1, depth: 0 } as PvLine) : null),
+    );
     if (base) {
-      popular = { ...base, score, win: score ? winFor(score, mover) : null, share: first.share, games: first.games, rank: 1 };
+      popular = {
+        ...base,
+        score,
+        win: score ? winFor(score, mover) : null,
+        share: first.share,
+        games: first.games,
+        rank: 1,
+      };
       if (engine?.win != null && popular.win != null) popularCost = Math.max(0, engine.win - popular.win);
     }
   }
-  return { engine, popular, alternatives, popularCost, sameMove: !!engine && !!popular && engine.uci === popular.uci };
+  return {
+    engine,
+    popular,
+    alternatives,
+    popularCost,
+    sameMove: !!engine && !!popular && engine.uci === popular.uci,
+  };
 }
 
 export { scoreText };

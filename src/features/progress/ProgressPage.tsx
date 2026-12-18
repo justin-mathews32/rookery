@@ -12,6 +12,8 @@ import { BOT_LEVELS } from '@/engine/bots';
 import { allLines, dueQueue, masteryByOpening, queueSize } from '@/lib/drill/queue';
 import { formatLine, openingStats, type LineStatus } from '@/lib/drill/lineStats';
 import { getAllLessonProgress } from '@/db/progressRepo';
+import { getSavedPositions } from '@/db/savedPositionsRepo';
+import type { SavedPosition } from '@/lib/explore/saved';
 import type { SavedGame } from '@/lib/play/game';
 import { computeStreak, dayKey, mistakesByOpening, recentDays, recordByLevel } from '@/lib/progress';
 import { isMastered, type SrsCard } from '@/lib/srs/scheduler';
@@ -23,6 +25,7 @@ interface Loaded {
   cards: SrsCard[];
   sessions: DrillSessionRow[];
   learned: Map<string, Set<string>>;
+  saved: SavedPosition[];
 }
 
 function useProgressData(): Loaded | null {
@@ -36,8 +39,9 @@ function useProgressData(): Loaded | null {
       getAllCards(),
       getDrillSessions(8),
       getAllLessonProgress(),
-    ]).then(([activity, games, mistakes, cards, sessions, learned]) => {
-      if (alive) setData({ activity, games, mistakes, cards, sessions, learned });
+      getSavedPositions(),
+    ]).then(([activity, games, mistakes, cards, sessions, learned, saved]) => {
+      if (alive) setData({ activity, games, mistakes, cards, sessions, learned, saved });
     });
     return () => {
       alive = false;
@@ -88,7 +92,7 @@ export function ProgressPage() {
     const today = dayKey(new Date(now));
     const active = new Set(d.activity.filter((a) => a.lessons + a.drills + a.games + a.reviews > 0).map((a) => a.day));
     const streak = computeStreak(active, today);
-    const queue = dueQueue(rep.openings, d.cards, d.learned, now);
+    const queue = dueQueue(rep.openings, d.cards, d.learned, now, d.saved);
     const mastery = masteryByOpening(rep.openings, d.cards);
     const totalLines = rep.openings.reduce((n, o) => n + allLines(o).length, 0);
     const lineCards = d.cards.filter((c) => c.kind === 'line');

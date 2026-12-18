@@ -37,7 +37,12 @@ function isLegal(fen: string, uci: string): boolean {
 }
 
 /** `fen` is the position the answer is for: moves that are not legal there are dropped, never shown. */
-export function viewFromExplorer(d: ExplorerData, fromCache: boolean, fetchedAt: number, fen: string): RepliesView {
+export function viewFromExplorer(
+  d: ExplorerData,
+  fromCache: boolean,
+  fetchedAt: number,
+  fen: string,
+): RepliesView {
   return {
     source: 'lichess',
     total: d.total,
@@ -45,15 +50,17 @@ export function viewFromExplorer(d: ExplorerData, fromCache: boolean, fetchedAt:
     opening: d.opening,
     fetchedAt,
     fromCache,
-    moves: d.moves.filter((m) => isLegal(fen, m.uci)).map((m) => ({
-      san: m.san,
-      uci: m.uci,
-      games: m.games,
-      share: m.share,
-      results: { white: m.white, draws: m.draws, black: m.black },
-      averageRating: m.averageRating,
-      opening: m.opening,
-    })),
+    moves: d.moves
+      .filter((m) => isLegal(fen, m.uci))
+      .map((m) => ({
+        san: m.san,
+        uci: m.uci,
+        games: m.games,
+        share: m.share,
+        results: { white: m.white, draws: m.draws, black: m.black },
+        averageRating: m.averageRating,
+        opening: m.opening,
+      })),
   };
 }
 
@@ -70,12 +77,30 @@ export function viewFromBundled(fen: string, data: FrequencyData | null): Replie
   for (const m of pos.moves) {
     try {
       const mv = new Chess(fen).move(m.san);
-      moves.push({ san: mv.san, uci: mv.from + mv.to + (mv.promotion ?? ''), games: m.games, share: m.share, results: null, averageRating: null, opening: null });
+      moves.push({
+        san: mv.san,
+        uci: mv.from + mv.to + (mv.promotion ?? ''),
+        games: m.games,
+        share: m.share,
+        results: null,
+        averageRating: null,
+        opening: null,
+      });
     } catch {
       /* a move that is not legal here is not shown */
     }
   }
-  return moves.length ? { source: 'bundled', total: pos.total, movesTotal: pos.total, moves, opening: null, fetchedAt: null, fromCache: false } : null;
+  return moves.length
+    ? {
+        source: 'bundled',
+        total: pos.total,
+        movesTotal: pos.total,
+        moves,
+        opening: null,
+        fetchedAt: null,
+        fromCache: false,
+      }
+    : null;
 }
 
 /** Picks an index with probability proportional to `games`. `rng` returns [0, 1). */

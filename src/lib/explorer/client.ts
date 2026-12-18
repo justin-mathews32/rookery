@@ -79,7 +79,12 @@ export class ExplorerClient {
     if (this.blockedUntil > now) return { status: 'rate-limited', retryAt: this.blockedUntil };
 
     const pending = this.inflight.get(key);
-    if (pending && !opts.refresh) return pending;
+    if (pending && !opts.refresh) {
+      const shared = await pending;
+      // The request we joined may have been cancelled by its own caller; ours was not, so ask again.
+      if (shared.status === 'cancelled' && !opts.signal?.aborted) return this.get(q, opts);
+      return shared;
+    }
     const run = this.enqueue(key, q, opts.signal).finally(() => this.inflight.delete(key));
     this.inflight.set(key, run);
     return run;

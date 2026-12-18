@@ -18,13 +18,19 @@ export interface TheoryStatus {
  * only: the explorer's game counts and the engine refine it in later steps. `exact` is the entry for this very
  * position; `lastNamed` is the longest named line that is a prefix of the moves played.
  */
-export function theoryStatus(exact: CatalogEntry | null, lastNamed: CatalogEntry | null, plies: number): TheoryStatus {
+export function theoryStatus(
+  exact: CatalogEntry | null,
+  lastNamed: CatalogEntry | null,
+  plies: number,
+): TheoryStatus {
   if (plies === 0) return { kind: 'start', name: null, eco: null, lastNamed: null };
   if (exact) return { kind: 'named', name: exact.name, eco: exact.eco, lastNamed: null };
   return {
     kind: 'beyond',
     name: null,
     eco: null,
-    lastNamed: lastNamed ? { name: lastNamed.name, eco: lastNamed.eco, pliesAgo: Math.max(0, plies - lastNamed.ply) } : null,
+    lastNamed: lastNamed
+      ? { name: lastNamed.name, eco: lastNamed.eco, pliesAgo: Math.max(0, plies - lastNamed.ply) }
+      : null,
   };
 }

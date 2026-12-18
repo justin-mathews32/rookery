@@ -200,6 +200,19 @@ describe('ExplorerClient', () => {
     expect(t.calls).toHaveLength(1);
   });
 
+  it('a lookup that joins a request cancelled by someone else is simply asked again', async () => {
+    const t = setup();
+    const ctl = new AbortController();
+    const first = t.client.get(q(START)); // takes the network slot
+    const cancelled = t.client.get(q(AFTER_E4), { signal: ctl.signal });
+    const joiner = t.client.get(q(AFTER_E4)); // shares the request that is about to be cancelled
+    ctl.abort();
+    expect((await first).status).toBe('ok');
+    expect((await cancelled).status).toBe('cancelled');
+    expect((await joiner).status).toBe('ok');
+    expect(t.calls).toHaveLength(2);
+  });
+
   it('refresh skips the saved answer', async () => {
     const t = setup();
     await t.client.get(q());

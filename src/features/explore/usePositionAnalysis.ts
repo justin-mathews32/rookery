@@ -22,7 +22,11 @@ export function usePositionAnalysis(fen: string): PositionAnalysis {
           setState({ kind: 'ready', lines: res.lines, depth: res.depth, over: res.lines.length === 0 });
         })
         .catch((e: unknown) => {
-          if (!ctl.signal.aborted) setState({ kind: 'error', message: e instanceof Error ? e.message : 'The engine could not run.' });
+          if (!ctl.signal.aborted)
+            setState({
+              kind: 'error',
+              message: e instanceof Error ? e.message : 'The engine could not run.',
+            });
         });
     }, 200);
     return () => {

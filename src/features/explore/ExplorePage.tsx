@@ -21,6 +21,10 @@ import { getBand } from '@/lib/explorer';
 import { useSettings } from '@/stores/settingsStore';
 import { MoveCheckCard } from './MoveCheckCard';
 import { RecommendCard } from './RecommendCard';
+import { useReplyQuality } from './useReplyQuality';
+import { analyzePosition } from '@/engine/exploreEngine';
+import type { ReplyQuality } from '@/lib/explore/mistakes';
+import { Chess } from 'chess.js';
 import { SaveToReview } from './SaveToReview';
 import { getSavedPosition, removeSavedPosition, savePosition } from '@/db/savedPositionsRepo';
 import { buildSaved, epdOf as savedEpd, type SavedPosition } from '@/lib/explore/saved';
@@ -122,6 +126,32 @@ export function ExplorePage() {
         : null,
     [analysis, analysisLines, popularMoves, popularEval, fen],
   );
+  const quality = useReplyQuality(fen, popularMoves, analysis);
+  const savePunishment = async (q: ReplyQuality) => {
+    // The position after the mistake, with the punishing side to move.
+    let child: string;
+    try {
+      const c = new Chess(fen);
+      c.move({ from: q.uci.slice(0, 2), to: q.uci.slice(2, 4), promotion: q.uci[4] });
+      child = c.fen();
+    } catch {
+      return;
+    }
+    const res = await analyzePosition(child, 3);
+    if (!res || res.lines.length === 0) {
+      toast('Stockfish could not analyse that position, so it was not saved.', 'error');
+      return;
+    }
+    const p = buildSaved(
+      child,
+      recommend(child, res.lines, null, null),
+      res.depth,
+      exact?.name ?? lastNamed?.name ?? null,
+      Date.now(),
+    );
+    if (p && (await savePosition(p))) toast(`Saved. In review you will punish ${q.san}.`, 'success');
+    else toast('Could not save that position.', 'error');
+  };
   const band = getBand(bandId);
   const [savedHere, setSavedHere] = useState<SavedPosition | null>(null);
   const hereEpd = savedEpd(fen);
@@ -312,6 +342,8 @@ export function ExplorePage() {
           }
           onPlay={playUci}
           onHover={setHover}
+          quality={quality}
+          onSavePunishment={savePunishment}
         />
         {!state.moves.length || atEnd ? (
           <RecommendCard

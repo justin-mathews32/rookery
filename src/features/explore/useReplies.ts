@@ -7,7 +7,11 @@ import { viewFromBundled, viewFromExplorer, type RepliesView } from '@/lib/explo
 
 export type RepliesState =
   | { kind: 'loading' }
-  | { kind: 'ready'; view: RepliesView; /** Why the live numbers are missing when `view` is the bundled data. */ note: string | null }
+  | {
+      kind: 'ready';
+      view: RepliesView;
+      /** Why the live numbers are missing when `view` is the bundled data. */ note: string | null;
+    }
   | { kind: 'unavailable'; message: string; outcome: ExplorerOutcome['status'] };
 
 /**
@@ -26,10 +30,17 @@ export function useReplies(fen: string, bandId: string): RepliesState {
     setState({ kind: 'loading' });
     const timer = setTimeout(async () => {
       const band = getBand(bandId);
-      const outcome = await explorer.get({ fen, ratings: band.ratings, speeds: DEFAULT_SPEEDS }, { signal: ctl.signal });
+      const outcome = await explorer.get(
+        { fen, ratings: band.ratings, speeds: DEFAULT_SPEEDS },
+        { signal: ctl.signal },
+      );
       if (ctl.signal.aborted || outcome.status === 'cancelled') return;
       if (outcome.status === 'ok') {
-        setState({ kind: 'ready', view: viewFromExplorer(outcome.data, outcome.fromCache, outcome.fetchedAt, fen), note: null });
+        setState({
+          kind: 'ready',
+          view: viewFromExplorer(outcome.data, outcome.fromCache, outcome.fetchedAt, fen),
+          note: null,
+        });
         return;
       }
       const message = unavailableMessage(outcome);
@@ -44,7 +55,8 @@ export function useReplies(fen: string, bandId: string): RepliesState {
       } else {
         setState({ kind: 'unavailable', message, outcome: outcome.status });
       }
-      if (outcome.status === 'rate-limited') retry = setTimeout(() => setRetryTick((n) => n + 1), Math.max(1000, outcome.retryAt - Date.now()));
+      if (outcome.status === 'rate-limited')
+        retry = setTimeout(() => setRetryTick((n) => n + 1), Math.max(1000, outcome.retryAt - Date.now()));
     }, 250);
     return () => {
       ctl.abort();

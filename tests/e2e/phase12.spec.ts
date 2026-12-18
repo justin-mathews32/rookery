@@ -261,10 +261,10 @@ test.describe('opponent replies with real percentages', () => {
   test('practice mode: the opponent answers with a reply taken from the real games', async ({ page }) => {
     await withToken(page);
     await mockExplorer(page, {
-      white: 10,
+      white: 100,
       draws: 0,
       black: 0,
-      moves: [{ uci: 'e7e5', san: 'e5', white: 10, draws: 0, black: 0 }],
+      moves: [{ uci: 'e7e5', san: 'e5', white: 100, draws: 0, black: 0 }],
     });
     await page.goto('/#/explore');
     await page.getByRole('radio', { name: 'Practice my side' }).click();
@@ -488,5 +488,69 @@ test.describe('review mode for explored positions', () => {
     await page.getByRole('button', { name: 'Remove' }).click();
     await page.goto('/#/drill');
     await expect(page.getByTestId('saved-count')).toHaveText('0');
+  });
+});
+
+test.describe('punishing common mistakes', () => {
+  test('a popular reply that Stockfish calls a blunder is flagged, with the move that punishes it', async ({
+    page,
+  }) => {
+    test.slow();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await withToken(page);
+    // After 1.f3 e5 White to move: the crowd mostly plays 2.e4, but 40% play 2.g4?? which allows Qh4#.
+    await mockExplorer(page, {
+      white: 1000,
+      draws: 0,
+      black: 0,
+      moves: [
+        { uci: 'e2e4', san: 'e4', white: 600, draws: 0, black: 0 },
+        { uci: 'g2g4', san: 'g4', white: 400, draws: 0, black: 0 },
+      ],
+    });
+    await page.goto('/#/explore');
+    await clickMove(page, 'f2', 'f3');
+    await clickMove(page, 'e7', 'e5');
+    const punish = page.getByTestId('punish');
+    await expect(punish).toBeVisible({ timeout: 40_000 });
+    await expect(punish).toContainText('40%');
+    await expect(punish).toContainText('g4');
+    await expect(punish).toContainText('blunder');
+    await expect(punish).toContainText('Qh4#');
+    // The reply to the last move (2...e5) is judged against real games for the position before it, even though it was reached in a hurry.
+    await expect(page.getByTestId('move-check-popularity')).not.toContainText('unavailable');
+    await expect(
+      page.locator('[data-testid="reply-row"][data-san="g4"] [data-testid="reply-level"]'),
+    ).toContainText('Blunder');
+    await expect(
+      page.locator('[data-testid="reply-row"][data-san="e4"] [data-testid="reply-level"]'),
+    ).toHaveCount(0);
+    await page.screenshot({ path: shotPath(12, 'punish-desktop') });
+
+    // The punishment can be kept for review: Black to move after 2.g4, answer Qh4#.
+    await page.getByTestId('save-punishment').click();
+    await expect(page.getByText(/In review you will punish g4/)).toBeVisible({ timeout: 15_000 });
+    await page.goto('/#/drill');
+    await expect(page.getByTestId('saved-count')).toHaveText('1');
+  });
+
+  test('no mistake callout when the popular replies are all fine', async ({ page }) => {
+    test.slow();
+    await withToken(page);
+    await mockExplorer(page, {
+      white: 1000,
+      draws: 0,
+      black: 0,
+      moves: [
+        { uci: 'e7e5', san: 'e5', white: 600, draws: 0, black: 0 },
+        { uci: 'c7c5', san: 'c5', white: 400, draws: 0, black: 0 },
+      ],
+    });
+    await page.goto('/#/explore');
+    await clickMove(page, 'e2', 'e4');
+    await expect(page.getByTestId('reply-row')).toHaveCount(2);
+    await expect(page.getByTestId('rec-engine')).toBeVisible({ timeout: 30_000 });
+    await page.waitForTimeout(6000); // time for the replies to be judged
+    await expect(page.getByTestId('punish')).toHaveCount(0);
   });
 });
