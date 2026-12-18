@@ -129,3 +129,147 @@ test.describe('Explore page', () => {
     await expect(page.getByTestId('opening-name')).toHaveText('Starting position');
   });
 });
+
+const AFTER_E4_BODY = {
+  white: 800,
+  draws: 100,
+  black: 100,
+  opening: { eco: 'B00', name: "King's Pawn Game" },
+  moves: [
+    {
+      uci: 'e7e5',
+      san: 'e5',
+      averageRating: 1100,
+      white: 400,
+      draws: 50,
+      black: 50,
+      opening: { eco: 'C20', name: "King's Pawn Game" },
+    },
+    {
+      uci: 'c7c5',
+      san: 'c5',
+      averageRating: 1120,
+      white: 240,
+      draws: 30,
+      black: 30,
+      opening: { eco: 'B20', name: 'Sicilian Defense' },
+    },
+    {
+      uci: 'e7e6',
+      san: 'e6',
+      averageRating: 1090,
+      white: 160,
+      draws: 20,
+      black: 20,
+      opening: { eco: 'C00', name: 'French Defense' },
+    },
+  ],
+};
+
+async function mockExplorer(
+  page: import('@playwright/test').Page,
+  body: unknown = AFTER_E4_BODY,
+  status = 200,
+  seen: string[] = [],
+) {
+  await page.route('https://explorer.lichess.ovh/**', (route) => {
+    seen.push(route.request().url());
+    return route.fulfill({
+      status,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*', ...(status === 429 ? { 'retry-after': '120' } : {}) },
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    });
+  });
+}
+const withToken = (page: import('@playwright/test').Page) =>
+  page.addInitScript(() => localStorage.setItem('rookery.lichessToken', 'lip_faketokenforthetest'));
+
+test.describe('opponent replies with real percentages', () => {
+  test('lists each reply with its share and game count, and the rating filter changes the request', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const seen: string[] = [];
+    await withToken(page);
+    await mockExplorer(page, AFTER_E4_BODY, 200, seen);
+    await page.goto('/#/explore');
+    await clickMove(page, 'e2', 'e4');
+    const rows = page.getByTestId('reply-row');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first()).toHaveAttribute('data-san', 'e5');
+    await expect(rows.first().getByTestId('reply-pct')).toHaveText('50%'); // 500 of 1000 games, computed from the counts
+    await expect(rows.nth(1).getByTestId('reply-pct')).toHaveText('30%');
+    await expect(rows.first()).toContainText('500 games');
+    await expect(page.getByTestId('replies-source')).toContainText('1,000 real Lichess games');
+    await expect(page.getByTestId('replies-source')).toContainText('Club (1000–1399)');
+    await page.screenshot({ path: shotPath(12, 'replies-desktop') });
+
+    await page.getByLabel('Rating range').selectOption('advanced');
+    await expect(page.getByTestId('replies-source')).toContainText('Advanced (1800–2199)');
+    expect(seen.some((u) => new URL(u).searchParams.get('ratings') === '1800,2000')).toBe(true);
+    expect(seen.some((u) => new URL(u).searchParams.get('ratings') === '1000,1200')).toBe(true);
+
+    // Clicking a reply plays it for the opponent.
+    await rows.first().click();
+    await expect(page.getByTestId('move-list')).toContainText('e5');
+  });
+
+  test('a position with no games says so instead of inventing numbers', async ({ page }) => {
+    await withToken(page);
+    await mockExplorer(page, { white: 0, draws: 0, black: 0, moves: [] });
+    await page.goto('/#/explore');
+    await clickMove(page, 'a2', 'a3');
+    await expect(page.getByTestId('replies-empty')).toContainText('No games');
+    await expect(page.getByTestId('reply-row')).toHaveCount(0);
+  });
+
+  test('without a token: shipped numbers for book positions (labelled), a plain message elsewhere', async ({
+    page,
+  }) => {
+    await page.goto('/#/explore');
+    // The start position is in the bundled data.
+    await expect(page.getByTestId('replies-note')).toContainText('Add your Lichess token');
+    await expect(page.getByTestId('replies-source')).toContainText('bundled data');
+    await expect(page.getByTestId('reply-row').first()).toHaveAttribute('data-san', 'e4');
+    // A position outside the book has nothing: no numbers, and a link to Settings.
+    for (const [f, t] of [
+      ['a2', 'a3'],
+      ['a7', 'a6'],
+      ['b2', 'b3'],
+      ['b7', 'b6'],
+    ] as const)
+      await clickMove(page, f, t);
+    await expect(page.getByTestId('replies-unavailable')).toContainText('Add your Lichess token');
+    await expect(
+      page.getByTestId('replies-unavailable').getByRole('link', { name: 'Open Settings' }),
+    ).toBeVisible();
+    await expect(page.getByTestId('reply-row')).toHaveCount(0);
+  });
+
+  test('when Lichess says "too many requests" the panel says so, and there are no made-up numbers', async ({
+    page,
+  }) => {
+    await withToken(page);
+    await mockExplorer(page, '', 429);
+    await page.goto('/#/explore');
+    await clickMove(page, 'a2', 'a3');
+    await expect(page.getByTestId('replies-unavailable')).toContainText('asked us to slow down');
+    await expect(page.getByTestId('reply-row')).toHaveCount(0);
+  });
+
+  test('practice mode: the opponent answers with a reply taken from the real games', async ({ page }) => {
+    await withToken(page);
+    await mockExplorer(page, {
+      white: 10,
+      draws: 0,
+      black: 0,
+      moves: [{ uci: 'e7e5', san: 'e5', white: 10, draws: 0, black: 0 }],
+    });
+    await page.goto('/#/explore');
+    await page.getByRole('radio', { name: 'Practice my side' }).click();
+    await clickMove(page, 'e2', 'e4');
+    await expect(page.getByTestId('move-list')).toContainText('e5', { timeout: 10_000 });
+    await expect(page.getByTestId('opening-name')).toContainText("King's Pawn");
+  });
+});

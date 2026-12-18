@@ -1,4 +1,7 @@
 import { BookOpenCheck, Compass, RotateCcw, Swords, Users } from 'lucide-react';
+import type { DrawShape } from '@lichess-org/chessground/draw';
+import type { Key } from '@lichess-org/chessground/types';
+import type { PieceSymbol, Square } from 'chess.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from 'zustand';
 import { BoardColumn } from '@/components/board/BoardColumn';
@@ -11,7 +14,11 @@ import { Chip } from '@/components/ui/Chip';
 import { Segmented } from '@/components/ui/Segmented';
 import { epdOfFen, loadCatalog, nameForMoves, type Catalog } from '@/lib/catalog';
 import { theoryStatus } from '@/lib/explore/theory';
+import { pickWeighted } from '@/lib/explore/replies';
 import { createGameStore, viewedFen } from '@/stores/gameStore';
+import { useSettings } from '@/stores/settingsStore';
+import { RepliesPanel } from './RepliesPanel';
+import { useReplies } from './useReplies';
 
 // One store for the lifetime of the app, so the position survives visiting other pages.
 const exploreStore = createGameStore();
@@ -28,6 +35,8 @@ export function ExplorePage() {
   const [mode, setMode] = useState<Mode>('both');
   const [mySide, setMySide] = useState<'white' | 'black'>('white');
   const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const bandId = useSettings((s) => s.explorerBand);
+  const [hover, setHover] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -42,6 +51,29 @@ export function ExplorePage() {
   const exact = useMemo(() => (catalog && standardStart ? (catalog.byEpd.get(epdOfFen(fen)) ?? null) : null), [catalog, standardStart, fen]);
   const lastNamed = useMemo(() => (catalog && standardStart ? nameForMoves(catalog, uci, fen) : null), [catalog, standardStart, uci, fen]);
   const theory = theoryStatus(exact, lastNamed, state.ply);
+
+  const replies = useReplies(fen, bandId);
+  const turn: 'white' | 'black' = fen.split(' ')[1] === 'b' ? 'black' : 'white';
+  const atEnd = state.ply === state.moves.length;
+  const opponentTurn = mode === 'practice' && turn !== mySide;
+
+  const playUci = (u: string) => {
+    store.getState().makeMove(u.slice(0, 2) as Square, u.slice(2, 4) as Square, (u[4] as PieceSymbol | undefined) || undefined);
+  };
+
+  // Practice mode: the opponent answers with a reply chosen by how often real players choose it.
+  const replyMoves = replies.kind === 'ready' ? replies.view.moves : null;
+  useEffect(() => {
+    if (!opponentTurn || !atEnd || !replyMoves || replyMoves.length === 0) return;
+    const t = setTimeout(() => {
+      const i = pickWeighted(replyMoves, Math.random);
+      const m = replyMoves[i];
+      if (m) store.getState().makeMove(m.uci.slice(0, 2) as Square, m.uci.slice(2, 4) as Square, (m.uci[4] as PieceSymbol | undefined) || undefined);
+    }, 650);
+    return () => clearTimeout(t);
+  }, [opponentTurn, atEnd, replyMoves, store]);
+
+  const shapes = useMemo<DrawShape[]>(() => (hover ? [{ orig: hover.slice(0, 2) as Key, dest: hover.slice(2, 4) as Key, brush: 'green' }] : []), [hover]);
 
   const actions = useMemo(
     () => ({
@@ -139,6 +171,18 @@ export function ExplorePage() {
                 : 'Make a move to begin.'}
           </p>
         </section>
+        <RepliesPanel
+          state={replies}
+          turn={turn}
+          title={opponentTurn ? `Opponent (${turn}) replies` : mode === 'practice' ? 'Your options' : `${turn === 'white' ? 'White' : 'Black'} to move: what players choose`}
+          onPlay={playUci}
+          onHover={setHover}
+        />
+        {opponentTurn && replies.kind !== 'ready' && (
+          <p className="mx-3 mb-3 text-xs text-muted" data-testid="practice-waiting">
+            The opponent&apos;s reply comes from real games, and there are none to use right now. Switch to “Explore both sides” to play it yourself.
+          </p>
+        )}
         <MoveList moves={state.moves} ply={state.ply} startFen={state.startFen} onSelect={state.goTo} />
       </div>
 
@@ -168,6 +212,7 @@ export function ExplorePage() {
           black={{ name: mode === 'practice' && mySide === 'black' ? 'You' : 'Black' }}
           hideEvalBar
           movable={movable}
+          shapes={shapes}
         />
       }
       panel={panel}
