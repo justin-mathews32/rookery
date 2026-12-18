@@ -62,7 +62,11 @@ export class EngineService {
 
   /** Start the worker and read the engine's identity and option ranges. Safe to call repeatedly. */
   init(): Promise<EngineInfo> {
-    this.initPromise ??= this.doInit();
+    this.initPromise ??= this.doInit().catch((e: unknown) => {
+      // Let a later call try again (for example after the network comes back).
+      this.initPromise = null;
+      throw e;
+    });
     return this.initPromise;
   }
 
@@ -72,8 +76,15 @@ export class EngineService {
     worker.onmessage = (e) => {
       if (typeof e.data === 'string') for (const line of e.data.split('\n')) this.onLine(line.trim());
     };
+    let failInit: (e: Error) => void = () => undefined;
+    const startFailed = new Promise<never>((_, reject) => {
+      failInit = reject;
+    });
+    startFailed.catch(() => undefined); // handled by the race below; avoids an unhandled rejection once started
     worker.onerror = (e) => {
-      this.failAll(new Error(e.message ?? 'Engine worker error'));
+      const err = new Error(e.message ? e.message : 'The engine could not be loaded');
+      failInit(err);
+      this.failAll(err);
     };
 
     const info: EngineInfo = { name: 'unknown', spin: {} };
@@ -86,7 +97,15 @@ export class EngineService {
     };
     this.waiters.push(collect);
     this.send('uci');
-    await this.waitFor((l) => l === 'uciok');
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tooSlow = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('The engine did not start in time')), 20_000);
+    });
+    try {
+      await Promise.race([this.waitFor((l) => l === 'uciok'), startFailed, tooSlow]);
+    } finally {
+      clearTimeout(timer);
+    }
     this.waiters.splice(this.waiters.indexOf(collect), 1);
     this.info = info;
     await this.sync();

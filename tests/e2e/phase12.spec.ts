@@ -330,3 +330,106 @@ test.describe('move check with Stockfish', () => {
     await expect(page.getByTestId('move-check-popularity')).toContainText('unavailable');
   });
 });
+
+test.describe('best next move and the edge of theory', () => {
+  const START_BODY = {
+    white: 1000,
+    draws: 100,
+    black: 900,
+    opening: { eco: 'A00', name: 'Start' },
+    moves: [
+      { uci: 'e2e4', san: 'e4', averageRating: 1150, white: 520, draws: 50, black: 430 },
+      { uci: 'a2a3', san: 'a3', averageRating: 1100, white: 30, draws: 3, black: 27 },
+    ],
+  };
+
+  test('shows Stockfish’s choice next to the most popular move, and how they compare', async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await withToken(page);
+    // Make a3 the most popular, so the two cards must differ.
+    await mockExplorer(page, {
+      ...START_BODY,
+      moves: [
+        { uci: 'a2a3', san: 'a3', averageRating: 1100, white: 800, draws: 30, black: 270 },
+        { uci: 'e2e4', san: 'e4', averageRating: 1150, white: 60, draws: 5, black: 35 },
+      ],
+    });
+    await page.goto('/#/explore');
+    await expect(page.getByTestId('rec-engine')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('rec-engine')).toContainText('Stockfish');
+    await expect(page.getByTestId('rec-engine').getByText('What it does')).toBeVisible();
+    const popular = page.getByTestId('rec-popular');
+    await expect(popular).toBeVisible();
+    await expect(popular).toHaveAttribute('data-san', 'a3');
+    await expect(popular).toContainText('Club (1000–1399)');
+    await expect(page.getByTestId('popular-vs-engine')).toContainText(/Stockfish/);
+    await page.screenshot({ path: shotPath(12, 'recommend-desktop') });
+    // "Play it" plays the suggestion.
+    await page
+      .getByTestId('rec-engine')
+      .getByRole('button', { name: /Play it/ })
+      .click();
+    await expect(page.getByTestId('move-list')).toBeVisible();
+  });
+
+  test('when Stockfish and the crowd agree it says so once', async ({ page }) => {
+    test.slow();
+    await withToken(page);
+    await mockExplorer(page, START_BODY);
+    await page.goto('/#/explore');
+    await expect(page.getByTestId('rec-engine')).toBeVisible({ timeout: 30_000 });
+    const top = (await page.getByTestId('rec-engine').getAttribute('data-san'))!;
+    const uci: Record<string, string> = { e4: 'e2e4', d4: 'd2d4', Nf3: 'g1f3', c4: 'c2c4' };
+    expect(Object.keys(uci)).toContain(top);
+    // Now the crowd's favourite is exactly the engine's choice. A different rating range forces a fresh lookup.
+    await page.unroute('https://explorer.lichess.ovh/**');
+    await mockExplorer(page, {
+      white: 1000,
+      draws: 0,
+      black: 0,
+      moves: [
+        { uci: uci[top]!, san: top, white: 900, draws: 0, black: 0 },
+        { uci: 'a2a3', san: 'a3', white: 100, draws: 0, black: 0 },
+      ],
+    });
+    await page.getByLabel('Rating range').selectOption('intermediate');
+    await expect(page.getByTestId('agree-note')).toContainText(top);
+    await expect(page.getByTestId('rec-popular')).toHaveCount(0);
+  });
+
+  test('past the game database it says so and switches to engine-only analysis', async ({ page }) => {
+    test.slow();
+    await withToken(page);
+    await mockExplorer(page, { white: 0, draws: 0, black: 0, moves: [] });
+    await page.goto('/#/explore');
+    await clickMove(page, 'a2', 'a3');
+    await expect(page.getByTestId('theory-status')).toHaveAttribute('data-kind', 'out');
+    await expect(page.getByTestId('theory-card')).toContainText('Left known theory');
+    await expect(page.getByTestId('engine-only-note')).toContainText('Engine-only analysis');
+    await expect(page.getByTestId('rec-engine')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('rec-popular')).toHaveCount(0);
+  });
+
+  test('practice mode beyond the database: Stockfish plays the opponent’s reply and the page says so', async ({
+    page,
+  }) => {
+    test.slow();
+    await withToken(page);
+    await mockExplorer(page, { white: 0, draws: 0, black: 0, moves: [] });
+    await page.goto('/#/explore');
+    await page.getByRole('radio', { name: 'Practice my side' }).click();
+    await clickMove(page, 'e2', 'e4');
+    await expect(page.getByTestId('practice-engine-reply')).toContainText('Stockfish');
+    await expect
+      .poll(async () => await page.getByTestId('move-list').getByRole('button').count(), { timeout: 30_000 })
+      .toBe(2);
+  });
+
+  test('if the engine cannot run, no suggestion is made up', async ({ page }) => {
+    await page.route('**/engine/stockfish-lite-single.js', (route) => route.abort());
+    await page.goto('/#/explore');
+    await expect(page.getByTestId('recommend-error')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('rec-engine')).toHaveCount(0);
+  });
+});

@@ -20,6 +20,10 @@ import { createGameStore, viewedFen } from '@/stores/gameStore';
 import { getBand } from '@/lib/explorer';
 import { useSettings } from '@/stores/settingsStore';
 import { MoveCheckCard } from './MoveCheckCard';
+import { RecommendCard } from './RecommendCard';
+import { usePlayedMoveScore, usePositionAnalysis } from './usePositionAnalysis';
+import { positionStatus, type DatabaseState } from '@/lib/explore/status';
+import { recommend } from '@/lib/explore/recommend';
 import { RepliesPanel } from './RepliesPanel';
 import { useMoveCheck, type MoveToCheck } from './useMoveCheck';
 import { useReplies } from './useReplies';
@@ -93,6 +97,30 @@ export function ExplorePage() {
     state.ply,
   );
 
+  const analysis = usePositionAnalysis(fen);
+  const db: DatabaseState =
+    replies.kind === 'loading'
+      ? { state: 'loading' }
+      : replies.kind === 'ready'
+        ? { state: 'ok', total: replies.view.total, source: replies.view.source }
+        : { state: 'unavailable' };
+  const status = positionStatus(theory.kind === 'named', db);
+  const popularMoves = replies.kind === 'ready' ? replies.view.moves : null;
+  const popularUci = popularMoves?.[0]?.uci ?? null;
+  const analysisLines = useMemo(() => (analysis.kind === 'ready' ? analysis.lines : []), [analysis]);
+  const popularNeedsEval =
+    analysis.kind === 'ready' && !!popularUci && !analysisLines.some((l) => l.pv[0] === popularUci);
+  const popularEval = usePlayedMoveScore(fen, popularUci, popularNeedsEval);
+  const rec = useMemo(
+    () =>
+      analysis.kind === 'ready' && !analysis.over
+        ? recommend(fen, analysisLines, popularMoves, popularEval)
+        : null,
+    [analysis, analysisLines, popularMoves, popularEval, fen],
+  );
+  const band = getBand(bandId);
+  const bandLabel = `${band.label} (${band.range})`;
+
   const playUci = (u: string) => {
     store
       .getState()
@@ -103,24 +131,23 @@ export function ExplorePage() {
       );
   };
 
-  // Practice mode: the opponent answers with a reply chosen by how often real players choose it.
+  // Practice mode: while the position is in the game database the opponent answers with a reply chosen by how often
+  // real players choose it; beyond the database (or with no database) Stockfish plays the reply.
   const replyMoves = replies.kind === 'ready' ? replies.view.moves : null;
+  const engineBest = analysis.kind === 'ready' ? analysis.lines[0]?.pv[0] : undefined;
+  const useEngineReply =
+    status.kind !== 'loading' && (status.engineOnly || !replyMoves || replyMoves.length === 0);
   useEffect(() => {
-    if (!opponentTurn || !atEnd || !replyMoves || replyMoves.length === 0) return;
-    const t = setTimeout(() => {
-      const i = pickWeighted(replyMoves, Math.random);
-      const m = replyMoves[i];
-      if (m)
-        store
-          .getState()
-          .makeMove(
-            m.uci.slice(0, 2) as Square,
-            m.uci.slice(2, 4) as Square,
-            (m.uci[4] as PieceSymbol | undefined) || undefined,
-          );
-    }, 650);
+    if (!opponentTurn || !atEnd) return;
+    let uci: string | undefined;
+    if (useEngineReply) uci = engineBest;
+    else if (replyMoves && replyMoves.length > 0)
+      uci = replyMoves[pickWeighted(replyMoves, Math.random)]?.uci;
+    if (!uci) return;
+    const t = setTimeout(() => playUci(uci), 650);
     return () => clearTimeout(t);
-  }, [opponentTurn, atEnd, replyMoves, store]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opponentTurn, atEnd, replyMoves, useEngineReply, engineBest, fen]);
 
   const shapes = useMemo<DrawShape[]>(
     () => (hover ? [{ orig: hover.slice(0, 2) as Key, dest: hover.slice(2, 4) as Key, brush: 'green' }] : []),
@@ -210,6 +237,18 @@ export function ExplorePage() {
                 ? theory.name
                 : 'No opening name for this position'}
           </div>
+          <div
+            className="mb-2 flex flex-wrap items-center gap-2"
+            data-testid="theory-status"
+            data-kind={status.kind}
+          >
+            {status.kind !== 'loading' && (
+              <Chip tone={status.kind === 'theory' ? 'accent' : status.kind === 'unknown' ? 'muted' : 'warn'}>
+                {status.title}
+              </Chip>
+            )}
+          </div>
+          {status.detail && <p className="mb-2 text-xs text-muted">{status.detail}</p>}
           <div className="flex flex-wrap items-center gap-2">
             {theory.kind === 'named' && (
               <>
@@ -248,10 +287,34 @@ export function ExplorePage() {
           onPlay={playUci}
           onHover={setHover}
         />
-        {opponentTurn && replies.kind !== 'ready' && (
-          <p className="mx-3 mb-3 text-xs text-muted" data-testid="practice-waiting">
-            The opponent&apos;s reply comes from real games, and there are none to use right now. Switch to
-            “Explore both sides” to play it yourself.
+        {!state.moves.length || atEnd ? (
+          <RecommendCard
+            analysis={analysis}
+            rec={rec}
+            status={status}
+            mover={turn}
+            bandLabel={bandLabel}
+            title={
+              mode === 'practice' && turn === mySide
+                ? 'Your best next move'
+                : `Best next move for ${turn === 'white' ? 'White' : 'Black'}`
+            }
+            popularUnavailable={
+              replies.kind === 'unavailable'
+                ? replies.message
+                : replies.kind === 'ready' && replies.view.moves.length === 0
+                  ? 'no games reached this position.'
+                  : null
+            }
+            onPlay={playUci}
+            onHover={setHover}
+          />
+        ) : null}
+        {opponentTurn && useEngineReply && (
+          <p className="mx-3 mb-3 text-xs text-muted" data-testid="practice-engine-reply">
+            {status.engineOnly
+              ? 'This position is beyond the game database, so the opponent plays Stockfish’s move.'
+              : 'There are no real-game numbers to use right now, so the opponent plays Stockfish’s move.'}
           </p>
         )}
         <MoveList moves={state.moves} ply={state.ply} startFen={state.startFen} onSelect={state.goTo} />
