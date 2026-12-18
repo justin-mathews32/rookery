@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { MoveRecord } from '@/lib/chess/moves';
+import { MoveText } from './MoveText';
 
 export function MoveList({
   moves,
@@ -25,7 +26,11 @@ export function MoveList({
   // If the game starts with Black to move, the first row has an empty White cell.
   const blackStarts = startFen?.split(' ')[1] === 'b';
   const startNumber = Number(startFen?.split(' ')[5] ?? 1) || 1;
-  const rows: { number: number; white?: { m: MoveRecord; ply: number }; black?: { m: MoveRecord; ply: number } }[] = [];
+  const rows: {
+    number: number;
+    white?: { m: MoveRecord; ply: number };
+    black?: { m: MoveRecord; ply: number };
+  }[] = [];
   moves.forEach((m, i) => {
     const idx = i + (blackStarts ? 1 : 0);
     const rowIdx = Math.floor(idx / 2);
@@ -35,10 +40,14 @@ export function MoveList({
   });
 
   if (moves.length === 0) {
-    return <p className="px-4 py-6 text-center text-sm text-muted">No moves yet. Make a move on the board to begin.</p>;
+    return (
+      <p className="px-4 py-6 text-center text-sm text-muted">
+        No moves yet. Make a move on the board to begin.
+      </p>
+    );
   }
 
-  const cell = (c: { m: MoveRecord; ply: number } | undefined) =>
+  const cell = (c: { m: MoveRecord; ply: number } | undefined, color: 'white' | 'black') =>
     c ? (
       <button
         ref={c.ply === ply ? activeRef : undefined}
@@ -49,19 +58,19 @@ export function MoveList({
           c.ply === ply ? 'bg-[#4d4a45] text-ink' : readOnly ? 'text-ink/90' : 'text-ink/90 hover:bg-raise'
         }`}
       >
-        {c.m.san}
+        <MoveText san={c.m.san} color={color} />
       </button>
     ) : (
       <span />
     );
 
   return (
-    <ol className="grid grid-cols-[2.5rem_1fr_1fr] gap-y-0.5 px-2 py-2" data-testid="move-list">
+    <ol className="grid grid-cols-[2.5rem_1fr_1fr] px-0 py-1" data-testid="move-list">
       {rows.map((r) => (
-        <li key={r.number} className="contents">
-          <span className="py-1 pr-1 text-right text-sm text-muted">{r.number}.</span>
-          {cell(r.white)}
-          {cell(r.black)}
+        <li key={r.number} className={`contents ${r.number % 2 === 0 ? '[&>*]:bg-white/[0.03]' : ''}`}>
+          <span className="bg-black/10 py-1.5 pr-2 text-right text-sm text-muted">{r.number}.</span>
+          {cell(r.white, 'white')}
+          {cell(r.black, 'black')}
         </li>
       ))}
       {result && <li className="col-span-3 py-2 text-center text-sm font-bold text-muted">{result}</li>}

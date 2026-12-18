@@ -6,7 +6,7 @@ import { SOUND_FILES, type SoundName } from '@/audio/sounds';
 // The synthesizer cannot "listen", so these tests check what can be measured: every file exists, is a
 // valid 16-bit mono WAV, has a sensible length for its job, does not clip, and ends in silence.
 const LENGTH_MS: Record<SoundName, [number, number]> = {
-  move: [80, 400], capture: [120, 600], check: [200, 900], castle: [150, 700], promote: [300, 1200], gameEnd: [800, 2500], notify: [80, 500],
+  move: [80, 400], capture: [120, 600], check: [200, 900], castle: [150, 700], promote: [300, 1200], gameStart: [300, 1200], gameEnd: [800, 2500], notify: [80, 500],
 };
 
 function readWav(name: string) {

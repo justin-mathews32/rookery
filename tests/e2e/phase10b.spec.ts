@@ -1,0 +1,72 @@
+import { expect, test } from '@playwright/test';
+import { shotPath } from './helpers';
+
+test.describe('move guide', () => {
+  test('lists every move with its type and how often it is played, including moves outside the book', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/learn/italian-giuoco-piano');
+    await expect(page.getByTestId('lesson-intro')).toBeVisible();
+    await page.keyboard.press('ArrowRight'); // 1.e4
+    await page.keyboard.press('ArrowRight'); // 1...e5
+    await page.keyboard.press('ArrowRight'); // 2.Nf3
+    const guide = page.getByTestId('move-guide');
+    await expect(guide).toBeVisible();
+    const rows = guide.getByTestId('guide-row');
+    await expect(rows.first()).toHaveAttribute('data-san', 'Nc6');
+    // Popularity numbers come from the generated Explorer data.
+    await expect(rows.first()).toContainText('%');
+    await expect(rows.first()).toContainText('Main reply');
+    await expect(rows.first()).toContainText('Develops');
+    await expect(guide).toContainText('games');
+    // A move that is popular but not in the book is listed too.
+    const unknown = guide.locator('[data-role="not-in-book"]');
+    await expect(unknown.first()).toBeVisible();
+    await page.screenshot({ path: shotPath(10, 'move-guide-desktop') });
+  });
+
+  test('tapping a move shows the full explanation; hovering previews it with an arrow; filters narrow the list', async ({
+    page,
+  }) => {
+    await page.goto('/#/learn/italian-giuoco-piano');
+    await expect(page.getByTestId('lesson-intro')).toBeVisible();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight'); // 2.Nf3
+    const guide = page.getByTestId('move-guide');
+    const first = guide.getByTestId('guide-row').first();
+    await first.getByRole('button').first().hover();
+    await expect(page.locator('[data-arrow="b8c6"]')).toBeVisible();
+    await first.getByRole('button').first().click();
+    await expect(first.getByTestId('guide-detail')).toContainText('Develops');
+    await expect(first.getByRole('button', { name: /Play this move/ })).toBeVisible();
+    // Filter by type.
+    const total = await guide.getByTestId('guide-row').count();
+    await guide.getByRole('button', { name: /^Not in book/ }).click();
+    const unknownCount = await guide.getByTestId('guide-row').count();
+    expect(unknownCount).toBeGreaterThan(0);
+    expect(unknownCount).toBeLessThan(total);
+    await guide.getByRole('button', { name: /^All/ }).click();
+    expect(await guide.getByTestId('guide-row').count()).toBe(total);
+  });
+
+  test('a move outside the book can be opened on the analysis board', async ({ page }) => {
+    await page.goto('/#/learn/italian-giuoco-piano');
+    await expect(page.getByTestId('lesson-intro')).toBeVisible();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+    const unknown = page.getByTestId('move-guide').locator('[data-role="not-in-book"]').first();
+    await unknown.getByRole('button').first().click();
+    await expect(unknown.getByTestId('guide-detail')).toContainText('not part of your book');
+    await unknown.getByRole('button', { name: /Analyze it/ }).click();
+    await expect(page).toHaveURL(/#\/analysis/);
+    await page.getByRole('tab', { name: 'Position' }).click();
+    // Black has just moved from the position after 1.e4 e5 2.Nf3, so it is White's turn and the knight is on f3.
+    await expect(page.getByTestId('fen')).toContainText(/5N2\/PPPP1PPP\/RNBQKB1R w KQkq/);
+  });
+
+  test('every move explanation names its type', async ({ page }) => {
+    await page.goto('/#/learn/italian-giuoco-piano');
+    await expect(page.getByTestId('lesson-intro')).toBeVisible();
+    await page.keyboard.press('ArrowRight'); // 1.e4
+    await expect(page.getByTestId('move-explanation')).toContainText('Centre pawn');
+  });
+});

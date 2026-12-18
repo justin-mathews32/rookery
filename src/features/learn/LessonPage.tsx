@@ -1,9 +1,12 @@
+import type { DrawShape } from '@lichess-org/chessground/draw';
 import { ArrowLeft, Lightbulb, SearchX, Zap } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { BoardColumn } from '@/components/board/BoardColumn';
 import { ControlsBar } from '@/components/board/ControlsBar';
+import { MoveText } from '@/components/board/MoveText';
+import { Chip } from '@/components/ui/Chip';
 import { EngineLines } from '@/components/board/EngineLines';
 import { useBoardKeys } from '@/components/board/useBoardKeys';
 import { Workspace } from '@/components/layout/Workspace';
@@ -14,13 +17,18 @@ import { VideoList } from '@/components/video/VideoList';
 import { Toggle } from '@/components/ui/Toggle';
 import { getOpening, getTrap } from '@/data/library';
 import type { Opening, Trap, TreeNode } from '@/data/types';
+import { useFrequencies } from '@/data/useFrequencies';
 import { useRepertoire } from '@/data/useRepertoire';
+import { moveKinds } from '@/lib/chess/describeMove';
+import type { GuideRow } from '@/lib/repertoire/guide';
+import { whoMoved } from '@/lib/repertoire/parse';
 import { useAnalysis } from '@/engine/useAnalysis';
 import { branchPointIndexes, commonPrefix, leafKey, lessonProgress, nextStep, nextUnvisitedLeaf } from '@/lib/repertoire/lesson';
 import { nodeAtPath } from '@/lib/repertoire/tree';
 import { createGameStore, viewedFen } from '@/stores/gameStore';
 import { useSettings } from '@/stores/settingsStore';
 import { Breadcrumb } from './Breadcrumb';
+import { MoveGuide, previewBrush } from './MoveGuide';
 import { SummaryCard } from './SummaryCard';
 import { TheirOptions, YourMove } from './TheirOptions';
 import { TrapPlayer } from './TrapPlayer';
@@ -41,6 +49,9 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
   const [path, setPath] = useState<string[]>([]);
   const [showTrap, setShowTrap] = useState<Trap | null>(null);
   const { visited, markVisited } = useLessonProgress(o.id);
+  const freq = useFrequencies();
+  const navigate = useNavigate();
+  const [hover, setHover] = useState<GuideRow | null>(null);
 
   const store = useMemo(() => {
     const s = createGameStore();
@@ -71,6 +82,7 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
   const best = analysis.lines[0];
 
   const go = useCallback((p: string[]) => setPath(p), []);
+  useEffect(() => setHover(null), [path]); // eslint-disable-line react-hooks/set-state-in-effect
   const actions = useMemo(
     () => ({
       back: () => setPath((p) => p.slice(0, -1)),
@@ -93,10 +105,14 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
   const lastFork = forks.length ? forks[forks.length - 1]! : null;
   const trap = node.trap ? traps.find((t) => t.id === node.trap) : undefined;
 
-  const shapes = useMemo(
-    () => node.arrows.map((a) => ({ orig: a.from as never, dest: a.to as never, brush: a.color })),
-    [node],
-  );
+  const shapes = useMemo(() => {
+    const out: DrawShape[] = node.arrows.map((a) => ({ orig: a.from as never, dest: a.to as never, brush: a.color }));
+    // Hovering a move in the list previews it on the board.
+    if (hover) out.push({ orig: hover.uci.slice(0, 2) as never, dest: hover.uci.slice(2, 4) as never, brush: previewBrush(hover.role) });
+    return out;
+  }, [node, hover]);
+  const parentFen = (nodeAtPath(o.tree, path.slice(0, -1)) ?? o.tree).fen;
+  const kinds = useMemo(() => (path.length ? moveKinds(parentFen, node.san) : []), [path.length, parentFen, node.san]);
 
   const panel = (
     <>
@@ -138,10 +154,17 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
           </section>
         ) : (
           <section className="mx-4 my-2 rounded-xl bg-panel-2 p-3 text-sm" data-testid="move-explanation">
-            <div className="mb-1 font-mono text-xs text-muted">
-              {Math.ceil(node.ply / 2)}
-              {node.ply % 2 === 1 ? '.' : '...'} {node.san}
-              {node.avoid && <span className="ml-2 rounded bg-danger/20 px-1 font-sans font-bold text-danger-text">not recommended</span>}
+            <div className="mb-1 flex flex-wrap items-center gap-1.5 font-mono text-xs text-muted">
+              <span>
+                {Math.ceil(node.ply / 2)}
+                {node.ply % 2 === 1 ? '.' : '...'} <MoveText san={node.san} color={whoMoved(node.ply)} />
+              </span>
+              {node.avoid && <span className="rounded bg-danger/20 px-1 font-sans font-bold text-danger-text">not recommended</span>}
+              {kinds.map((k) => (
+                <Chip key={k.id} title={k.help}>
+                  {k.label}
+                </Chip>
+              ))}
             </div>
             <p className="leading-relaxed">{node.comment}</p>
             {node.plan && (
@@ -173,6 +196,16 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
           <TheirOptions options={step.options} onPick={(n) => setPath([...path, n.san])} />
         )}
         {step?.mover === 'user' && <YourMove options={step.options} onPick={(n) => setPath([...path, n.san])} />}
+
+        <MoveGuide
+          key={node.fen}
+          node={node}
+          side={o.side}
+          freq={freq}
+          onPick={(n) => setPath([...path, n.san])}
+          onHover={setHover}
+          onAnalyze={(fen) => navigate(`/analysis?fen=${encodeURIComponent(fen)}`)}
+        />
 
         {atEnd && (
           <SummaryCard

@@ -87,25 +87,25 @@ body {
 
 /* legal-move dots and capture rings */
 .rk-board cg-board square.move-dest {
-  background: radial-gradient(rgba(20, 20, 20, 0.28) 21%, transparent 23%);
+  background: radial-gradient(rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.16) 17%, transparent 19%);
 }
 .rk-board cg-board square.oc.move-dest {
-  background: radial-gradient(transparent 0%, transparent 78%, rgba(20, 20, 20, 0.28) 80%);
+  background: radial-gradient(transparent 0%, transparent 79%, rgba(0, 0, 0, 0.16) 80%);
 }
 .rk-board cg-board square.move-dest:hover {
-  background: rgba(20, 20, 20, 0.2);
+  background: rgba(255, 255, 51, 0.38);
 }
 .rk-board cg-board square.premove-dest {
-  background: radial-gradient(rgba(20, 30, 120, 0.4) 21%, transparent 23%);
+  background: radial-gradient(rgba(214, 70, 60, 0.5) 0%, rgba(214, 70, 60, 0.5) 17%, transparent 19%);
 }
 .rk-board cg-board square.oc.premove-dest {
-  background: radial-gradient(transparent 0%, transparent 78%, rgba(20, 30, 120, 0.4) 80%);
+  background: radial-gradient(transparent 0%, transparent 79%, rgba(214, 70, 60, 0.5) 80%);
 }
 .rk-board cg-board square.last-move {
-  background-color: rgba(255, 235, 59, 0.45);
+  background-color: rgba(255, 255, 51, 0.5);
 }
 .rk-board cg-board square.selected {
-  background-color: rgba(255, 235, 59, 0.55);
+  background-color: rgba(255, 255, 51, 0.5);
 }
 .rk-board cg-board square.check {
   background: radial-gradient(
@@ -117,7 +117,7 @@ body {
   );
 }
 .rk-board cg-board square.current-premove {
-  background-color: rgba(20, 30, 120, 0.4);
+  background-color: rgba(214, 70, 60, 0.5);
 }
 .rk-board cg-board square.wrong {
   background-color: rgba(229, 72, 77, 0.6);
@@ -141,9 +141,10 @@ body {
 
 /* coordinates on the board edge, coloured against the square beneath */
 .rk-board .cg-wrap coords {
-  font-size: clamp(9px, 1.9cqw, 15px);
+  font-size: clamp(10px, 2.2cqw, 16px);
   font-weight: 700;
   opacity: 1;
+  text-transform: lowercase;
 }
 .rk-board .cg-wrap coords.ranks {
   left: 4px;

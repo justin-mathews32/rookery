@@ -27,7 +27,7 @@ test.describe('drill mode', () => {
     await expect(page.locator('cg-board square.wrong')).toHaveCount(1);
     await expect(page.getByTestId('drill-status')).toContainText('d4 is not the book move');
     await expect(page.getByTestId('drill-status')).toContainText('e4 is the book move');
-    await expect(page.locator('.cg-shapes line, .cg-shapes path').first()).toBeAttached(); // arrow for the right move
+    await expect(page.locator('[data-mark=arrow]').first()).toBeAttached(); // arrow for the right move
     expect(await boardPath(page)).toEqual([]); // the wrong move was undone
     await page.screenshot({ path: shotPath(5, 'drill-wrong-move-desktop') });
 

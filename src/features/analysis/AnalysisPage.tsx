@@ -1,8 +1,8 @@
 import type { DrawShape } from '@lichess-org/chessground/draw';
 import { Chess } from 'chess.js';
 import { ClipboardCheck, Copy, RotateCcw, SlidersHorizontal, Upload } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from 'zustand';
 import { importPgn } from '@/features/review/ReviewIndex';
 import { BoardColumn } from '@/components/board/BoardColumn';
@@ -45,6 +45,15 @@ export function AnalysisPage() {
   const [pgnInput, setPgnInput] = useState('');
   const [editing, setEditing] = useState(false);
   const navigate = useNavigate();
+
+  // "Analyze it" links from other pages arrive as /analysis?fen=…
+  const [params, setParams] = useSearchParams();
+  const fenParam = params.get('fen');
+  useEffect(() => {
+    if (!fenParam) return;
+    if (!store.getState().reset(fenParam)) toast('That position could not be loaded', 'error');
+    setParams({}, { replace: true });
+  }, [fenParam, store, setParams]);
 
   const actions = useMemo(
     () => ({

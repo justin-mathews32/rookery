@@ -46,7 +46,7 @@ test.describe('game review', () => {
     await page.screenshot({ path: shotPath(7, 'review-blunder-desktop') });
 
     await info.getByRole('button', { name: /Show best move/ }).click();
-    await expect(page.locator('.cg-shapes line, .cg-shapes path').first()).toBeAttached();
+    await expect(page.locator('[data-mark=arrow]').first()).toBeAttached();
 
     // retry: a wrong move first, then the engine's best
     const best = ((await info.innerText()).match(/The best move was\s+(\S+)\./) ?? [])[1]!;

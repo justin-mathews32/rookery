@@ -62,7 +62,7 @@ test.describe('library, opening page and explorer', () => {
 
     await page.getByRole('tab', { name: 'Tree' }).click();
     await expect(page.getByTestId('tree-view')).toBeVisible();
-    await page.getByTestId('tree-view').getByRole('button', { name: '3... Nf6', exact: true }).click();
+    await page.getByTestId('tree-view').getByRole('button', { name: /^3\.\.\. Nf6\b/ }).filter({ hasText: '35%' }).click(); // Nf6 also appears in the 2...d6 branch
     await page.getByRole('tab', { name: 'Line' }).click();
     await expect(page.getByTestId('move-note')).toContainText('Black attacks e4 straight away');
     await page.getByRole('tab', { name: 'Videos' }).click();

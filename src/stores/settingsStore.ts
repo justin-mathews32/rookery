@@ -9,6 +9,8 @@ export interface Settings {
   volume: number;
   showEvalBar: boolean;
   showCoordinates: boolean;
+  /** Show piece pictures instead of letters in move lists (figurine notation). */
+  figurine: boolean;
   /** Piece animation duration in ms; 0 turns animation off. */
   animationMs: number;
   sidebarCollapsed: boolean;
@@ -29,6 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: 0.7,
   showEvalBar: true,
   showCoordinates: true,
+  figurine: true,
   animationMs: 180,
   sidebarCollapsed: false,
   showEngineLines: true,
@@ -64,6 +67,7 @@ function pick(s: SettingsState): Settings {
     volume: s.volume,
     showEvalBar: s.showEvalBar,
     showCoordinates: s.showCoordinates,
+    figurine: s.figurine,
     animationMs: s.animationMs,
     sidebarCollapsed: s.sidebarCollapsed,
     showEngineLines: s.showEngineLines,

@@ -1,7 +1,7 @@
 import type { MoveRecord } from '@/lib/chess/moves';
 import { useSettings } from '@/stores/settingsStore';
 
-export type SoundName = 'move' | 'capture' | 'check' | 'castle' | 'promote' | 'gameEnd' | 'notify';
+export type SoundName = 'move' | 'capture' | 'check' | 'castle' | 'promote' | 'gameStart' | 'gameEnd' | 'notify';
 
 /** Moves and captures have a few slightly different recordings so repeats do not sound identical. */
 export const SOUND_FILES: Record<SoundName, readonly string[]> = {
@@ -10,6 +10,7 @@ export const SOUND_FILES: Record<SoundName, readonly string[]> = {
   check: ['check'],
   castle: ['castle'],
   promote: ['promote'],
+  gameStart: ['gameStart'],
   gameEnd: ['gameEnd'],
   notify: ['notify'],
 };

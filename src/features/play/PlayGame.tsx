@@ -70,6 +70,9 @@ export function PlayGame({
   const [confirmResign, setConfirmResign] = useState(false);
   const deviated = useRef(false);
   const endNoticed = useRef(false);
+  useEffect(() => {
+    void playSound('gameStart');
+  }, []);
 
   const game = useStore(store);
   const fen = viewedFen(game);

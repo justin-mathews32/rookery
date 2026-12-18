@@ -1,5 +1,6 @@
 import { Ban, Zap } from 'lucide-react';
 import type { TreeNode } from '@/data/types';
+import { MoveText } from '@/components/board/MoveText';
 import { whoMoved } from '@/lib/repertoire/parse';
 
 const firstSentence = (t: string) => {
@@ -7,8 +8,14 @@ const firstSentence = (t: string) => {
   return m?.[1] ?? t;
 };
 
-function moveLabel(n: TreeNode): string {
-  return whoMoved(n.ply) === 'black' ? `…${n.san}` : n.san;
+function MoveLabel({ n }: { n: TreeNode }) {
+  const color = whoMoved(n.ply);
+  return (
+    <>
+      {color === 'black' ? '…' : ''}
+      <MoveText san={n.san} color={color} />
+    </>
+  );
 }
 
 /** The opponent's common replies at this point, with frequency bars when popularity data exists. */
@@ -42,13 +49,17 @@ export function TheirOptions({ options, onPick }: { options: TreeNode[]; onPick:
                   />
                 )}
                 <span className="relative flex items-center gap-2">
-                  <span className="font-mono text-sm font-bold">{moveLabel(o)}</span>
+                  <span className="font-mono text-sm font-bold">
+                    <MoveLabel n={o} />
+                  </span>
                   {o.trap && (
                     <span className="flex items-center gap-1 rounded bg-warn/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-warn">
                       <Zap size={10} /> trap
                     </span>
                   )}
-                  {hasFreq && pct !== null && <span className="ml-auto text-sm font-semibold tabular-nums">{pct}%</span>}
+                  {hasFreq && pct !== null && (
+                    <span className="ml-auto text-sm font-semibold tabular-nums">{pct}%</span>
+                  )}
                 </span>
                 <span className="relative mt-0.5 block text-xs text-muted">{firstSentence(o.comment)}</span>
               </button>
@@ -73,20 +84,34 @@ export function YourMove({ options, onPick }: { options: TreeNode[]; onPick: (n:
           onClick={() => onPick(best)}
           className="mb-1.5 flex w-full items-center gap-2 rounded-lg bg-accent px-3 py-2.5 text-left font-bold text-accent-ink shadow-[0_3px_0_#5d8a35] hover:bg-accent-hover"
         >
-          <span className="font-mono text-base">{best.san}</span>
+          <span className="font-mono text-base">
+            <MoveLabel n={best} />
+          </span>
           <span className="text-sm font-semibold opacity-80">Play the recommended move</span>
         </button>
       )}
       {others.map((o) => (
-        <button key={o.san} onClick={() => onPick(o)} className="mb-1.5 flex w-full items-center gap-2 rounded-lg bg-panel-2 px-3 py-2 text-left hover:bg-raise">
-          <span className="font-mono text-sm font-bold">{o.san}</span>
+        <button
+          key={o.san}
+          onClick={() => onPick(o)}
+          className="mb-1.5 flex w-full items-center gap-2 rounded-lg bg-panel-2 px-3 py-2 text-left hover:bg-raise"
+        >
+          <span className="font-mono text-sm font-bold">
+            <MoveLabel n={o} />
+          </span>
           <span className="text-xs text-muted">Also good — {firstSentence(o.comment)}</span>
         </button>
       ))}
       {bad.map((o) => (
-        <button key={o.san} onClick={() => onPick(o)} className="mb-1.5 flex w-full items-center gap-2 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-left hover:bg-danger/20">
+        <button
+          key={o.san}
+          onClick={() => onPick(o)}
+          className="mb-1.5 flex w-full items-center gap-2 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-left hover:bg-danger/20"
+        >
           <Ban size={14} className="text-danger-text" />
-          <span className="font-mono text-sm font-bold">{o.san}</span>
+          <span className="font-mono text-sm font-bold">
+            <MoveLabel n={o} />
+          </span>
           <span className="text-xs text-muted">Not recommended — see what happens</span>
         </button>
       ))}

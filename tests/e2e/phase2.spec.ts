@@ -28,7 +28,7 @@ test.describe('engine and analysis', () => {
     await loadFen(page, '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1');
     await expect(bar(page)).toHaveAttribute('aria-label', /mate in 1 for White/, { timeout: 20_000 });
     await expect(bar(page)).toContainText('M1');
-    await expect(page.locator('cg-board').locator('..').locator('.cg-shapes line, .cg-shapes path').first()).toBeAttached();
+    await expect(page.locator('[data-mark=arrow]').first()).toBeAttached();
 
     await loadFen(page, '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1');
     await page.getByRole('tab', { name: 'Position' }).click();

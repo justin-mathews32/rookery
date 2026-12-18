@@ -104,6 +104,9 @@ export function SettingsPage() {
         <Row title="Board coordinates">
           <Toggle label="Show coordinates" checked={s.showCoordinates} onChange={(v) => s.set('showCoordinates', v)} />
         </Row>
+        <Row title="Piece pictures in moves" hint="Show a small knight or bishop instead of the letter N or B in move lists.">
+          <Toggle label="Figurine notation" checked={s.figurine} onChange={(v) => s.set('figurine', v)} />
+        </Row>
         <Row title="Engine lines" hint="Show the engine's top lines in the analysis panel.">
           <Toggle label="Show engine lines" checked={s.showEngineLines} onChange={(v) => s.set('showEngineLines', v)} />
         </Row>

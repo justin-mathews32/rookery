@@ -36,7 +36,7 @@ test.describe('play against the engine', () => {
     await expect(page.getByTestId('play-status')).toContainText('Your move');
 
     await page.getByRole('button', { name: /Hint/ }).click();
-    await expect(page.locator('.cg-shapes line, .cg-shapes path').first()).toBeAttached({ timeout: 15_000 });
+    await expect(page.locator('[data-mark=arrow]').first()).toBeAttached({ timeout: 15_000 });
     await expect(page.getByRole('button', { name: /Hint \(1\)/ })).toBeVisible();
 
     await page.getByRole('button', { name: 'Take back' }).click();

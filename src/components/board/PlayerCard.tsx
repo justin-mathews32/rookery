@@ -18,10 +18,7 @@ export interface PlayerCardProps {
 
 export function PlayerCard(p: PlayerCardProps) {
   return (
-    <div
-      className="flex items-center gap-3 rounded-lg bg-panel px-3 py-2 shadow-card"
-      data-testid={`player-${p.position}`}
-    >
+    <div className="flex items-center gap-2.5 px-0.5 py-0.5" data-testid={`player-${p.position}`}>
       <Avatar name={p.name} bot={p.bot} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">

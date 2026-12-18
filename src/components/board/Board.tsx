@@ -8,6 +8,8 @@ import type { PieceSymbol, Square } from 'chess.js';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PIECE_CODES, boardBackground, getBoardTheme, pieceUrl, type PieceSetId } from '@/lib/themes';
 import { useSettings } from '@/stores/settingsStore';
+import { squareFromPoint } from '@/lib/board/arrowGeometry';
+import { ArrowLayer, asMarkColor, type Mark, type MarkColor } from './ArrowLayer';
 import { PromotionPicker } from './PromotionPicker';
 
 export interface BoardProps {
@@ -40,7 +42,18 @@ function isPromotion(api: Api, from: Key, to: Key): boolean {
 }
 
 export function Board(props: BoardProps) {
-  const { fen, orientation, turn, lastMove, inCheck, dests, movable = 'both', shapes, squareClasses, premove } = props;
+  const {
+    fen,
+    orientation,
+    turn,
+    lastMove,
+    inCheck,
+    dests,
+    movable = 'both',
+    shapes,
+    squareClasses,
+    premove,
+  } = props;
   const boardTheme = useSettings((s) => s.boardTheme);
   const pieceSet = useSettings((s) => s.pieceSet);
   const showCoordinates = useSettings((s) => s.showCoordinates);
@@ -56,6 +69,10 @@ export function Board(props: BoardProps) {
   // Map that we mutate and then redraw.
   const customRef = useRef(new Map<Key, string>());
   const [promo, setPromo] = useState<{ from: Square; to: Square } | null>(null);
+  // Arrows and highlights the user draws with the right mouse button.
+  const [userMarks, setUserMarks] = useState<Mark[]>([]);
+  const [draft, setDraft] = useState<Mark | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   const config = useMemo<Config>(
     () => ({
@@ -77,9 +94,22 @@ export function Board(props: BoardProps) {
       },
       premovable: { enabled: !!premove, showDests: true },
       draggable: { enabled: true, showGhost: true },
-      drawable: { enabled: true, visible: true, autoShapes: shapes ?? [] },
+      // Arrows and highlights are drawn by <ArrowLayer>; Chessground only draws custom badges.
+      drawable: { enabled: false, visible: true, autoShapes: (shapes ?? []).filter((x) => x.customSvg) },
     }),
-    [fen, orientation, turn, inCheck, lastMove, showCoordinates, animationMs, movable, dests, premove, shapes],
+    [
+      fen,
+      orientation,
+      turn,
+      inCheck,
+      lastMove,
+      showCoordinates,
+      animationMs,
+      movable,
+      dests,
+      premove,
+      shapes,
+    ],
   );
   const configRef = useRef(config);
   useEffect(() => {
@@ -115,10 +145,6 @@ export function Board(props: BoardProps) {
         ...configRef.current.premovable,
         events: { set: (o, d) => propsRef.current.onPremove?.(o as Square, d as Square) },
       },
-      drawable: {
-        ...configRef.current.drawable,
-        onChange: (s) => propsRef.current.onUserShapes?.(s),
-      },
     });
     apiRef.current = api;
     return () => {
@@ -134,8 +160,8 @@ export function Board(props: BoardProps) {
     if (!api) return;
     const next: Config = { ...config };
     if (lastFen.current !== fen) {
-      next.drawable = { ...config.drawable, shapes: [] };
       lastFen.current = fen;
+      setUserMarks([]);
     }
     api.set(next);
     // A queued premove is played as soon as it is the user's turn again.
@@ -156,6 +182,58 @@ export function Board(props: BoardProps) {
     return vars as CSSProperties;
   }, [boardTheme, pieceSet]);
 
+  const squareAt = (e: { clientX: number; clientY: number }): string | null => {
+    const r = wrapRef.current?.getBoundingClientRect();
+    return r ? squareFromPoint(e.clientX - r.left, e.clientY - r.top, r.width, r.height, orientation) : null;
+  };
+  const modifierColor = (e: {
+    shiftKey: boolean;
+    ctrlKey: boolean;
+    altKey: boolean;
+    metaKey: boolean;
+  }): MarkColor => (e.shiftKey ? 'red' : e.ctrlKey || e.metaKey ? 'blue' : e.altKey ? 'yellow' : 'green');
+
+  const commitMark = (m: Mark) => {
+    setUserMarks((cur) => {
+      const same = (x: Mark) => x.from === m.from && (x.to ?? '') === (m.to ?? '');
+      const existing = cur.find(same);
+      // Drawing the same thing in the same colour again removes it; in another colour it recolours it.
+      const next = existing
+        ? cur.filter((x) => !same(x)).concat(existing.color === m.color ? [] : [m])
+        : [...cur, m];
+      return next;
+    });
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button === 2) {
+      const sq = squareAt(e);
+      if (!sq) return;
+      e.preventDefault();
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      setDraft({ from: sq, color: modifierColor(e) });
+    } else if (e.button === 0) {
+      // Any ordinary click on the board clears what was drawn.
+      setUserMarks((cur) => (cur.length ? [] : cur));
+    }
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!draft) return;
+    const sq = squareAt(e);
+    if (sq && sq !== (draft.to ?? draft.from)) setDraft({ ...draft, to: sq });
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    if (!draft || e.button !== 2) return;
+    commitMark(draft.to && draft.to !== draft.from ? draft : { from: draft.from, color: draft.color });
+    setDraft(null);
+  };
+
+  useEffect(() => {
+    propsRef.current.onUserShapes?.(
+      userMarks.map((m) => ({ orig: m.from as Key, dest: m.to as Key | undefined, brush: m.color })),
+    );
+  }, [userMarks]);
+
   const cancelPromo = () => {
     setPromo(null);
     apiRef.current?.set(configRef.current);
@@ -166,8 +244,24 @@ export function Board(props: BoardProps) {
       className={`rk-board orientation-${orientation} relative aspect-square w-full select-none ${props.className ?? ''}`}
       style={{ ...style, containerType: 'inline-size' }}
       data-testid="board"
+      ref={wrapRef}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => setDraft(null)}
+      onContextMenu={(e) => e.preventDefault()}
     >
       <div ref={hostRef} className="h-full w-full" />
+      <ArrowLayer
+        marks={[
+          ...(shapes ?? [])
+            .filter((x) => !x.customSvg)
+            .map<Mark>((x) => ({ from: x.orig, to: x.dest, color: asMarkColor(x.brush) })),
+          ...userMarks,
+        ]}
+        ghost={draft}
+        orientation={orientation}
+      />
       {promo && (
         <PromotionPicker
           to={promo.to}
