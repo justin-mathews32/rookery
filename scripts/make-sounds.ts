@@ -48,35 +48,40 @@ function room(buf: Float32Array, amount = 1): Float32Array {
 }
 
 /**
- * A soft, rounded wooden "thock": a muffled contact burst, a handful of fast-decaying inharmonic wood
- * resonances, and a low body whose pitch drops a little as it rings out. Rounder and heavier than a
- * bright click; the top end is rolled off.
+ * A dry wooden "tok". Measurements of a real wooden-board recording (used only as a yardstick, nothing is
+ * copied) show the energy falling by 20 dB within ~12 ms and 40 dB within ~45 ms, a low thump near 80 Hz
+ * and a cluster of resonances between about 600 and 1100 Hz. This models that: a short low thump, a few
+ * tightly-spaced fast-decaying resonances, and a tiny contact burst. Long ringing would sound like a
+ * bell or a drum, not a piece on a board.
  */
-function knock(freq: number, opts: { decay?: number; click?: number; body?: number; seed?: number; lengthMs?: number; bright?: number } = {}): Float32Array {
-  const { decay = 0.04, click = 0.6, body = 0.38, seed = 1, lengthMs = 220, bright = 4600 } = opts;
+function knock(
+  freq: number,
+  opts: { ring?: number; click?: number; thump?: number; thumpHz?: number; seed?: number; lengthMs?: number; bright?: number } = {},
+): Float32Array {
+  const { ring = 0.85, click = 0.5, thump = 0.55, thumpHz = 85, seed = 1, lengthMs = 170, bright = 4800 } = opts;
   const out = new Float32Array(N(lengthMs));
   const noise = rng(seed);
-  // wood-like (inharmonic) partial ratios, amplitudes and relative decay times
+  // [frequency ratio, amplitude, decay time constant in ms]
   const partials: [number, number, number][] = [
-    [1, 1, 1],
-    [1.62, 0.5, 0.7],
-    [2.41, 0.28, 0.5],
-    [3.7, 0.12, 0.3],
+    [1, 1, 9],
+    [1.085, 0.7, 8],
+    [1.31, 0.55, 7],
+    [1.73, 0.3, 6],
+    [2.4, 0.14, 4],
   ];
   let phase = 0;
   for (let i = 0; i < out.length; i++) {
     const t = i / SR;
     let v = 0;
-    for (const [ratio, amp, d] of partials) v += amp * Math.sin(2 * Math.PI * freq * ratio * t) * Math.exp(-t / (decay * d));
-    // body: a low sine that starts a third higher and settles, which gives the "thock"
-    const f = freq * 0.5 * (1 + 0.35 * Math.exp(-t / 0.012));
+    for (const [ratio, amp, tau] of partials) v += amp * Math.sin(2 * Math.PI * freq * ratio * t) * Math.exp(-t / ((tau * ring) / 1000));
+    // low thump: starts a little sharp and settles
+    const f = thumpHz * (1 + 0.25 * Math.exp(-t / 0.01));
     phase += (2 * Math.PI * f) / SR;
-    v += body * Math.sin(phase) * Math.exp(-t / (decay * 1.1));
-    // contact: a very short noise burst (low-passed below, so it thumps instead of ticking)
-    if (t < 0.012) v += click * noise() * Math.exp(-t / 0.0022);
+    v += thump * Math.sin(phase) * Math.exp(-t / (0.016 * ring));
+    if (t < 0.008) v += click * noise() * Math.exp(-t / 0.0012);
     out[i] = v;
   }
-  return room(lowpass(out, bright));
+  return room(lowpass(out, bright), 0.6);
 }
 
 /** A soft bell / chime: harmonic-ish partials with a slower decay. */
@@ -128,23 +133,23 @@ interface Sound {
 }
 const sounds: Record<string, Sound> = {};
 
-// Move: a soft, rounded thock; three slightly different pitches so repeats do not sound identical.
-[[520, 11], [480, 12], [560, 13]].forEach(([f, seed], i) => {
-  sounds[i === 0 ? 'move' : `move${i + 1}`] = { samples: knock(f!, { decay: 0.036, seed: seed!, lengthMs: 200 }), level: 0.55 };
+// Move: a dry wooden tok; three slightly different pitches so repeats do not sound identical.
+[[640, 11, 82], [605, 12, 78], [675, 13, 88]].forEach(([f, seed, th], i) => {
+  sounds[i === 0 ? 'move' : `move${i + 1}`] = { samples: knock(f!, { seed: seed!, thumpHz: th!, lengthMs: 180 }), level: 0.6 };
 });
 
-// Capture: heavier and lower, with the captured piece being knocked aside a moment later.
-[[400, 21], [372, 22]].forEach(([f, seed], i) => {
+// Capture: firmer and a little higher in the mids, with a quick second tap as the captured piece is moved aside.
+[[1020, 21], [960, 22]].forEach(([f, seed], i) => {
   const b = blank(340);
-  mix(b, knock(f!, { decay: 0.05, click: 0.85, body: 0.55, seed: seed!, lengthMs: 260, bright: 4000 }));
-  mix(b, knock(f! * 1.35, { decay: 0.03, click: 0.6, body: 0.2, seed: seed! + 5, lengthMs: 200, bright: 4600 }), 38, 0.8);
-  sounds[i === 0 ? 'capture' : 'capture2'] = { samples: b, level: 0.82 };
+  mix(b, knock(f!, { ring: 1.0, click: 0.9, thump: 0.12, thumpHz: 95, seed: seed!, lengthMs: 200 }));
+  mix(b, knock(f! * 0.8, { ring: 0.8, click: 0.5, thump: 0.1, thumpHz: 110, seed: seed! + 5, lengthMs: 160 }), 42, 0.75);
+  sounds[i === 0 ? 'capture' : 'capture2'] = { samples: b, level: 0.85 };
 });
 
 // Check: the move knock plus a short bright alert.
 sounds.check = (() => {
   const b = blank(520);
-  mix(b, knock(580, { decay: 0.04, click: 0.7, seed: 31, lengthMs: 220 }));
+  mix(b, knock(700, { ring: 1.15, click: 0.7, seed: 31, lengthMs: 200 }));
   mix(b, bell(1568, { decay: 0.13, gain: 0.55, lengthMs: 420 }), 60);
   mix(b, bell(2093, { decay: 0.1, gain: 0.3, lengthMs: 360 }), 90);
   return { samples: b, level: 0.78 };
@@ -153,15 +158,15 @@ sounds.check = (() => {
 // Castling: two knocks, the king and then the rook.
 sounds.castle = (() => {
   const b = blank(360);
-  mix(b, knock(460, { decay: 0.038, seed: 41, lengthMs: 210 }));
-  mix(b, knock(570, { decay: 0.034, seed: 42, lengthMs: 210 }), 120, 0.9);
+  mix(b, knock(600, { seed: 41, thumpHz: 80, lengthMs: 180 }));
+  mix(b, knock(700, { seed: 42, thumpHz: 90, lengthMs: 180 }), 125, 0.9);
   return { samples: b, level: 0.65 };
 })();
 
 // Promotion: a knock and a rising two-note chime.
 sounds.promote = (() => {
   const b = blank(760);
-  mix(b, knock(520, { decay: 0.036, seed: 51, lengthMs: 200 }));
+  mix(b, knock(640, { seed: 51, lengthMs: 180 }));
   mix(b, bell(988, { decay: 0.16, gain: 0.6, lengthMs: 520 }), 95);
   mix(b, bell(1319, { decay: 0.2, gain: 0.7, lengthMs: 620 }), 205);
   return { samples: b, level: 0.72 };
@@ -177,7 +182,7 @@ sounds.gameEnd = (() => {
 // Game start: a soft knock and a gentle two-note rising chime.
 sounds.gameStart = (() => {
   const b = blank(700);
-  mix(b, knock(520, { decay: 0.036, seed: 71, lengthMs: 200 }));
+  mix(b, knock(640, { seed: 71, lengthMs: 180 }));
   mix(b, bell(659, { decay: 0.14, gain: 0.45, lengthMs: 480 }), 110);
   mix(b, bell(880, { decay: 0.18, gain: 0.5, lengthMs: 520 }), 200);
   return { samples: b, level: 0.62 };
@@ -186,7 +191,7 @@ sounds.gameStart = (() => {
 // Notification tick (wrong move in drills, and similar).
 sounds.notify = (() => {
   const b = blank(300);
-  mix(b, knock(880, { decay: 0.02, click: 0.6, body: 0.1, seed: 61, lengthMs: 140 }));
+  mix(b, knock(980, { ring: 0.8, click: 0.6, thump: 0.1, seed: 61, lengthMs: 140 }));
   mix(b, bell(1760, { decay: 0.07, gain: 0.25, lengthMs: 220 }), 20);
   return { samples: b, level: 0.55 };
 })();

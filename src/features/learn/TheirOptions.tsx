@@ -1,6 +1,7 @@
 import { Ban, Zap } from 'lucide-react';
 import type { TreeNode } from '@/data/types';
 import { MoveText } from '@/components/board/MoveText';
+import { WhyMove } from '@/components/board/WhyMove';
 import { whoMoved } from '@/lib/repertoire/parse';
 
 const firstSentence = (t: string) => {
@@ -72,7 +73,7 @@ export function TheirOptions({ options, onPick }: { options: TreeNode[]; onPick:
 }
 
 /** Your own move choices: the recommended move first, other good options, and moves to avoid. */
-export function YourMove({ options, onPick }: { options: TreeNode[]; onPick: (n: TreeNode) => void }) {
+export function YourMove({ options, onPick, fen }: { options: TreeNode[]; onPick: (n: TreeNode) => void; fen: string }) {
   const good = options.filter((o) => !o.avoid);
   const bad = options.filter((o) => o.avoid);
   const [best, ...others] = good;
@@ -90,6 +91,7 @@ export function YourMove({ options, onPick }: { options: TreeNode[]; onPick: (n:
           <span className="text-sm font-semibold opacity-80">Play the recommended move</span>
         </button>
       )}
+      {best && <WhyMove fen={fen} node={best} className="mb-2" />}
       {others.map((o) => (
         <button
           key={o.san}

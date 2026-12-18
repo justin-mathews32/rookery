@@ -195,7 +195,7 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
         {step?.mover === 'opponent' && (
           <TheirOptions options={step.options} onPick={(n) => setPath([...path, n.san])} />
         )}
-        {step?.mover === 'user' && <YourMove options={step.options} onPick={(n) => setPath([...path, n.san])} />}
+        {step?.mover === 'user' && <YourMove options={step.options} onPick={(n) => setPath([...path, n.san])} fen={node.fen} />}
 
         <MoveGuide
           key={node.fen}

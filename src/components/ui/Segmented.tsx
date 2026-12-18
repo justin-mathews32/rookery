@@ -10,15 +10,15 @@ export function Segmented<T extends string | number>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg bg-panel-2 p-1">
+    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full flex-wrap rounded-[10px] bg-black/25 p-1">
       {options.map((o) => (
         <button
           key={String(o.value)}
           role="radio"
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`rounded-md px-3 py-1.5 text-sm font-semibold transition ${
-            o.value === value ? 'bg-raise text-ink shadow' : 'text-muted hover:text-ink'
+          className={`rounded-lg px-3 py-1.5 text-sm font-bold transition ${
+            o.value === value ? 'bg-[#4b4846] text-ink shadow-[0_2px_0_rgb(0_0_0/0.3)]' : 'text-muted hover:text-ink'
           }`}
         >
           {o.label}

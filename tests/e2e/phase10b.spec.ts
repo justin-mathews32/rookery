@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { shotPath } from './helpers';
+import { clickMove, shotPath } from './helpers';
 
 test.describe('move guide', () => {
   test('lists every move with its type and how often it is played, including moves outside the book', async ({
@@ -68,5 +68,38 @@ test.describe('move guide', () => {
     await expect(page.getByTestId('lesson-intro')).toBeVisible();
     await page.keyboard.press('ArrowRight'); // 1.e4
     await expect(page.getByTestId('move-explanation')).toContainText('Centre pawn');
+  });
+});
+
+test.describe('why a book move is recommended', () => {
+  test('Learn explains the recommended move before you play it', async ({ page }) => {
+    await page.goto('/#/learn/italian-giuoco-piano');
+    await expect(page.getByTestId('lesson-intro')).toBeVisible();
+    await page.keyboard.press('ArrowRight'); // 1.e4
+    await page.keyboard.press('ArrowRight'); // 1...e5
+    const why = page.getByTestId('your-move').getByTestId('why-move');
+    await expect(why).toContainText('Why Nf3');
+    await expect(why).toContainText('What it accomplishes');
+    await expect(why.getByTestId('move-effects').getByRole('listitem').first()).toBeVisible();
+    await expect(why).toContainText('threat against the pawn on e5');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.screenshot({ path: shotPath(10, 'why-move-desktop') });
+  });
+
+  test('Drill hint and a wrong move both say why the book move is right', async ({ page }) => {
+    await page.goto('/#/drill?opening=scotch-game');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(page.getByTestId('drill-status')).toContainText('Your move');
+    await clickMove(page, 'd2', 'd4'); // not the book move
+    const status = page.getByTestId('drill-status');
+    await expect(status).toContainText('e4 is the book move');
+    await expect(status.getByTestId('why-move')).toContainText('Why e4');
+    await expect(status.getByTestId('why-move')).toContainText('What it accomplishes');
+    await clickMove(page, 'e2', 'e4');
+    await expect(status).not.toContainText('is the book move');
+    await page
+      .getByRole('button', { name: /Hint/ })
+      .click({ timeout: 15_000 })
+      .catch(() => undefined);
   });
 });

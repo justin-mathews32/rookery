@@ -1,7 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clickMove, playMove, shotPath } from './helpers';
 
-async function startGame(page: Page, opts: { level?: string; tc?: string; opening?: string; mode?: RegExp; side?: string } = {}) {
+async function startGame(
+  page: Page,
+  opts: { level?: string; tc?: string; opening?: string; mode?: RegExp; side?: string } = {},
+) {
   await page.goto('/#/play');
   await expect(page.getByTestId('bot-levels')).toBeVisible();
   if (opts.level) await page.getByRole('radio', { name: new RegExp(opts.level) }).click();
@@ -14,7 +17,12 @@ async function startGame(page: Page, opts: { level?: string; tc?: string; openin
   await page.getByRole('button', { name: 'Start game' }).click();
 }
 
-const moveCount = (page: Page) => page.getByTestId('move-list').getByRole('button').count().catch(() => 0);
+const moveCount = (page: Page) =>
+  page
+    .getByTestId('move-list')
+    .getByRole('button')
+    .count()
+    .catch(() => 0);
 
 test.describe('play against the engine', () => {
   test('setup lists nine bot levels, four time controls and openings', async ({ page }) => {
@@ -22,7 +30,8 @@ test.describe('play against the engine', () => {
     await page.goto('/#/play');
     await expect(page.getByTestId('bot-levels').getByRole('radio')).toHaveCount(9);
     await expect(page.getByTestId('setup-time').getByRole('radio')).toHaveCount(4);
-    for (const t of ['No clock', '10 min', '5 | 3', '3 | 2']) await expect(page.getByTestId('setup-time').getByRole('radio', { name: t })).toBeVisible();
+    for (const t of ['No clock', '10 min', '5 | 3', '3 | 2'])
+      await expect(page.getByTestId('setup-time').getByRole('radio', { name: t })).toBeVisible();
     await expect(page.getByLabel('Opening to play').locator('option')).toHaveCount(41);
     await page.screenshot({ path: shotPath(6, 'play-setup-desktop') });
   });
@@ -62,13 +71,18 @@ test.describe('play against the engine', () => {
     await expect(page.getByTestId('result-modal')).toHaveCount(0);
   });
 
-  test('resigning ends the game with a result modal; review, rematch and new game are offered; history is saved', async ({ page }) => {
+  test('resigning ends the game with a result modal; review, rematch and new game are offered; history is saved', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await startGame(page, { level: 'Rookie' });
     await playMove(page, 'e2', 'e4');
     await expect.poll(() => moveCount(page), { timeout: 15_000 }).toBe(2);
     await page.getByRole('button', { name: 'Resign' }).click();
-    await page.getByRole('dialog', { name: 'Resign this game?' }).getByRole('button', { name: 'Resign' }).click();
+    await page
+      .getByRole('dialog', { name: 'Resign this game?' })
+      .getByRole('button', { name: 'Resign' })
+      .click();
     const modal = page.getByTestId('result-modal');
     await expect(modal).toContainText('You lost by resignation');
     await expect(modal.getByRole('link', { name: 'Review game' })).toBeVisible({ timeout: 10_000 });
@@ -84,18 +98,20 @@ test.describe('play against the engine', () => {
     await expect(page.getByTestId('recent-games')).toContainText('Loss');
   });
 
-  test('following an opening: the bot plays book replies and you are told when you leave the book', async ({ page }) => {
+  test('following an opening: the bot plays book replies and you are told when you leave the book', async ({
+    page,
+  }) => {
     await startGame(page, { level: 'Rookie', opening: 'scotch-game', mode: /Play the line/ });
     await playMove(page, 'e2', 'e4');
     await expect.poll(() => moveCount(page), { timeout: 15_000 }).toBe(2);
     await expect(page.getByTestId('move-list')).toContainText('e5'); // the only book reply
     await playMove(page, 'g1', 'f3');
+    // The bot picks one of the book replies (Nc6 mostly, but the book also covers Nf6, d6 and others).
     await expect.poll(() => moveCount(page), { timeout: 15_000 }).toBe(4);
-    await expect(page.getByTestId('move-list')).toContainText('Nc6');
     await expect(page.getByTestId('book-notice')).toHaveCount(0);
-    await playMove(page, 'h2', 'h3'); // not the book move (d4)
+    await playMove(page, 'h2', 'h3'); // not a book move
     await expect(page.getByTestId('book-notice')).toContainText('You left the Scotch Game book');
-    await expect(page.getByTestId('book-notice')).toContainText('book move was d4');
+    await expect(page.getByTestId('book-notice')).toContainText('The book move was');
     await page.screenshot({ path: shotPath(6, 'play-left-book-desktop') });
   });
 

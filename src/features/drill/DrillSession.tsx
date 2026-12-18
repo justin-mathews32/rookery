@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playSound } from '@/audio/sounds';
 import { BoardColumn } from '@/components/board/BoardColumn';
 import { MoveList } from '@/components/board/MoveList';
+import { WhyMove } from '@/components/board/WhyMove';
 import { useStore } from 'zustand';
 import { Workspace } from '@/components/layout/Workspace';
 import { Button } from '@/components/ui/Button';
@@ -13,7 +14,7 @@ import type { TreeNode } from '@/data/types';
 import { gradeCard, recordMistake } from '@/db/srsRepo';
 import { recordActivity } from '@/db/progressRepo';
 import {
-  chainTree, giveUp, playOpponentMove, playUserMove, runGrade, sanFromMove, sanToSquares, startRun, takeHint, whyBookMove,
+  chainTree, giveUp, playOpponentMove, playUserMove, runGrade, sanFromMove, sanToSquares, startRun, takeHint,
   type DrillRunState,
 } from '@/lib/drill/run';
 import { lineId } from '@/lib/drill/queue';
@@ -217,7 +218,8 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
               }`}
             >
               {pending ? (
-                pending.wrong === '' ? (
+                <>
+                  {pending.wrong === '' ? (
                   <span className="flex gap-2">
                     <Lightbulb size={18} className="shrink-0 text-warn" />
                     <span>
@@ -237,10 +239,12 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
                           <b className="font-mono">{pending.wrong}</b> is not the book move.{' '}
                         </>
                       )}
-                      {whyBookMove(pending.correct)} Play it to continue.
+                      <b className="font-mono">{pending.correct.san}</b> is the book move. Play it to continue.
                     </span>
                   </span>
-                )
+                  )}
+                  <WhyMove fen={run.node.fen} node={pending.correct} className="mt-3" />
+                </>
               ) : run.status === 'opponent' ? (
                 <span className="text-muted">Opponent is thinking…</span>
               ) : flash ? (

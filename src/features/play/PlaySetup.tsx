@@ -1,6 +1,8 @@
 import { Bot, Clock, Palette, PlayCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Avatar } from '@/components/board/Avatar';
+import { MiniBoard } from '@/components/board/MiniBoard';
 import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Segmented';
 import type { Opening } from '@/data/types';
@@ -44,8 +46,8 @@ export function PlaySetup({
   };
 
   const section = (icon: React.ReactNode, title: string, children: React.ReactNode, testId?: string) => (
-    <section className="rounded-xl bg-panel p-5 shadow-card" data-testid={testId}>
-      <h2 className="mb-3 flex items-center gap-2 font-bold">
+    <section className="border-b border-line/60 pb-5 last:border-0 last:pb-0" data-testid={testId}>
+      <h2 className="mb-3 flex items-center gap-2 text-[15px] font-extrabold">
         <span className="text-accent">{icon}</span>
         {title}
       </h2>
@@ -55,17 +57,39 @@ export function PlaySetup({
 
   const followLocksSide = !!opening && bookMode === 'follow';
 
+  const previewSide = followLocksSide ? opening!.side : side === 'black' ? 'black' : 'white';
+  const botLevel = BOT_LEVELS.find((l) => l.id === level);
+  const strip = (name: string, sub: string, bot: boolean) => (
+    <div className="flex items-center gap-2.5 px-0.5 py-0.5">
+      <Avatar name={name} bot={bot} />
+      <div className="leading-tight">
+        <div className="text-sm font-bold">{name}</div>
+        <div className="text-xs text-muted">{sub}</div>
+      </div>
+    </div>
+  );
+  const botStrip = strip(botLevel?.name ?? 'Bot', `≈ ${botLevel ? (botLevel.approxElo >= 3000 ? 'max' : botLevel.approxElo) : ''}`, true);
+  const youStrip = strip('You', previewSide === 'white' ? 'White' : 'Black', false);
+
   return (
-    <div className="mx-auto max-w-4xl p-4 desk:p-8">
+    <div className="mx-auto max-w-6xl p-4 desk:p-8">
       <div className="mb-6 flex items-center gap-3">
-        <PlayCircle size={26} className="text-accent" />
+        <PlayCircle size={30} className="text-accent" />
         <div>
-          <h1 className="text-2xl font-extrabold">Play</h1>
+          <h1 className="text-3xl font-black">Play</h1>
           <p className="text-sm text-muted">Play the engine, with or without an opening.</p>
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
+        <div className="mx-auto flex w-full max-w-[520px] flex-col gap-2" aria-hidden="true">
+          {previewSide === 'white' ? botStrip : youStrip}
+          <MiniBoard fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" orientation={previewSide} className="shadow-card" />
+          {previewSide === 'white' ? youStrip : botStrip}
+        </div>
+
+        <div className="rounded-xl bg-panel p-5 shadow-card desk:p-6">
+          <div className="flex flex-col gap-5">
         {section(
           <Palette size={18} />,
           'Your colour',
@@ -153,13 +177,14 @@ export function PlaySetup({
             ))}
           </div>,
         )}
-      </div>
-
-      <div className="mt-6 flex items-center gap-3">
-        <Button variant="primary" size="lg" onClick={start}>
-          Start game
-        </Button>
-        <span className="text-xs text-muted">Bot levels are approximate: they are tuned so stronger levels reliably beat weaker ones.</span>
+          </div>
+          <div className="mt-6 flex flex-col gap-3">
+            <Button variant="primary" size="lg" className="w-full" onClick={start}>
+              Start game
+            </Button>
+            <span className="text-center text-xs text-muted">Bot levels are approximate: they are tuned so stronger levels reliably beat weaker ones.</span>
+          </div>
+        </div>
       </div>
 
       {recent.length > 0 && (

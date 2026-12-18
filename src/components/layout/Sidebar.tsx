@@ -21,25 +21,25 @@ export function Sidebar({ dueCount = 0 }: { dueCount?: number }) {
   return (
     <nav
       aria-label="Main"
-      className={`hidden shrink-0 flex-col bg-panel py-3 shadow-card transition-[width] desk:flex ${collapsed ? 'w-[68px]' : 'w-[212px]'}`}
+      className={`hidden shrink-0 flex-col bg-panel py-3 shadow-[2px_0_0_rgb(0_0_0/0.25)] transition-[width] desk:flex ${collapsed ? 'w-[72px]' : 'w-[232px]'}`}
     >
-      <div className={`mb-4 flex items-center gap-2 px-4 ${collapsed ? 'justify-center px-0' : ''}`}>
-        <Castle size={28} className="text-accent" />
-        {!collapsed && <span className="text-xl font-extrabold tracking-tight">Rookery</span>}
+      <div className={`mb-5 flex items-center gap-2.5 px-5 pt-1 ${collapsed ? 'justify-center px-0' : ''}`}>
+        <Castle size={32} className="text-accent" strokeWidth={2.2} />
+        {!collapsed && <span className="text-[26px] font-black tracking-tight">Rookery</span>}
       </div>
-      <ul className="flex flex-1 flex-col gap-1 px-2">
+      <ul className="flex flex-1 flex-col gap-0.5 px-2.5">
         {NAV.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <NavLink
               to={to}
               title={collapsed ? label : undefined}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold transition ${collapsed ? 'justify-center' : ''} ${
-                  isActive ? 'bg-raise text-ink' : 'text-muted hover:bg-panel-2 hover:text-ink'
+                `group flex items-center gap-3.5 rounded-lg px-3.5 py-3 text-[17px] font-bold transition ${collapsed ? 'justify-center' : ''} ${
+                  isActive ? 'bg-[#3d3a37] text-ink' : 'text-ink/70 hover:bg-[#33302d] hover:text-ink'
                 }`
               }
             >
-              <Icon size={22} aria-hidden="true" />
+              <Icon size={24} aria-hidden="true" strokeWidth={2.1} className="shrink-0 text-accent/90 transition group-hover:text-accent" />
               {!collapsed && <span className="flex-1">{label}</span>}
               {!collapsed && label === 'Drill' && dueCount > 0 && (
                 <span className="rounded-full bg-accent px-2 text-xs font-bold text-accent-ink">{dueCount}</span>

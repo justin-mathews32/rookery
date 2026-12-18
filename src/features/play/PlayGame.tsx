@@ -130,12 +130,14 @@ export function PlayGame({
       if (!node && !deviated.current) {
         deviated.current = true;
         const parent = nodeAtPath(opening.tree, sans.slice(0, -1));
-        const book = parent?.children.filter((c) => !c.avoid).map((c) => c.san) ?? [];
+        const bookNodes = parent?.children.filter((c) => !c.avoid) ?? [];
+        const book = bookNodes.map((c) => c.san);
+        const why = bookNodes[0] ? ` ${bookNodes[0].san}: ${bookNodes[0].comment}` : '';
         setNotice({
           kind: 'left',
           text:
             mover === userSide
-              ? `You left the ${opening.name} book. ${book.length ? `The book move was ${book.join(' or ')}.` : ''} You are on your own now.`
+              ? `You left the ${opening.name} book. ${book.length ? `The book move was ${book.join(' or ')}.${why}` : ''} You are on your own now.`
               : `The bot left the ${opening.name} line. You are on your own now.`,
         });
       } else if (node && node.children.length === 0 && !endNoticed.current && config.bookMode === 'follow') {

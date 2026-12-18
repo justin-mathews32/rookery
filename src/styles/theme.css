@@ -42,6 +42,11 @@ body,
   height: 100%;
 }
 
+h1,
+h2 {
+  letter-spacing: -0.015em;
+}
+
 body {
   margin: 0;
   background: var(--color-bg);
