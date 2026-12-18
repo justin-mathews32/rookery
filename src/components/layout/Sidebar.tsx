@@ -1,5 +1,5 @@
 import {
-  BookOpen, ChartNoAxesCombined, ChevronsLeft, ChevronsRight, ClipboardCheck, GraduationCap, House, Microscope, Settings, Swords, Target, Castle,
+  BookOpen, ChartNoAxesCombined, ChevronsLeft, ChevronsRight, ClipboardCheck, Compass, GraduationCap, House, Microscope, Settings, Swords, Target, Castle,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useSettings } from '@/stores/settingsStore';
@@ -11,6 +11,7 @@ export const NAV = [
   { to: '/drill', label: 'Drill', icon: Target },
   { to: '/openings', label: 'Openings', icon: BookOpen },
   { to: '/review', label: 'Review', icon: ClipboardCheck },
+  { to: '/explore', label: 'Explore', icon: Compass },
   { to: '/analysis', label: 'Analysis', icon: Microscope },
   { to: '/progress', label: 'Progress', icon: ChartNoAxesCombined },
   { to: '/settings', label: 'Settings', icon: Settings },
@@ -63,14 +64,14 @@ export function Sidebar({ dueCount = 0 }: { dueCount?: number }) {
 
 export function MobileNav({ dueCount = 0 }: { dueCount?: number }) {
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-panel desk:hidden">
+    <nav aria-label="Main" className="thin-scroll fixed inset-x-0 bottom-0 z-40 flex overflow-x-auto border-t border-line bg-panel desk:hidden">
       {NAV.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
           end={to === '/'}
           className={({ isActive }) =>
-            `relative flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0 py-2 text-[9.5px] font-semibold ${isActive ? 'text-accent' : 'text-muted'}`
+            `relative flex min-w-[58px] flex-1 flex-col items-center gap-0.5 px-0 py-2 text-[10px] font-semibold ${isActive ? 'text-accent' : 'text-muted'}`
           }
         >
           <Icon size={19} aria-hidden="true" />

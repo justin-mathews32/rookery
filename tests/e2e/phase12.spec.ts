@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { shotPath } from './helpers';
+import { clickMove, shotPath } from './helpers';
 
 const BODY = {
   white: 600,
@@ -84,5 +84,48 @@ test.describe('Lichess explorer settings', () => {
     await page.getByLabel('Rating range').selectOption('advanced');
     await page.reload();
     await expect(page.getByLabel('Rating range')).toHaveValue('advanced');
+  });
+});
+
+test.describe('Explore page', () => {
+  test('you can move both sides, and the card says where the position stands in opening theory', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/explore');
+    await expect(page.getByTestId('opening-name')).toHaveText('Starting position');
+    await clickMove(page, 'e2', 'e4');
+    await expect(page.getByTestId('opening-name')).toContainText("King's Pawn");
+    await expect(page.getByTestId('theory-card')).toContainText('In opening theory');
+    await clickMove(page, 'e7', 'e5'); // the opponent's move, moved by you
+    await expect(page.getByTestId('move-list')).toContainText('e5');
+    await page.screenshot({ path: shotPath(12, 'explore-desktop') });
+
+    // Wander off the named openings.
+    for (const [f, t] of [
+      ['a2', 'a3'],
+      ['a7', 'a6'],
+      ['h2', 'h3'],
+      ['h7', 'h6'],
+      ['b2', 'b3'],
+      ['b7', 'b6'],
+    ] as const)
+      await clickMove(page, f, t);
+    await expect(page.getByTestId('theory-card')).toContainText('Past the named openings');
+  });
+
+  test('practice mode only lets you move your own side', async ({ page }) => {
+    await page.goto('/#/explore');
+    await page.getByRole('radio', { name: 'Practice my side' }).click();
+    await page.getByRole('radio', { name: 'Black' }).click();
+    await expect(page.locator('.rk-board.orientation-black')).toHaveCount(1);
+    // It is White's turn and you play Black, so a White piece must not move.
+    await clickMove(page, 'e2', 'e4', 'black');
+    await expect(page.getByTestId('move-list')).toHaveCount(0);
+    await page.getByRole('radio', { name: 'Explore both sides' }).click();
+    await clickMove(page, 'e2', 'e4', 'black');
+    await expect(page.getByTestId('move-list')).toContainText('e4');
+    await page.getByTestId('explore-reset').click();
+    await expect(page.getByTestId('opening-name')).toHaveText('Starting position');
   });
 });

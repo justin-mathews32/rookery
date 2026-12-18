@@ -99,7 +99,7 @@ test.describe('progress dashboard', () => {
 
 const ROUTES = [
   '#/play', '#/learn', '#/learn/caro-kann', '#/drill', '#/openings', '#/openings/scotch-game', '#/openings?tab=explorer',
-  '#/review', '#/analysis', '#/progress', '#/settings',
+  '#/review', '#/analysis', '#/explore', '#/progress', '#/settings',
 ];
 
 test.describe('responsive layout', () => {
@@ -126,7 +126,7 @@ test.describe('responsive layout', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/#/analysis');
     const nav = page.getByRole('navigation', { name: 'Main' }).last();
-    for (const name of ['Play', 'Learn', 'Drill', 'Openings', 'Review', 'Analysis', 'Progress', 'Settings']) {
+    for (const name of ['Home', 'Play', 'Learn', 'Drill', 'Openings', 'Review', 'Explore', 'Analysis', 'Progress', 'Settings']) {
       await expect(nav.getByRole('link', { name })).toBeVisible();
     }
     await nav.getByRole('link', { name: 'Progress' }).click();

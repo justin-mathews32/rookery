@@ -7,7 +7,7 @@ import { MobileNav, Sidebar } from './Sidebar';
 const TITLES: Record<string, string> = {
   '': 'Home',
   play: 'Play', learn: 'Learn', drill: 'Drill', openings: 'Openings', review: 'Review',
-  analysis: 'Analysis', progress: 'Progress', settings: 'Settings',
+  explore: 'Explore', analysis: 'Analysis', progress: 'Progress', settings: 'Settings',
 };
 
 export function AppShell() {
