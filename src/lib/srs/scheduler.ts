@@ -75,9 +75,10 @@ export function review(card: SrsCard, grade: Grade, now: number): SrsCard {
 }
 
 /** Convert what happened during a run into a grade. */
-export function gradeRun(input: { mistakes: number; hints: number; gaveUp: boolean }): Grade {
+export function gradeRun(input: { mistakes: number; hints: number; softHints?: number; gaveUp: boolean }): Grade {
   if (input.gaveUp) return 0;
-  if (input.mistakes === 0 && input.hints === 0) return 5;
+  const soft = input.softHints ?? 0;
+  if (input.mistakes === 0 && input.hints === 0) return soft === 0 ? 5 : 4; // a nudge (piece or square) costs one grade
   if (input.mistakes === 0 && input.hints <= 1) return 3;
   if (input.mistakes === 1) return 3;
   if (input.mistakes === 2) return 2;

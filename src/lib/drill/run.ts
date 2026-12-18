@@ -24,7 +24,12 @@ export interface DrillRunState {
   /** Finish after the learner's next correct move (random-position drills). */
   oneMove: boolean;
   mistakes: number;
+  /** Positions where the full move was shown (hint level 3). */
   hints: number;
+  /** Positions where only a nudge was used (hint level 1 or 2). */
+  softHints: number;
+  /** How much help has been given for the position now on the board: 0 none, 1 the piece, 2 the square, 3 the move. */
+  hintLevel: 0 | 1 | 2 | 3;
   userMoves: number;
   correctFirstTry: number;
   gaveUp: boolean;
@@ -56,7 +61,7 @@ export function startRun(
     root, side, node, path: [...path],
     forced: opts.forced ?? null,
     oneMove: opts.oneMove ?? false,
-    mistakes: 0, hints: 0, userMoves: 0, correctFirstTry: 0, gaveUp: false,
+    mistakes: 0, hints: 0, softHints: 0, hintLevel: 0, userMoves: 0, correctFirstTry: 0, gaveUp: false,
     pending: null,
     status: statusFor(node, side),
   };
@@ -99,6 +104,7 @@ export function playUserMove(s: DrillRunState, san: string | null, attemptedSqua
       userMoves: s.userMoves + (first ? 1 : 0),
       correctFirstTry: s.correctFirstTry + (first ? 1 : 0),
       pending: null,
+      hintLevel: 0,
       status: s.oneMove ? 'done' : statusFor(node, s.side),
     };
   }
@@ -114,11 +120,48 @@ export function playUserMove(s: DrillRunState, san: string | null, attemptedSqua
   };
 }
 
+export const MAX_HINT_LEVEL = 3;
+
+/**
+ * Asks for the next level of help for the current position. Level 1 names the piece to move, level 2 adds the
+ * square it goes to, level 3 shows the whole move and why it is played. A position counts once, at the deepest
+ * level used: levels 1 and 2 cost a little (grade 4 at best), level 3 costs more (as a hint always did).
+ */
 export function takeHint(s: DrillRunState): DrillRunState {
-  if (s.status !== 'user' || s.pending) return s;
+  if (s.status !== 'user' || s.pending || s.hintLevel >= MAX_HINT_LEVEL) return s;
   const correct = bookMove(s);
   if (!correct) return s;
-  return { ...s, hints: s.hints + 1, pending: { wrong: '', correct, wrongSquare: null, alsoGood: false } };
+  const level = (s.hintLevel + 1) as 1 | 2 | 3;
+  if (level < 3) return { ...s, hintLevel: level, softHints: s.softHints + (level === 1 ? 1 : 0) };
+  return {
+    ...s,
+    hintLevel: 3,
+    hints: s.hints + 1,
+    softHints: Math.max(0, s.softHints - (s.hintLevel > 0 ? 1 : 0)),
+    pending: { wrong: '', correct, wrongSquare: null, alsoGood: false },
+  };
+}
+
+const PIECE_NAME: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+
+export interface HintDetail {
+  level: 1 | 2 | 3;
+  /** "knight", "pawn", … */
+  piece: string;
+  from: string;
+  /** Known from level 2. */
+  to: string | null;
+}
+
+/** What the current hint level reveals, or null when no hint is active. */
+export function hintDetail(s: DrillRunState): HintDetail | null {
+  if (s.hintLevel === 0) return null;
+  const correct = bookMove(s);
+  if (!correct) return null;
+  const sq = sanToSquares(s.node.fen, correct.san);
+  if (!sq) return null;
+  const piece = new Chess(s.node.fen).get(sq.from as Square)?.type ?? 'p';
+  return { level: s.hintLevel, piece: PIECE_NAME[piece] ?? 'piece', from: sq.from, to: s.hintLevel >= 2 ? sq.to : null };
 }
 
 export function playOpponentMove(s: DrillRunState, rng: () => number): DrillRunState {
@@ -135,7 +178,7 @@ export function giveUp(s: DrillRunState): DrillRunState {
 }
 
 export function runGrade(s: DrillRunState): Grade {
-  return gradeRun({ mistakes: s.mistakes, hints: s.hints, gaveUp: s.gaveUp });
+  return gradeRun({ mistakes: s.mistakes, hints: s.hints, softHints: s.softHints, gaveUp: s.gaveUp });
 }
 
 export function accuracy(correctFirstTry: number, userMoves: number): number {

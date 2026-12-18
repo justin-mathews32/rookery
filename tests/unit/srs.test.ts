@@ -72,6 +72,7 @@ describe('SM-2 scheduler', () => {
   it('grades a run from mistakes and hints', () => {
     expect(gradeRun({ mistakes: 0, hints: 0, gaveUp: false })).toBe(5);
     expect(gradeRun({ mistakes: 0, hints: 1, gaveUp: false })).toBe(3);
+    expect(gradeRun({ mistakes: 0, hints: 0, softHints: 2, gaveUp: false })).toBe(4);
     expect(gradeRun({ mistakes: 1, hints: 0, gaveUp: false })).toBe(3);
     expect(gradeRun({ mistakes: 2, hints: 0, gaveUp: false })).toBe(2);
     expect(gradeRun({ mistakes: 6, hints: 0, gaveUp: false })).toBe(1);

@@ -36,4 +36,35 @@ test.describe('active practice in Learn', () => {
       page.getByTestId('summary-card').getByRole('button', { name: /Practice this line/ }),
     ).toBeVisible();
   });
+
+  test('the hint gives more help each time you press it: the piece, then the square, then the move', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/drill?opening=scotch-game');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(page.getByTestId('drill-status')).toContainText('Your move');
+    const status = page.getByTestId('drill-status');
+    const hintBtn = page.getByRole('button', { name: /^Hint/ });
+
+    await hintBtn.click();
+    await expect(page.getByTestId('hint-text')).toContainText('Hint 1 of 3: move your pawn');
+    await expect(page.locator('cg-board square.hint-from')).toHaveCount(1);
+    await expect(page.locator('cg-board square.hint-to')).toHaveCount(0);
+    await expect(status).not.toContainText('e4');
+
+    await hintBtn.click();
+    await expect(page.getByTestId('hint-text')).toContainText('Hint 2 of 3');
+    await expect(page.locator('cg-board square.hint-to')).toHaveCount(1);
+    await page.screenshot({ path: shotPath(11, 'hint-level-2-desktop') });
+
+    await hintBtn.click();
+    await expect(status).toContainText('Hint: play e4');
+    await expect(status.getByTestId('why-move')).toBeVisible();
+    await expect(hintBtn).toBeDisabled();
+
+    // The next position starts without help again.
+    await clickMove(page, 'e2', 'e4');
+    await expect(page.locator('cg-board square.hint-from')).toHaveCount(0);
+  });
 });

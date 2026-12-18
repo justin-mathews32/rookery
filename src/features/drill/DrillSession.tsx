@@ -14,7 +14,7 @@ import type { TreeNode } from '@/data/types';
 import { gradeCard, recordMistake } from '@/db/srsRepo';
 import { recordActivity } from '@/db/progressRepo';
 import {
-  chainTree, giveUp, playOpponentMove, playUserMove, runGrade, sanFromMove, sanToSquares, startRun, takeHint,
+  chainTree, giveUp, hintDetail, MAX_HINT_LEVEL, playOpponentMove, playUserMove, runGrade, sanFromMove, sanToSquares, startRun, takeHint,
   type DrillRunState,
 } from '@/lib/drill/run';
 import { lineId } from '@/lib/drill/queue';
@@ -117,7 +117,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
       kind: item.kind,
       grade,
       mistakes: run.mistakes,
-      hints: run.hints,
+      hints: run.hints + run.softHints,
       userMoves: run.userMoves,
       correctFirstTry: run.correctFirstTry,
       seconds: Math.round((Date.now() - itemStartedAt) / 1000),
@@ -166,11 +166,17 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
   );
 
   const pending = run.pending;
+  const hint = hintDetail(run);
   const squareClasses = useMemo(() => {
     const m = new Map<Key, string>();
     if (pending?.wrongSquare) m.set(pending.wrongSquare as Key, 'wrong');
+    // Hint levels 1 and 2 mark the piece and then the square, without saying the move.
+    if (hint && hint.level < 3) {
+      m.set(hint.from as Key, 'hint-from');
+      if (hint.to) m.set(hint.to as Key, 'hint-to');
+    }
     return m;
-  }, [pending]);
+  }, [pending, hint]);
   const shapes = useMemo<DrawShape[]>(() => {
     if (!pending) return [];
     const sq = sanToSquares(run.node.fen, pending.correct.san);
@@ -255,12 +261,28 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
                 <span>
                   Your move as <b>{you === 'white' ? 'White' : 'Black'}</b>.{' '}
                   {item.kind === 'position' ? 'What is the book move here?' : 'Play the next move of the line from memory.'}
+                  {hint && hint.level < 3 && (
+                    <span className="mt-2 flex gap-2 text-warn" data-testid="hint-text">
+                      <Lightbulb size={16} className="mt-0.5 shrink-0" />
+                      <span>
+                        Hint {hint.level} of {MAX_HINT_LEVEL}:{' '}
+                        {hint.level === 1
+                          ? `move your ${hint.piece} (the glowing square).`
+                          : `move your ${hint.piece} from the glowing square to the marked square.`}
+                      </span>
+                    </span>
+                  )}
                 </span>
               )}
             </div>
             <div className="flex gap-2">
-              <Button size="sm" disabled={run.status !== 'user' || !!run.pending} onClick={() => set(takeHint(runRef.current))}>
-                <Lightbulb size={14} /> Hint
+              <Button
+                size="sm"
+                disabled={run.status !== 'user' || !!run.pending || run.hintLevel >= MAX_HINT_LEVEL}
+                onClick={() => set(takeHint(runRef.current))}
+                title="Each press gives more help: the piece, then the square, then the full move. More help lowers your score for the line."
+              >
+                <Lightbulb size={14} /> Hint{run.hintLevel > 0 && run.hintLevel < MAX_HINT_LEVEL ? ` (${run.hintLevel}/${MAX_HINT_LEVEL})` : ''}
               </Button>
               <Button size="sm" variant="ghost" disabled={run.status === 'done'} onClick={() => set(giveUp(runRef.current))}>
                 <Flag size={14} /> Give up

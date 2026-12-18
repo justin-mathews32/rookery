@@ -4,7 +4,7 @@ import { compileAll } from '@/lib/repertoire/compile';
 import { parseMovetext } from '@/lib/repertoire/parse';
 import { seededRng } from '@/lib/repertoire/tree';
 import {
-  chainTree, expectedMoves, giveUp, playOpponentMove, playUserMove, runGrade, sanFromMove, startRun, takeHint, whyBookMove, accuracy,
+  chainTree, expectedMoves, giveUp, playOpponentMove, playUserMove, runGrade, sanFromMove, startRun, takeHint, whyBookMove, accuracy, hintDetail,
 } from '@/lib/drill/run';
 import { allLines, dueQueue, lineId, masteryByOpening, queueSize, randomPosition } from '@/lib/drill/queue';
 import { newCard, review } from '@/lib/srs/scheduler';
@@ -88,14 +88,33 @@ describe('drill run (white)', () => {
     expect(counts.e5! / 2000).toBeLessThan(0.85);
   });
 
-  it('hints count against the grade and show the book move', () => {
+  it('hints come in three levels: the piece, then the square, then the whole move', () => {
     let s = startRun(tree, 'white');
     s = takeHint(s);
+    expect(s.hintLevel).toBe(1);
+    expect(s.pending).toBeNull(); // nothing is revealed yet
+    expect(hintDetail(s)).toEqual({ level: 1, piece: 'pawn', from: 'e2', to: null });
+    s = takeHint(s);
+    expect(hintDetail(s)).toEqual({ level: 2, piece: 'pawn', from: 'e2', to: 'e4' });
+    expect(s.hints).toBe(0);
+    s = takeHint(s);
+    expect(s.hintLevel).toBe(3);
     expect(s.hints).toBe(1);
+    expect(s.softHints).toBe(0); // the position counts once, at its deepest level
     expect(s.pending?.correct.san).toBe('e4');
+    expect(takeHint(s)).toBe(s); // nothing left to reveal
     s = playUserMove(s, 'e4', 'e4');
+    expect(s.hintLevel).toBe(0); // the next position starts without help
     expect(s.mistakes).toBe(0);
-    expect(runGrade({ ...s, node: s.node })).toBe(3);
+    expect(runGrade(s)).toBe(3);
+  });
+
+  it('a small nudge costs one grade, the full move costs more, and a clean run is still a 5', () => {
+    let s = startRun(tree, 'white');
+    s = takeHint(takeHint(s)); // piece and square only
+    s = playUserMove(s, 'e4', 'e4');
+    expect(runGrade(s)).toBe(4);
+    expect(runGrade(startRun(tree, 'white'))).toBe(5);
   });
 
   it('giving up ends the run with grade 0', () => {

@@ -93,7 +93,7 @@ test.describe('drill mode', () => {
     await page.goto('/#/drill?opening=italian-giuoco-piano');
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await expect(page.getByTestId('drill-status')).toContainText('Your move');
-    await page.getByRole('button', { name: 'Hint' }).click();
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: /^Hint/ }).click(); // piece, square, then the move
     await expect(page.getByTestId('drill-status')).toContainText('Hint: play e4');
     await clickMove(page, 'e2', 'e4');
     await expect.poll(() => boardPath(page).then((p) => p[0])).toBe('e4');
