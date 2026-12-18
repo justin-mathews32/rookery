@@ -126,14 +126,15 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit }: 
       nextIntervalDays: null,
       mastered: false,
     };
+    const attempt = { mistakes: run.mistakes, moves: run.userMoves, firstTry: run.correctFirstTry, gaveUp: run.gaveUp };
     void (async () => {
       let final = base;
       if (item.kind === 'line') {
         const id = item.lineId ?? lineId(item.opening.id, run.path);
-        const card = await gradeCard(id, 'line', item.opening.id, grade);
+        const card = await gradeCard(id, 'line', item.opening.id, grade, attempt);
         final = { ...base, nextIntervalDays: card.interval, mastered: isMastered(card) };
       } else if (item.kind === 'trap') {
-        const card = await gradeCard(`trap:${item.trap.id}`, 'trap', item.trap.openingId, grade);
+        const card = await gradeCard(`trap:${item.trap.id}`, 'trap', item.trap.openingId, grade, attempt);
         final = { ...base, nextIntervalDays: card.interval, mastered: isMastered(card) };
       }
       await recordActivity('drills');

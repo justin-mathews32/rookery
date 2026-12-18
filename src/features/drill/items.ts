@@ -4,6 +4,7 @@ import { allLines, randomPosition, type DrillLine, type DueQueue, type PositionQ
 
 export type DrillConfig =
   | { type: 'due' }
+  | { type: 'weak' }
   | { type: 'opening'; openingId: string; count: number }
   | { type: 'repertoire'; side: Side; count: number }
   | { type: 'positions'; side?: Side; count: number }
@@ -26,8 +27,10 @@ function lineItem(rep: Repertoire, l: DrillLine): DrillItem | null {
   return opening ? { kind: 'line', opening, forced: l.path, lineId: l.id, label: opening.name } : null;
 }
 
-export function buildItems(cfg: DrillConfig, rep: Repertoire, queue: DueQueue | null, rng: () => number): Built {
+export function buildItems(cfg: DrillConfig, rep: Repertoire, queue: DueQueue | null, rng: () => number, weak: readonly DrillLine[] = []): Built {
   switch (cfg.type) {
+    case 'weak':
+      return { title: 'Weak spots', items: weak.map((l) => lineItem(rep, l)).filter((x): x is DrillItem => !!x) };
     case 'due': {
       const lines = [...(queue?.due ?? []), ...(queue?.fresh ?? [])];
       return { title: 'Due today', items: lines.map((l) => lineItem(rep, l)).filter((x): x is DrillItem => !!x) };

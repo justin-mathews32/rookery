@@ -67,4 +67,32 @@ test.describe('active practice in Learn', () => {
     await clickMove(page, 'e2', 'e4');
     await expect(page.locator('cg-board square.hint-from')).toHaveCount(0);
   });
+
+  test('Weak spots brings back the lines you got wrong', async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/drill');
+    await expect(page.getByTestId('weak-count')).toHaveText('0');
+    await expect(page.getByRole('button', { name: 'Practice weak spots' })).toBeDisabled();
+
+    // Practise one line from Learn and get a move wrong on the way.
+    await page.goto('/#/learn/scotch-game');
+    await expect(page.getByTestId('lesson-intro')).toBeVisible();
+    await page.getByTestId('practice-line').click();
+    await expect(page.getByTestId('drill-status')).toContainText('Your move');
+    await clickMove(page, 'd2', 'd4'); // wrong
+    await expect(page.getByTestId('drill-status')).toContainText('is the book move');
+    await clickMove(page, 'e2', 'e4');
+    await playLinePerfectly(page, getOpening('scotch-game'));
+    await page.getByRole('button', { name: 'Finish session' }).click();
+    await expect(page.getByTestId('practice-result')).toBeVisible();
+
+    await page.goto('/#/drill');
+    await expect(page.getByTestId('weak-count')).toHaveText('1');
+    await expect(page.getByTestId('weak-list')).toContainText('Scotch Game');
+    await expect(page.getByTestId('weak-list')).toContainText('wrong in 1 of 1 run');
+    await page.screenshot({ path: shotPath(11, 'weak-spots-desktop') });
+    await page.getByRole('button', { name: 'Practice weak spots' }).click();
+    await expect(page.getByTestId('drill-progress')).toContainText('Line 1 of 1');
+  });
 });

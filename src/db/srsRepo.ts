@@ -1,5 +1,5 @@
 import { db, type DrillSessionRow, type MistakeRow } from './db';
-import { newCard, review, type Grade, type SrsCard } from '@/lib/srs/scheduler';
+import { newCard, recordAttempt, review, type AttemptStats, type Grade, type SrsCard } from '@/lib/srs/scheduler';
 
 export async function getAllCards(): Promise<SrsCard[]> {
   try {
@@ -10,14 +10,22 @@ export async function getAllCards(): Promise<SrsCard[]> {
 }
 
 /** Apply a review to a card (creating it on first use) and save it. */
-export async function gradeCard(id: string, kind: SrsCard['kind'], openingId: string, grade: Grade, now = Date.now()): Promise<SrsCard> {
+export async function gradeCard(
+  id: string,
+  kind: SrsCard['kind'],
+  openingId: string,
+  grade: Grade,
+  stats?: AttemptStats,
+  now = Date.now(),
+): Promise<SrsCard> {
   let card: SrsCard;
   try {
     card = (await db.srsCards.get(id)) ?? newCard(id, kind, openingId, now);
   } catch {
     card = newCard(id, kind, openingId, now);
   }
-  const next = review(card, grade, now);
+  const reviewed = review(card, grade, now);
+  const next = stats ? recordAttempt(reviewed, stats) : reviewed;
   try {
     await db.srsCards.put(next);
   } catch {

@@ -1,4 +1,4 @@
-import { CalendarCheck, Dices, Layers, Swords, Target, Zap } from 'lucide-react';
+import { CalendarCheck, Dices, Layers, Swords, Target, TriangleAlert, Zap } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +13,7 @@ import { DrillSession, type SessionOutcome } from './DrillSession';
 import { DrillSummary, summarize } from './DrillSummary';
 import { buildItems, type Built, type DrillConfig } from './items';
 import { useDueQueue } from './useDueQueue';
+import { useWeakLines } from './useWeakLines';
 
 function Card({ icon, title, hint, children, testId }: { icon: React.ReactNode; title: string; hint: string; children: React.ReactNode; testId?: string }) {
   return (
@@ -38,6 +39,7 @@ export function DrillPage() {
   const [cfg, setCfg] = useState<DrillConfig | null>(null);
   const [outcome, setOutcome] = useState<SessionOutcome | null>(null);
   const [runKey, setRunKey] = useState(0);
+  const weak = useWeakLines(runKey + (phase === 'setup' ? 1 : 0));
 
   const [openingId, setOpeningId] = useState(params.get('opening') ?? '');
   const [count, setCount] = useState(5);
@@ -63,7 +65,7 @@ export function DrillPage() {
     );
 
   const start = (c: DrillConfig) => {
-    const b = buildItems(c, data, queue, seededRng(Date.now() & 0xffffffff));
+    const b = buildItems(c, data, queue, seededRng(Date.now() & 0xffffffff), weak?.map((w) => w.line));
     if (b.items.length === 0) return;
     setRunKey((k) => k + 1);
     setCfg(c);
@@ -132,6 +134,33 @@ export function DrillPage() {
           )}
           <Button variant="primary" disabled={total === 0} onClick={() => start({ type: 'due' })}>
             Start due drill
+          </Button>
+        </Card>
+
+        <Card
+          icon={<TriangleAlert size={20} />}
+          title="Weak spots"
+          hint="The lines you get wrong most: recent wrong moves and lines that slipped in review."
+          testId="card-weak"
+        >
+          <div className="text-3xl font-extrabold tabular-nums" data-testid="weak-count">
+            {weak ? weak.length : '…'}
+          </div>
+          {weak && weak.length > 0 ? (
+            <ul className="space-y-0.5 text-sm text-muted" data-testid="weak-list">
+              {weak.slice(0, 3).map((w) => (
+                <li key={w.line.id} className="truncate">
+                  <span className="font-semibold text-ink/90">{data.openings.find((o) => o.id === w.line.openingId)?.name}</span>
+                  {' · '}
+                  {w.failures > 0 ? `wrong in ${w.failures} of ${w.attempts} run${w.attempts === 1 ? '' : 's'}` : `${w.lapses} slip${w.lapses === 1 ? '' : 's'} in review`}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted">{weak ? 'Nothing yet. Lines you miss in a drill will show up here.' : 'Checking your history…'}</p>
+          )}
+          <Button variant="primary" disabled={!weak || weak.length === 0} onClick={() => start({ type: 'weak' })}>
+            Practice weak spots
           </Button>
         </Card>
 

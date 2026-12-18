@@ -25,6 +25,11 @@ export interface SrsCard {
   lastGrade: Grade | null;
   lastReviewed: number | null;
   createdAt: number;
+  /** Practice counters (absent on cards saved by older versions): runs, runs with a wrong move or a give-up, and your moves. */
+  attempts?: number;
+  failures?: number;
+  moves?: number;
+  firstTry?: number;
 }
 
 export const MIN_EASE = 1.3;
@@ -48,6 +53,24 @@ export function newCard(id: string, kind: SrsCard['kind'], openingId: string, no
   return {
     id, kind, openingId, due: dayStart(now), ease: START_EASE, interval: 0, reps: 0, streak: 0,
     lapses: 0, lastGrade: null, lastReviewed: null, createdAt: now,
+  };
+}
+
+export interface AttemptStats {
+  mistakes: number;
+  moves: number;
+  firstTry: number;
+  gaveUp: boolean;
+}
+
+/** Add one practice run to a card's counters. */
+export function recordAttempt(card: SrsCard, a: AttemptStats): SrsCard {
+  return {
+    ...card,
+    attempts: (card.attempts ?? 0) + 1,
+    failures: (card.failures ?? 0) + (a.mistakes > 0 || a.gaveUp ? 1 : 0),
+    moves: (card.moves ?? 0) + a.moves,
+    firstTry: (card.firstTry ?? 0) + a.firstTry,
   };
 }
 
