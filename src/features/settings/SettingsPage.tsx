@@ -3,6 +3,7 @@ import { Board } from '@/components/board/Board';
 import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Segmented';
 import { Toggle } from '@/components/ui/Toggle';
+import { ExplorerSettings } from './ExplorerSettings';
 import { playSound } from '@/audio/sounds';
 import { BOARD_THEMES, PIECE_SETS, pieceUrl } from '@/lib/themes';
 import { useSettings } from '@/stores/settingsStore';
@@ -136,6 +137,8 @@ export function SettingsPage() {
           </Button>
         </div>
       </section>
+
+      <ExplorerSettings />
 
       <section className="rounded-xl bg-panel p-6 shadow-card desk:col-span-2" aria-label="Credits and licenses" data-testid="credits">
         <h2 className="mb-2 text-lg font-bold">Credits and licenses</h2>

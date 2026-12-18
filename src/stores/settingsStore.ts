@@ -22,6 +22,8 @@ export interface Settings {
   showBestArrow: boolean;
   /** Show the engine evaluation and top line in Learn (turn off to test yourself). */
   learnEngine: boolean;
+  /** Rating range for Lichess explorer percentages (a band id from lib/explorer/bands). */
+  explorerBand: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -40,6 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   analysisDepth: 18,
   showBestArrow: true,
   learnEngine: true,
+  explorerBand: 'club',
 };
 
 const LS_KEY = 'rookery.settings.v1';
@@ -76,6 +79,7 @@ function pick(s: SettingsState): Settings {
     analysisDepth: s.analysisDepth,
     showBestArrow: s.showBestArrow,
     learnEngine: s.learnEngine,
+    explorerBand: s.explorerBand,
   };
 }
 

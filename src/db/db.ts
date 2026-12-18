@@ -46,6 +46,12 @@ export interface MistakeRow {
   at: number;
 }
 
+export interface ExplorerCacheRow {
+  key: string;
+  data: import('@/lib/explorer/types').ExplorerData;
+  fetchedAt: number;
+}
+
 export interface ReviewRow {
   gameId: number;
   depth: number;
@@ -62,6 +68,7 @@ export class RookeryDB extends Dexie {
   mistakes!: EntityTable<MistakeRow, 'id'>;
   games!: EntityTable<SavedGame, 'id'>;
   reviews!: EntityTable<ReviewRow, 'gameId'>;
+  explorerCache!: EntityTable<ExplorerCacheRow, 'key'>;
 
   constructor() {
     super('rookery');
@@ -94,6 +101,17 @@ export class RookeryDB extends Dexie {
       mistakes: '++id, openingId, at',
       games: '++id, finishedAt, botLevel, openingId',
       reviews: 'gameId',
+    });
+    this.version(6).stores({
+      settings: 'id',
+      lessonProgress: 'openingId',
+      activity: 'day',
+      srsCards: 'id, openingId, due',
+      drillSessions: '++id, startedAt',
+      mistakes: '++id, openingId, at',
+      games: '++id, finishedAt, botLevel, openingId',
+      reviews: 'gameId',
+      explorerCache: 'key, fetchedAt',
     });
   }
 }

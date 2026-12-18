@@ -39,7 +39,7 @@ All nine phases of `PLAN.md` are built. Per-phase notes and deviations are in `P
 ## Hard rules (from the brief)
 1. **Never fabricate chess content.** Every curated move is validated by chess.js at build time; build fails on illegal moves. Frequencies and videos come only from script output.
 2. **Never invent video IDs or URLs.** Embeds use IDs from `gotham-videos.json` or `video-overrides.json` only.
-3. **No runtime calls to Lichess or YouTube APIs.** Scripts only. Embeds load on click via `youtube-nocookie.com`.
+3. **No runtime calls to YouTube APIs, and no runtime calls to Lichess except the opening explorer with the user's own token** (Settings; stored only in that browser's localStorage, never in the repo or in saved settings; `lib/explorer`, cached and rate-limited). Never ship a token in the bundle. YouTube embeds load on click via `youtube-nocookie.com`; the video list comes from script output.
 4. **Never commit secrets.** `.env` is git-ignored; keep `.env.example` current (`LICHESS_TOKEN`, `YOUTUBE_API_KEY`).
 5. **Don't use chess.com's name, logo, sounds, pieces or other assets.** Layout/interaction style only.
 6. Stockfish is GPL-3.0: keep `public/engine/Stockfish-Copying.txt`; the README must note the source-availability obligation. The app is GPL-3.0-or-later.
