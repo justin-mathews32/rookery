@@ -65,7 +65,8 @@ test.describe('drill mode', () => {
     await page.goto('/#/drill?opening=caro-kann');
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await expect(page.locator('.rk-board.orientation-black')).toHaveCount(1);
-    await expect.poll(() => boardPath(page).then((p) => p[0])).toBe('e4'); // opponent opened
+    // The opponent opens first, with a reply weighted by what real players choose (mostly e4, sometimes d4 or others).
+    await expect.poll(() => boardPath(page).then((p) => p.length)).toBeGreaterThanOrEqual(1);
     await expect(page.getByTestId('drill-status')).toContainText('Your move');
     await playLinePerfectly(page, getOpening('caro-kann'));
     await expect(page.getByTestId('item-result')).toContainText('Perfect');
