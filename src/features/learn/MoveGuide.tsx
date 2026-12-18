@@ -60,6 +60,8 @@ export function MoveGuide({
   const guide = useMemo(() => buildGuide(node, side, freq), [node, side, freq]);
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<string | null>(null);
+  // The list is long, so it starts folded: the quick picks above already cover the moves in your book.
+  const [shown, setShown] = useState(false);
 
   const kindCounts = useMemo(() => {
     const m = new Map<MoveKindId, number>();
@@ -94,117 +96,150 @@ export function MoveGuide({
 
   return (
     <section aria-label="All moves here" data-testid="move-guide" className="px-4 pb-4">
-      <h3 className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">
-        All {moverName} moves here · {guide.rows.length}
-      </h3>
-      <p className="mb-2 text-xs text-muted">
-        {guide.total
-          ? `How often players rated about 1000–1200 chose each move, from ${guide.total.toLocaleString()} games. `
-          : 'No popularity numbers for this position. '}
-        Tap a move for the explanation.
-      </p>
+      <button
+        onClick={() => setShown(!shown)}
+        aria-expanded={shown}
+        data-testid="guide-toggle"
+        className="mb-1 flex w-full items-center gap-2 rounded-lg bg-panel-2 px-3 py-2.5 text-left hover:bg-raise"
+      >
+        <span className="flex-1 text-sm font-bold">
+          See every {moverName} move here{' '}
+          <span className="font-normal text-muted">· {guide.rows.length}</span>
+        </span>
+        <span className="text-xs text-muted">{shown ? 'Hide' : 'Show'}</span>
+        <ChevronDown
+          size={16}
+          className={`text-muted transition ${shown ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+      {shown && (
+        <>
+          <p className="mb-2 mt-2 text-xs text-muted">
+            {guide.total
+              ? `How often players rated about 1000–1200 chose each move, from ${guide.total.toLocaleString()} games. `
+              : 'No popularity numbers for this position. '}
+            Tap a move for the explanation.
+          </p>
 
-      <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label="Filter moves">
-        {filterBtn('all', 'All', guide.rows.length)}
-        {bookCount > 0 && unknownCount > 0 && filterBtn('book', 'In your book', bookCount)}
-        {unknownCount > 0 && bookCount > 0 && filterBtn('unknown', 'Not in book', unknownCount)}
-        {kindCounts.map(([id, n]) => filterBtn(id, MOVE_KINDS[id].label, n))}
-      </div>
+          <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label="Filter moves">
+            {filterBtn('all', 'All', guide.rows.length)}
+            {bookCount > 0 && unknownCount > 0 && filterBtn('book', 'In your book', bookCount)}
+            {unknownCount > 0 && bookCount > 0 && filterBtn('unknown', 'Not in book', unknownCount)}
+            {kindCounts.map(([id, n]) => filterBtn(id, MOVE_KINDS[id].label, n))}
+          </div>
 
-      <ul className="flex flex-col gap-1.5">
-        {rows.map((r) => {
-          const expanded = open === r.san;
-          const pct = r.share !== null ? (r.share < 0.01 ? '<1' : String(Math.round(r.share * 100))) : null;
-          return (
-            <li key={r.san} data-testid="guide-row" data-san={r.san} data-role={r.role}>
-              <div
-                className={`relative overflow-hidden rounded-lg bg-panel-2 transition ${expanded ? 'ring-1 ring-line' : 'hover:bg-raise'}`}
-                onMouseEnter={() => onHover(r)}
-                onMouseLeave={() => onHover(null)}
-              >
-                {pct !== null && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-y-0 left-0 bg-white/[0.06]"
-                    style={{ width: `${Math.max(2, ((r.share ?? 0) / max) * 100)}%` }}
-                  />
-                )}
-                <button
-                  onClick={() => setOpen(expanded ? null : r.san)}
-                  onFocus={() => onHover(r)}
-                  onBlur={() => onHover(null)}
-                  aria-expanded={expanded}
-                  className="relative flex w-full flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 text-left"
-                >
-                  <span className="font-mono text-sm font-bold">
-                    {mover === 'black' ? '…' : ''}
-                    <MoveText san={r.san} color={mover} />
-                  </span>
-                  <Chip tone={ROLE_TONE[r.role]}>{ROLE_LABEL[r.role]}</Chip>
-                  {r.kinds.map((k) => (
-                    <Chip key={k.id} tone="muted" title={k.help}>
-                      {k.label}
-                    </Chip>
-                  ))}
-                  {pct !== null && (
-                    <span className="ml-auto text-sm font-semibold tabular-nums" title={r.games ? `${r.games.toLocaleString()} games` : undefined}>
-                      {pct}%
-                    </span>
-                  )}
-                  <ChevronDown size={14} className={`text-muted transition ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
-                </button>
-                {expanded ? (
-                  <div className="relative border-t border-line/60 px-3 py-2 text-sm" data-testid="guide-detail">
-                    <p className="leading-relaxed">{r.explanation}</p>
-                    {r.plan && (
-                      <p className="mt-2 rounded-lg bg-accent/10 p-2 leading-relaxed">
-                        <span className="font-bold text-accent">What to do next: </span>
-                        {r.plan}
-                      </p>
+          <ul className="flex flex-col gap-1.5">
+            {rows.map((r) => {
+              const expanded = open === r.san;
+              const pct =
+                r.share !== null ? (r.share < 0.01 ? '<1' : String(Math.round(r.share * 100))) : null;
+              return (
+                <li key={r.san} data-testid="guide-row" data-san={r.san} data-role={r.role}>
+                  <div
+                    className={`relative overflow-hidden rounded-lg bg-panel-2 transition ${expanded ? 'ring-1 ring-line' : 'hover:bg-raise'}`}
+                    onMouseEnter={() => onHover(r)}
+                    onMouseLeave={() => onHover(null)}
+                  >
+                    {pct !== null && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-y-0 left-0 bg-white/[0.06]"
+                        style={{ width: `${Math.max(2, ((r.share ?? 0) / max) * 100)}%` }}
+                      />
                     )}
-                    <ul className="mt-2 space-y-0.5 text-xs text-muted">
+                    <button
+                      onClick={() => setOpen(expanded ? null : r.san)}
+                      onFocus={() => onHover(r)}
+                      onBlur={() => onHover(null)}
+                      aria-expanded={expanded}
+                      className="relative flex w-full flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 text-left"
+                    >
+                      <span className="font-mono text-sm font-bold">
+                        {mover === 'black' ? '…' : ''}
+                        <MoveText san={r.san} color={mover} />
+                      </span>
+                      <Chip tone={ROLE_TONE[r.role]}>{ROLE_LABEL[r.role]}</Chip>
                       {r.kinds.map((k) => (
-                        <li key={k.id}>
-                          <span className="font-semibold text-ink/80">{k.label}:</span> {k.help}
-                        </li>
+                        <Chip key={k.id} tone="muted" title={k.help}>
+                          {k.label}
+                        </Chip>
                       ))}
-                    </ul>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {r.book ? (
-                        <Button size="sm" variant="primary" onClick={() => onPick(r.book!)}>
-                          <Play size={14} /> Play this move
-                        </Button>
-                      ) : null}
-                      <Button size="sm" variant="secondary" onClick={() => onAnalyze(r.fenAfter)}>
-                        <Microscope size={14} /> Analyze it
-                      </Button>
-                    </div>
+                      {pct !== null && (
+                        <span
+                          className="ml-auto text-sm font-semibold tabular-nums"
+                          title={r.games ? `${r.games.toLocaleString()} games` : undefined}
+                        >
+                          {pct}%
+                        </span>
+                      )}
+                      <ChevronDown
+                        size={14}
+                        className={`text-muted transition ${expanded ? 'rotate-180' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {expanded ? (
+                      <div
+                        className="relative border-t border-line/60 px-3 py-2 text-sm"
+                        data-testid="guide-detail"
+                      >
+                        <p className="leading-relaxed">{r.explanation}</p>
+                        {r.plan && (
+                          <p className="mt-2 rounded-lg bg-accent/10 p-2 leading-relaxed">
+                            <span className="font-bold text-accent">What to do next: </span>
+                            {r.plan}
+                          </p>
+                        )}
+                        <ul className="mt-2 space-y-0.5 text-xs text-muted">
+                          {r.kinds.map((k) => (
+                            <li key={k.id}>
+                              <span className="font-semibold text-ink/80">{k.label}:</span> {k.help}
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {r.book ? (
+                            <Button size="sm" variant="primary" onClick={() => onPick(r.book!)}>
+                              <Play size={14} /> Play this move
+                            </Button>
+                          ) : null}
+                          <Button size="sm" variant="secondary" onClick={() => onAnalyze(r.fenAfter)}>
+                            <Microscope size={14} /> Analyze it
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="relative line-clamp-2 px-3 pb-2 text-xs text-muted">{r.explanation}</p>
+                    )}
                   </div>
-                ) : (
-                  <p className="relative line-clamp-2 px-3 pb-2 text-xs text-muted">{r.explanation}</p>
-                )}
-              </div>
-            </li>
-          );
-        })}
-        {rows.length === 0 && <li className="py-3 text-center text-sm text-muted">No moves of that type here.</li>}
-      </ul>
+                </li>
+              );
+            })}
+            {rows.length === 0 && (
+              <li className="py-3 text-center text-sm text-muted">No moves of that type here.</li>
+            )}
+          </ul>
 
-      <details className="mt-3 rounded-lg bg-panel-2 px-3 py-2 text-xs text-muted">
-        <summary className="cursor-pointer font-semibold text-ink/80">What do the labels mean?</summary>
-        <ul className="mt-2 space-y-1.5">
-          {rolesPresent.map((role) => (
-            <li key={role}>
-              <Chip tone={ROLE_TONE[role]}>{ROLE_LABEL[role]}</Chip> <span className="ml-1">{ROLE_HELP[role]}</span>
-            </li>
-          ))}
-          {kindCounts.map(([id]) => (
-            <li key={id}>
-              <Chip tone="muted">{MOVE_KINDS[id].label}</Chip> <span className="ml-1">{MOVE_KINDS[id].help}</span>
-            </li>
-          ))}
-        </ul>
-      </details>
+          <details className="mt-3 rounded-lg bg-panel-2 px-3 py-2 text-xs text-muted">
+            <summary className="cursor-pointer font-semibold text-ink/80">What do the labels mean?</summary>
+            <ul className="mt-2 space-y-1.5">
+              {rolesPresent.map((role) => (
+                <li key={role}>
+                  <Chip tone={ROLE_TONE[role]}>{ROLE_LABEL[role]}</Chip>{' '}
+                  <span className="ml-1">{ROLE_HELP[role]}</span>
+                </li>
+              ))}
+              {kindCounts.map(([id]) => (
+                <li key={id}>
+                  <Chip tone="muted">{MOVE_KINDS[id].label}</Chip>{' '}
+                  <span className="ml-1">{MOVE_KINDS[id].help}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </>
+      )}
     </section>
   );
 }

@@ -343,3 +343,13 @@ Each phase ends with lint ✅ typecheck ✅ tests ✅ dev server ✅ screenshots
 - **Sounds**: a real wooden-board recording was used only as a measuring stick (envelope and spectrum; nothing copied). My first synthesis rang about four times too long (-40 dB after ~200 ms against ~40 ms for the real thing). `scripts/make-sounds.ts` now models a dry tok: a short low thump near 85 Hz, tightly spaced 600–1100 Hz resonances that decay in ~10 ms, a tiny contact burst and a small room tail. Captures are brighter and mid-heavy like the real one. Result (move: -40 dB at ~55 ms, 53–63% of energy under 300 Hz; capture: 58% between 0.8–2 kHz) is close to the reference. Still not verified by ear.
 - **Why this move**: wherever the app tells you the book move (Learn's recommended move, the Drill hint and wrong-move feedback, and the Play "you left the book" notice) it now says why the move is played (the author's comment) and what it accomplishes. The second part is computed from the position (`lib/chess/moveEffects.ts`: squares controlled, lines opened for your pieces, threats, defence, castling prospects), so it is always true of the move. UI: `components/board/WhyMove.tsx`.
 - **Look**: wider sidebar with bigger bold labels and green icons, heavier primary buttons with a thicker "3D" edge, and a Play page with a board preview, player strips and a full-width Start button next to the options.
+
+## Follow-up: teaching, not just showing (six steps)
+1. **Practice this line** (Learn): an active quiz on the line you are viewing, using the Drill engine (checked moves, explained mistakes, spaced-repetition grading).
+2. **Three-level hint**: piece, then square, then the whole move with its reason; levels 1-2 cost one grade, level 3 costs more.
+3. **Weak spots**: lines ranked by failed runs, slips in review, ease and streak (`lib/drill/weak.ts`). Per-line counters (`attempts`, `failures`, `moves`, `firstTry`) live on the SRS card; older cards simply lack them.
+4. **Per-line progress**: the Progress page lists every practised line with status, first-try accuracy and runs (`lib/drill/lineStats.ts`). Stored in IndexedDB, so it survives reloads.
+5. **Drill controls**: flip, take back (never forgives mistakes or hints), restart.
+6. **Home screen**: "Start here" for newcomers (steps plus one button to the easiest White opening, a product choice, not a theory claim) and "Today" for returning users (continue, review due, weak spots). The move guide in Learn starts folded.
+- Note: the 788 generated lines still carry templated explanations; they are descriptive, not expert commentary.
+- Tests that assumed the opponent always plays the main reply (`1.e4 e5`) were made order-independent, because replies are now chosen by real frequency.

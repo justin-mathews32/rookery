@@ -12,6 +12,7 @@ test.describe('move guide', () => {
     await page.keyboard.press('ArrowRight'); // 1...e5
     await page.keyboard.press('ArrowRight'); // 2.Nf3
     const guide = page.getByTestId('move-guide');
+    await guide.getByTestId('guide-toggle').click();
     await expect(guide).toBeVisible();
     const rows = guide.getByTestId('guide-row');
     await expect(rows.first()).toHaveAttribute('data-san', 'Nc6');
@@ -33,6 +34,7 @@ test.describe('move guide', () => {
     await expect(page.getByTestId('lesson-intro')).toBeVisible();
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight'); // 2.Nf3
     const guide = page.getByTestId('move-guide');
+    await guide.getByTestId('guide-toggle').click();
     const first = guide.getByTestId('guide-row').first();
     await first.getByRole('button').first().hover();
     await expect(page.locator('[data-arrow="b8c6"]')).toBeVisible();
@@ -53,6 +55,7 @@ test.describe('move guide', () => {
     await page.goto('/#/learn/italian-giuoco-piano');
     await expect(page.getByTestId('lesson-intro')).toBeVisible();
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+    await page.getByTestId('move-guide').getByTestId('guide-toggle').click();
     const unknown = page.getByTestId('move-guide').locator('[data-role="not-in-book"]').first();
     await unknown.getByRole('button').first().click();
     await expect(unknown.getByTestId('guide-detail')).toContainText('not part of your book');

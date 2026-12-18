@@ -138,3 +138,50 @@ test.describe('active practice in Learn', () => {
     await page.screenshot({ path: shotPath(11, 'drill-controls-desktop') });
   });
 });
+
+test.describe('home screen', () => {
+  test('a first-time visitor is told where to start, and the button opens the first lesson', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await expect(page.getByTestId('start-here')).toBeVisible();
+    await expect(page.getByTestId('start-here')).toContainText('Learn');
+    await expect(page.getByTestId('start-here')).toContainText('Practice');
+    await expect(page.getByTestId('start-here')).toContainText('Review');
+    await page.screenshot({ path: shotPath(11, 'home-first-visit-desktop') });
+    await page.getByTestId('start-first-lesson').click();
+    await expect(page).toHaveURL(/#\/learn\/[a-z0-9-]+/);
+    await expect(page.getByTestId('lesson-intro')).toBeVisible();
+  });
+
+  test('works on a phone without sideways scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(page.getByTestId('start-here')).toBeVisible();
+    const over = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(over).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: shotPath(11, 'home-first-visit-mobile') });
+  });
+
+  test("after some practice it shows today's work: continue, review and the streak", async ({ page }) => {
+    test.slow();
+    await page.goto('/#/learn/scotch-game');
+    await expect(page.getByTestId('lesson-intro')).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowDown'); // end of the first line: marks it as seen
+    await expect(page.getByTestId('summary-card')).toBeVisible();
+    await page.goto('/');
+    await expect(page.getByText('Welcome back')).toBeVisible();
+    await expect(page.getByTestId('continue-lesson')).toContainText('Scotch Game');
+    await expect(page.getByTestId('review-due')).toBeVisible();
+    await expect(page.getByTestId('home-streak')).toContainText('day streak');
+    await page.screenshot({ path: shotPath(11, 'home-returning-desktop') });
+    await page.getByTestId('review-due').click();
+    await expect(page.getByTestId('drill-progress')).toContainText('Line 1 of');
+  });
+});

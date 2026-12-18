@@ -4,6 +4,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
 import { AnalysisPage } from '@/features/analysis/AnalysisPage';
 import { DrillPage } from '@/features/drill/DrillPage';
+import { HomePage } from '@/features/home/HomePage';
 import { PlayPage } from '@/features/play/PlayPage';
 import { ProgressPage } from '@/features/progress/ProgressPage';
 import { ReviewIndex } from '@/features/review/ReviewIndex';
@@ -24,7 +25,7 @@ export function App() {
       <ErrorBoundary>
       <Routes>
         <Route element={<AppShell />}>
-          <Route index element={<Navigate to="/analysis" replace />} />
+          <Route index element={<HomePage />} />
           <Route path="play" element={<PlayPage />} />
           <Route path="learn" element={<LearnIndex />} />
           <Route path="learn/:id" element={<LessonPage />} />
@@ -36,7 +37,7 @@ export function App() {
           <Route path="analysis" element={<AnalysisPage />} />
           <Route path="progress" element={<ProgressPage />} />
           <Route path="settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/analysis" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
       </ErrorBoundary>

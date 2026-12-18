@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { boardPath } from './drillHelpers';
 import { clickMove, playMove, shotPath } from './helpers';
 
 async function startGame(
@@ -104,11 +105,14 @@ test.describe('play against the engine', () => {
     await startGame(page, { level: 'Rookie', opening: 'scotch-game', mode: /Play the line/ });
     await playMove(page, 'e2', 'e4');
     await expect.poll(() => moveCount(page), { timeout: 15_000 }).toBe(2);
-    await expect(page.getByTestId('move-list')).toContainText('e5'); // the only book reply
-    await playMove(page, 'g1', 'f3');
-    // The bot picks one of the book replies (Nc6 mostly, but the book also covers Nf6, d6 and others).
-    await expect.poll(() => moveCount(page), { timeout: 15_000 }).toBe(4);
-    await expect(page.getByTestId('book-notice')).toHaveCount(0);
+    // The bot answers with a book reply, chosen by how often real players play it (mostly 1...e5, sometimes others).
+    const reply = (await boardPath(page))[1];
+    expect(reply).toBeTruthy();
+    if (reply === 'e5') {
+      await playMove(page, 'g1', 'f3');
+      await expect.poll(() => moveCount(page), { timeout: 15_000 }).toBe(4);
+      await expect(page.getByTestId('book-notice')).toHaveCount(0); // still in the book
+    }
     await playMove(page, 'h2', 'h3'); // not a book move
     await expect(page.getByTestId('book-notice')).toContainText('You left the Scotch Game book');
     await expect(page.getByTestId('book-notice')).toContainText('The book move was');

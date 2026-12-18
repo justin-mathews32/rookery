@@ -1,5 +1,5 @@
 import { CalendarCheck, Dices, Layers, Swords, Target, TriangleAlert, Zap } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -45,6 +45,24 @@ export function DrillPage() {
   const [count, setCount] = useState(5);
   const [posSide, setPosSide] = useState<'any' | 'white' | 'black'>('any');
   const [trapId, setTrapId] = useState('');
+
+  // Links from the home screen (?start=due or ?start=weak) begin the session straight away.
+  const autoStart = useRef(params.get('start'));
+  useEffect(() => {
+    const want = autoStart.current;
+    if (!want || !data || phase !== 'setup') return;
+    const ready = want === 'due' ? queue !== null : want === 'weak' ? weak !== null : false;
+    if (!ready) return;
+    autoStart.current = null;
+    const c: DrillConfig = want === 'weak' ? { type: 'weak' } : { type: 'due' };
+    const b = buildItems(c, data, queue, seededRng(Date.now() & 0xffffffff), weak?.map((w) => w.line));
+    if (b.items.length === 0) return;
+    setRunKey((k) => k + 1);
+    setCfg(c);
+    setBuilt(b);
+    setOutcome(null);
+    setPhase('run');
+  }, [data, queue, weak, phase]);
 
   const grouped = useMemo(() => {
     if (!data) return [];
