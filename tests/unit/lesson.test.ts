@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Opening } from '@/data/types';
-import { branchPointIndexes, breadcrumb, commonPrefix, leafKey, lessonProgress, nextStep, nextUnvisitedLeaf } from '@/lib/repertoire/lesson';
+import { OPENING_SOURCES } from '@/data/repertoire/index';
+import { compileOpening } from '@/lib/repertoire/compile';
+import { branchPointIndexes, breadcrumb, commonPrefix, leafKey, lessonProgress, nextStep, nextUnvisitedLeaf, practiceLine } from '@/lib/repertoire/lesson';
 import { parseMovetext } from '@/lib/repertoire/parse';
 import { nodeAtPath } from '@/lib/repertoire/tree';
 
@@ -53,5 +55,20 @@ describe('lesson logic', () => {
     // wraps around to an earlier unseen line
     const next2 = nextUnvisitedLeaf(tree, new Set([lines[1]!, lines[2]!]), ['e4', 'c5', 'c3'])!;
     expect(leafKey(next2)).toBe(lines[0]);
+  });
+});
+
+
+describe('practiceLine', () => {
+  const italian = compileOpening(OPENING_SOURCES.find((o) => o.id === 'italian-giuoco-piano')!);
+  it('continues the line you are on to its end along the recommended moves', () => {
+    const p = practiceLine(italian.tree, ['e4', 'e5']);
+    expect(p.slice(0, 2)).toEqual(['e4', 'e5']);
+    expect(nodeAtPath(italian.tree, p)!.children).toHaveLength(0);
+    expect(p.length).toBeGreaterThan(4);
+  });
+  it('starts from the main line when nothing has been played, and when the path is not in the book', () => {
+    expect(practiceLine(italian.tree, []).slice(0, 2)).toEqual(['e4', 'e5']);
+    expect(practiceLine(italian.tree, ['a3', 'a6']).slice(0, 2)).toEqual(['e4', 'e5']);
   });
 });

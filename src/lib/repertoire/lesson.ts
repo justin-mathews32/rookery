@@ -1,6 +1,6 @@
 import type { Opening, Side, TreeNode } from '@/data/types';
 import { whoMoved } from './parse';
-import { leafPaths, nodeAtPath } from './tree';
+import { leafPaths, nodeAtPath, nodesAlongPath } from './tree';
 
 export interface NextStep {
   /** Who plays the next move from this node. */
@@ -68,4 +68,22 @@ export function commonPrefix(a: readonly string[], b: readonly string[]): string
   const out: string[] = [];
   for (let i = 0; i < Math.min(a.length, b.length) && a[i] === b[i]; i++) out.push(a[i]!);
   return out;
+}
+
+/**
+ * The full line to practise when the learner is at `from`: the moves so far, continued along the first
+ * recommended (non-`avoid`) reply to the end. If `from` is not a valid book path, or goes through a move
+ * to avoid, it starts again from the beginning. Every move is a real node of the tree.
+ */
+export function practiceLine(root: TreeNode, from: readonly string[]): string[] {
+  const nodes = nodesAlongPath(root, from);
+  let path = nodes && !nodes.some((n) => n.avoid) ? [...from] : [];
+  let n = nodeAtPath(root, path);
+  while (n) {
+    const next: TreeNode | undefined = n.children.find((c) => !c.avoid);
+    if (!next) break;
+    path = [...path, next.san];
+    n = next;
+  }
+  return path;
 }

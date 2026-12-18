@@ -1,5 +1,5 @@
 import type { DrawShape } from '@lichess-org/chessground/draw';
-import { ArrowLeft, Lightbulb, SearchX, Zap } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Lightbulb, SearchX, Target, XCircle, Zap } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from 'zustand';
@@ -23,10 +23,15 @@ import { moveKinds } from '@/lib/chess/describeMove';
 import type { GuideRow } from '@/lib/repertoire/guide';
 import { whoMoved } from '@/lib/repertoire/parse';
 import { useAnalysis } from '@/engine/useAnalysis';
-import { branchPointIndexes, commonPrefix, leafKey, lessonProgress, nextStep, nextUnvisitedLeaf } from '@/lib/repertoire/lesson';
+import { branchPointIndexes, commonPrefix, leafKey, lessonProgress, nextStep, nextUnvisitedLeaf, practiceLine } from '@/lib/repertoire/lesson';
 import { nodeAtPath } from '@/lib/repertoire/tree';
 import { createGameStore, viewedFen } from '@/stores/gameStore';
 import { useSettings } from '@/stores/settingsStore';
+import { saveDrillSession } from '@/db/srsRepo';
+import { lineId } from '@/lib/drill/queue';
+import { DrillSession, type SessionOutcome } from '@/features/drill/DrillSession';
+import { summarize } from '@/features/drill/DrillSummary';
+import type { DrillItem } from '@/features/drill/items';
 import { Breadcrumb } from './Breadcrumb';
 import { MoveGuide, previewBrush } from './MoveGuide';
 import { SummaryCard } from './SummaryCard';
@@ -52,6 +57,9 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
   const freq = useFrequencies();
   const navigate = useNavigate();
   const [hover, setHover] = useState<GuideRow | null>(null);
+  // Active practice: play this line from memory (the Drill engine, with the same scoring and schedule).
+  const [practice, setPractice] = useState<{ item: DrillItem; path: string[] } | null>(null);
+  const [practiced, setPracticed] = useState<{ grade: number; mistakes: number; hints: number } | null>(null);
 
   const store = useMemo(() => {
     const s = createGameStore();
@@ -104,6 +112,11 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
   const forks = branchPointIndexes(o.tree, path).filter((i) => i < path.length);
   const lastFork = forks.length ? forks[forks.length - 1]! : null;
   const trap = node.trap ? traps.find((t) => t.id === node.trap) : undefined;
+  const startPractice = () => {
+    const full = practiceLine(o.tree, path);
+    setPracticed(null);
+    setPractice({ item: { kind: 'line', opening: o, forced: full, lineId: lineId(o.id, full), label: o.name }, path: full });
+  };
 
   const shapes = useMemo(() => {
     const out: DrawShape[] = node.arrows.map((a) => ({ orig: a.from as never, dest: a.to as never, brush: a.color }));
@@ -126,6 +139,9 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
             You play {o.side === 'white' ? 'White' : 'Black'} · {progress.seen} of {progress.total} lines seen
           </div>
         </div>
+        <Button size="sm" variant="primary" onClick={startPractice} data-testid="practice-line">
+          <Target size={14} /> Practice
+        </Button>
         <label className="flex items-center gap-2 text-xs text-muted">
           Engine
           <Toggle label="Show engine in lesson" checked={settings.learnEngine} onChange={(v) => settings.set('learnEngine', v)} />
@@ -133,6 +149,21 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
       </div>
 
       <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
+        {practiced && (
+          <div
+            role="status"
+            data-testid="practice-result"
+            className={`mx-4 mt-3 flex items-start gap-2 rounded-xl p-3 text-sm ${practiced.grade >= 4 ? 'bg-accent/15 text-accent' : 'bg-warn/15 text-warn'}`}
+          >
+            {practiced.grade >= 4 ? <CheckCircle2 size={18} className="mt-0.5 shrink-0" /> : <XCircle size={18} className="mt-0.5 shrink-0" />}
+            <span>
+              {practiced.grade === 5
+                ? 'You played the whole line from memory with no mistakes.'
+                : `You made ${practiced.mistakes} mistake${practiced.mistakes === 1 ? '' : 's'}${practiced.hints ? ` and used ${practiced.hints} hint${practiced.hints === 1 ? '' : 's'}` : ''}. It will come back for review soon.`}
+            </span>
+          </div>
+        )}
+
         {path.length > 0 && <Breadcrumb opening={o} path={path} onGo={go} />}
 
         {path.length === 0 ? (
@@ -217,6 +248,7 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
             onNext={() => nextLeaf && setPath(commonPrefix(path, nextLeaf))}
             onBranch={lastFork !== null ? () => setPath(path.slice(0, lastFork)) : null}
             onRestart={() => setPath([])}
+            onPractice={startPractice}
           />
         )}
 
@@ -245,6 +277,33 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
       />
     </>
   );
+
+  if (practice)
+    return (
+      <DrillSession
+        title={`Practice: ${o.name}`}
+        type="learn-practice"
+        items={[practice.item]}
+        onExit={() => setPractice(null)}
+        onFinish={(out: SessionOutcome) => {
+          const sum = summarize(out);
+          void saveDrillSession({
+            startedAt: out.startedAt,
+            finishedAt: Date.now(),
+            type: out.type,
+            title: out.title,
+            items: out.results.length,
+            accuracy: sum.accuracy,
+            linesMastered: sum.mastered,
+            seconds: sum.seconds,
+          });
+          const r = out.results[0];
+          if (r) setPracticed({ grade: r.grade, mistakes: r.mistakes, hints: r.hints });
+          setPath(practice.path);
+          setPractice(null);
+        }}
+      />
+    );
 
   const evalResult = analysis.terminal?.kind === 'checkmate' ? (analysis.terminal.winner === 'white' ? '1-0' : '0-1') : analysis.terminal ? '½-½' : undefined;
 

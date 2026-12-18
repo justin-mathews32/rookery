@@ -12,10 +12,11 @@ export interface SummaryProps {
   onNext: () => void;
   onBranch: (() => void) | null;
   onRestart: () => void;
+  onPractice?: () => void;
 }
 
 /** Shown at the end of every line. */
-export function SummaryCard({ opening: o, seen, total, hasNext, onNext, onBranch, onRestart }: SummaryProps) {
+export function SummaryCard({ opening: o, seen, total, hasNext, onNext, onBranch, onRestart, onPractice }: SummaryProps) {
   return (
     <section aria-label="Line summary" data-testid="summary-card" className="mx-4 mb-4 rounded-xl border border-accent/40 bg-panel-2 p-4 text-sm">
       <div className="mb-3 flex items-center gap-2 font-bold">
@@ -45,8 +46,13 @@ export function SummaryCard({ opening: o, seen, total, hasNext, onNext, onBranch
         <VideoList openingId={o.id} openingName={o.name} max={2} />
       </div>
       <div className="flex flex-wrap gap-2">
+        {onPractice && (
+          <Button variant="primary" onClick={onPractice}>
+            <Target size={16} /> Practice this line
+          </Button>
+        )}
         {hasNext ? (
-          <Button variant="primary" onClick={onNext}>
+          <Button variant={onPractice ? 'secondary' : 'primary'} onClick={onNext}>
             Next line <ArrowRight size={16} />
           </Button>
         ) : (
