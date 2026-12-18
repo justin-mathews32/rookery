@@ -273,3 +273,60 @@ test.describe('opponent replies with real percentages', () => {
     await expect(page.getByTestId('opening-name')).toContainText("King's Pawn");
   });
 });
+
+test.describe('move check with Stockfish', () => {
+  test('a good move is rated by the engine and compared with real games; a blunder is called out and explained', async ({
+    page,
+  }) => {
+    test.slow();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await withToken(page);
+    await mockExplorer(page, {
+      white: 1000,
+      draws: 100,
+      black: 900,
+      opening: { eco: 'A00', name: 'Start' },
+      moves: [
+        { uci: 'e2e4', san: 'e4', averageRating: 1150, white: 520, draws: 50, black: 430 },
+        { uci: 'd2d4', san: 'd4', averageRating: 1160, white: 300, draws: 30, black: 270 },
+      ],
+    });
+    await page.goto('/#/explore');
+    await clickMove(page, 'e2', 'e4');
+    const card = page.getByTestId('move-check');
+    await expect(page.getByTestId('move-check-ready')).toBeVisible({ timeout: 30_000 });
+    const good = await page.getByTestId('move-check-ready').getAttribute('data-class');
+    expect(['great', 'best', 'excellent', 'good']).toContain(good);
+    await expect(page.getByTestId('move-check-popularity')).toContainText('played in 63% of games');
+    await expect(page.getByTestId('move-check-popularity')).toContainText('most popular move');
+    await expect(page.getByTestId('move-check-aims')).toContainText('centre');
+    await expect(card).toContainText('depth');
+    await page.screenshot({ path: shotPath(12, 'move-check-good-desktop') });
+
+    // A real blunder: 1.f3 e5 2.g4?? Qh4#
+    await page.getByTestId('explore-reset').click();
+    await clickMove(page, 'f2', 'f3');
+    await clickMove(page, 'e7', 'e5');
+    await clickMove(page, 'g2', 'g4');
+    await expect(page.getByTestId('move-check-ready')).toHaveAttribute('data-class', 'blunder', {
+      timeout: 30_000,
+    });
+    await expect(page.getByTestId('move-check-label')).toHaveText('Blunder');
+    await expect(page.getByTestId('move-check-gives-up')).toContainText('winning chance drops');
+    await expect(card).toContainText('Stockfish prefers');
+    await expect(page.getByTestId('move-check-popularity')).toContainText('rare');
+    await page.screenshot({ path: shotPath(12, 'move-check-blunder-desktop') });
+  });
+
+  test('without explorer numbers the check still runs but says the popularity is unavailable', async ({
+    page,
+  }) => {
+    test.slow();
+    await page.goto('/#/explore');
+    // The start position is covered by the data shipped with the site; one move later nothing covers it.
+    await clickMove(page, 'a2', 'a3');
+    await clickMove(page, 'a7', 'a6');
+    await expect(page.getByTestId('move-check-ready')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('move-check-popularity')).toContainText('unavailable');
+  });
+});

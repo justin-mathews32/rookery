@@ -17,12 +17,28 @@ describe('viewFromExplorer', () => {
         { uci: 'd2d4', san: 'd4', white: 2, draws: 0, black: 0 },
       ],
     })!;
-    const v = viewFromExplorer(d, true, 5);
+    const v = viewFromExplorer(d, true, 5, START);
     expect(v.source).toBe('lichess');
     expect(v.total).toBe(10);
+    expect(v.movesTotal).toBe(10);
     expect(v.fromCache).toBe(true);
     expect(v.moves.map((m) => [m.san, m.games, Math.round(m.share * 100)])).toEqual([['e4', 8, 80], ['d4', 2, 20]]);
     expect(v.moves[0]!.results).toEqual({ white: 6, draws: 1, black: 1 });
+  });
+});
+
+describe('viewFromExplorer legality', () => {
+  it('drops moves that are not legal in the position', () => {
+    const d = parseExplorer({
+      white: 3,
+      draws: 0,
+      black: 0,
+      moves: [
+        { uci: 'e2e4', san: 'e4', white: 2, draws: 0, black: 0 },
+        { uci: 'e7e5', san: 'e5', white: 1, draws: 0, black: 0 }, // Black's move, but it is White's turn
+      ],
+    })!;
+    expect(viewFromExplorer(d, false, 1, START).moves.map((m) => m.san)).toEqual(['e4']);
   });
 });
 

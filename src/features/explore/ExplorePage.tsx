@@ -15,9 +15,13 @@ import { Segmented } from '@/components/ui/Segmented';
 import { epdOfFen, loadCatalog, nameForMoves, type Catalog } from '@/lib/catalog';
 import { theoryStatus } from '@/lib/explore/theory';
 import { pickWeighted } from '@/lib/explore/replies';
+import { fenAtPly } from '@/stores/gameStore';
 import { createGameStore, viewedFen } from '@/stores/gameStore';
+import { getBand } from '@/lib/explorer';
 import { useSettings } from '@/stores/settingsStore';
+import { MoveCheckCard } from './MoveCheckCard';
 import { RepliesPanel } from './RepliesPanel';
+import { useMoveCheck, type MoveToCheck } from './useMoveCheck';
 import { useReplies } from './useReplies';
 
 // One store for the lifetime of the app, so the position survives visiting other pages.
@@ -40,7 +44,9 @@ export function ExplorePage() {
 
   useEffect(() => {
     let alive = true;
-    loadCatalog().then((c) => alive && setCatalog(c)).catch(() => undefined);
+    loadCatalog()
+      .then((c) => alive && setCatalog(c))
+      .catch(() => undefined);
     return () => {
       alive = false;
     };
@@ -48,8 +54,14 @@ export function ExplorePage() {
 
   const standardStart = state.startFen.startsWith(START_PLACEMENT);
   const uci = useMemo(() => state.moves.slice(0, state.ply).map((m) => m.uci), [state.moves, state.ply]);
-  const exact = useMemo(() => (catalog && standardStart ? (catalog.byEpd.get(epdOfFen(fen)) ?? null) : null), [catalog, standardStart, fen]);
-  const lastNamed = useMemo(() => (catalog && standardStart ? nameForMoves(catalog, uci, fen) : null), [catalog, standardStart, uci, fen]);
+  const exact = useMemo(
+    () => (catalog && standardStart ? (catalog.byEpd.get(epdOfFen(fen)) ?? null) : null),
+    [catalog, standardStart, fen],
+  );
+  const lastNamed = useMemo(
+    () => (catalog && standardStart ? nameForMoves(catalog, uci, fen) : null),
+    [catalog, standardStart, uci, fen],
+  );
   const theory = theoryStatus(exact, lastNamed, state.ply);
 
   const replies = useReplies(fen, bandId);
@@ -57,8 +69,38 @@ export function ExplorePage() {
   const atEnd = state.ply === state.moves.length;
   const opponentTurn = mode === 'practice' && turn !== mySide;
 
+  // The move just played (at the position being viewed): checked by the engine and compared with real games.
+  const last = state.ply > 0 ? state.moves[state.ply - 1] : undefined;
+  const parentFen = last ? fenAtPly(state.startFen, state.moves, state.ply - 1) : fen;
+  const parentReplies = useReplies(parentFen, bandId);
+  const toCheck = useMemo<MoveToCheck | null>(
+    () =>
+      last
+        ? {
+            fenBefore: parentFen,
+            fenAfter: last.fenAfter,
+            san: last.san,
+            uci: last.uci,
+            mover: last.color === 'w' ? 'white' : 'black',
+          }
+        : null,
+    [last, parentFen],
+  );
+  const check = useMoveCheck(
+    toCheck,
+    parentReplies,
+    `${getBand(bandId).label} (${getBand(bandId).range})`,
+    state.ply,
+  );
+
   const playUci = (u: string) => {
-    store.getState().makeMove(u.slice(0, 2) as Square, u.slice(2, 4) as Square, (u[4] as PieceSymbol | undefined) || undefined);
+    store
+      .getState()
+      .makeMove(
+        u.slice(0, 2) as Square,
+        u.slice(2, 4) as Square,
+        (u[4] as PieceSymbol | undefined) || undefined,
+      );
   };
 
   // Practice mode: the opponent answers with a reply chosen by how often real players choose it.
@@ -68,12 +110,22 @@ export function ExplorePage() {
     const t = setTimeout(() => {
       const i = pickWeighted(replyMoves, Math.random);
       const m = replyMoves[i];
-      if (m) store.getState().makeMove(m.uci.slice(0, 2) as Square, m.uci.slice(2, 4) as Square, (m.uci[4] as PieceSymbol | undefined) || undefined);
+      if (m)
+        store
+          .getState()
+          .makeMove(
+            m.uci.slice(0, 2) as Square,
+            m.uci.slice(2, 4) as Square,
+            (m.uci[4] as PieceSymbol | undefined) || undefined,
+          );
     }, 650);
     return () => clearTimeout(t);
   }, [opponentTurn, atEnd, replyMoves, store]);
 
-  const shapes = useMemo<DrawShape[]>(() => (hover ? [{ orig: hover.slice(0, 2) as Key, dest: hover.slice(2, 4) as Key, brush: 'green' }] : []), [hover]);
+  const shapes = useMemo<DrawShape[]>(
+    () => (hover ? [{ orig: hover.slice(0, 2) as Key, dest: hover.slice(2, 4) as Key, brush: 'green' }] : []),
+    [hover],
+  );
 
   const actions = useMemo(
     () => ({
@@ -123,7 +175,8 @@ export function ExplorePage() {
           ) : (
             <>
               <Swords size={12} className="mr-1 inline" aria-hidden="true" />
-              You move only your pieces. The opponent&apos;s replies come from real games once the explorer is connected.
+              You move only your pieces. The opponent&apos;s replies come from real games once the explorer is
+              connected.
             </>
           )}
         </p>
@@ -144,10 +197,18 @@ export function ExplorePage() {
       </div>
 
       <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
-        <section className="m-3 rounded-xl bg-panel-2 p-3" aria-label="Where this position stands" data-testid="theory-card">
+        <section
+          className="m-3 rounded-xl bg-panel-2 p-3"
+          aria-label="Where this position stands"
+          data-testid="theory-card"
+        >
           <div className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">Position</div>
           <div className="mb-2 font-semibold" data-testid="opening-name">
-            {theory.kind === 'start' ? 'Starting position' : theory.kind === 'named' ? theory.name : 'No opening name for this position'}
+            {theory.kind === 'start'
+              ? 'Starting position'
+              : theory.kind === 'named'
+                ? theory.name
+                : 'No opening name for this position'}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {theory.kind === 'named' && (
@@ -171,23 +232,38 @@ export function ExplorePage() {
                 : 'Make a move to begin.'}
           </p>
         </section>
+        {last && toCheck && (
+          <MoveCheckCard state={check} san={last.san} mover={toCheck.mover} ply={state.ply} />
+        )}
         <RepliesPanel
           state={replies}
           turn={turn}
-          title={opponentTurn ? `Opponent (${turn}) replies` : mode === 'practice' ? 'Your options' : `${turn === 'white' ? 'White' : 'Black'} to move: what players choose`}
+          title={
+            opponentTurn
+              ? `Opponent (${turn}) replies`
+              : mode === 'practice'
+                ? 'Your options'
+                : `${turn === 'white' ? 'White' : 'Black'} to move: what players choose`
+          }
           onPlay={playUci}
           onHover={setHover}
         />
         {opponentTurn && replies.kind !== 'ready' && (
           <p className="mx-3 mb-3 text-xs text-muted" data-testid="practice-waiting">
-            The opponent&apos;s reply comes from real games, and there are none to use right now. Switch to “Explore both sides” to play it yourself.
+            The opponent&apos;s reply comes from real games, and there are none to use right now. Switch to
+            “Explore both sides” to play it yourself.
           </p>
         )}
         <MoveList moves={state.moves} ply={state.ply} startFen={state.startFen} onSelect={state.goTo} />
       </div>
 
       <div className="flex items-center gap-2 border-t border-line px-3 py-2">
-        <Button size="sm" variant="ghost" onClick={() => store.getState().reset()} data-testid="explore-reset">
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => store.getState().reset()}
+          data-testid="explore-reset"
+        >
           <RotateCcw size={14} /> Reset
         </Button>
       </div>

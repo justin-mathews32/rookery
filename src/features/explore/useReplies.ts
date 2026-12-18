@@ -29,7 +29,7 @@ export function useReplies(fen: string, bandId: string): RepliesState {
       const outcome = await explorer.get({ fen, ratings: band.ratings, speeds: DEFAULT_SPEEDS }, { signal: ctl.signal });
       if (ctl.signal.aborted || outcome.status === 'cancelled') return;
       if (outcome.status === 'ok') {
-        setState({ kind: 'ready', view: viewFromExplorer(outcome.data, outcome.fromCache, outcome.fetchedAt), note: null });
+        setState({ kind: 'ready', view: viewFromExplorer(outcome.data, outcome.fromCache, outcome.fetchedAt, fen), note: null });
         return;
       }
       const message = unavailableMessage(outcome);
