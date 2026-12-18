@@ -10,7 +10,7 @@ export type Grade = 0 | 1 | 2 | 3 | 4 | 5;
 export interface SrsCard {
   /** `openingId:leaf path` for a line, or `trap:<trapId>`. */
   id: string;
-  kind: 'line' | 'trap';
+  kind: 'line' | 'trap' | 'position';
   openingId: string;
   /** Epoch ms at which the card is due (a local-midnight boundary). */
   due: number;

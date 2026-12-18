@@ -1,6 +1,6 @@
-import { CalendarCheck, Dices, Layers, Swords, Target, TriangleAlert, Zap } from 'lucide-react';
+import { Bookmark, CalendarCheck, Dices, Layers, Swords, Target, TriangleAlert, Zap } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Segmented } from '@/components/ui/Segmented';
@@ -13,6 +13,8 @@ import { DrillSession, type SessionOutcome } from './DrillSession';
 import { DrillSummary, summarize } from './DrillSummary';
 import { buildItems, type Built, type DrillConfig } from './items';
 import { useDueQueue } from './useDueQueue';
+import { getSavedPositions } from '@/db/savedPositionsRepo';
+import type { SavedPosition } from '@/lib/explore/saved';
 import { useWeakLines } from './useWeakLines';
 
 function Card({ icon, title, hint, children, testId }: { icon: React.ReactNode; title: string; hint: string; children: React.ReactNode; testId?: string }) {
@@ -40,6 +42,15 @@ export function DrillPage() {
   const [outcome, setOutcome] = useState<SessionOutcome | null>(null);
   const [runKey, setRunKey] = useState(0);
   const weak = useWeakLines(runKey + (phase === 'setup' ? 1 : 0));
+  const [savedAll, setSavedAll] = useState<SavedPosition[] | null>(null);
+  useEffect(() => {
+    if (phase !== 'setup') return;
+    let alive = true;
+    getSavedPositions().then((p) => alive && setSavedAll(p));
+    return () => {
+      alive = false;
+    };
+  }, [phase, runKey]);
 
   const [openingId, setOpeningId] = useState(params.get('opening') ?? '');
   const [count, setCount] = useState(5);
@@ -83,7 +94,7 @@ export function DrillPage() {
     );
 
   const start = (c: DrillConfig) => {
-    const b = buildItems(c, data, queue, seededRng(Date.now() & 0xffffffff), weak?.map((w) => w.line));
+    const b = buildItems(c, data, queue, seededRng(Date.now() & 0xffffffff), weak?.map((w) => w.line), savedAll ?? []);
     if (b.items.length === 0) return;
     setRunKey((k) => k + 1);
     setCfg(c);
@@ -179,6 +190,28 @@ export function DrillPage() {
           )}
           <Button variant="primary" disabled={!weak || weak.length === 0} onClick={() => start({ type: 'weak' })}>
             Practice weak spots
+          </Button>
+        </Card>
+
+        <Card
+          icon={<Bookmark size={20} />}
+          title="Saved positions"
+          hint="Positions you saved in Explore. Find a move Stockfish approves of."
+          testId="card-saved"
+        >
+          <div className="text-3xl font-extrabold tabular-nums" data-testid="saved-count">
+            {savedAll ? savedAll.length : '…'}
+          </div>
+          <p className="text-sm text-muted" data-testid="saved-due">
+            {savedAll ? `${queue?.saved.length ?? 0} due for review` : 'Loading…'}
+          </p>
+          {savedAll && savedAll.length === 0 && (
+            <p className="text-sm text-muted">
+              Nothing saved yet. In <Link to="/explore" className="text-accent underline">Explore</Link>, press “Add to review” on a position.
+            </p>
+          )}
+          <Button variant="primary" disabled={!savedAll || savedAll.length === 0} onClick={() => start({ type: 'saved' })}>
+            Practice saved positions
           </Button>
         </Card>
 

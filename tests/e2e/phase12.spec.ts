@@ -433,3 +433,60 @@ test.describe('best next move and the edge of theory', () => {
     await expect(page.getByTestId('rec-engine')).toHaveCount(0);
   });
 });
+
+test.describe('review mode for explored positions', () => {
+  test('a position can be saved from Explore, survives a reload, and is practised in Drill', async ({
+    page,
+  }) => {
+    test.slow();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await withToken(page);
+    await mockExplorer(page, {
+      white: 1000,
+      draws: 0,
+      black: 0,
+      moves: [{ uci: 'a2a3', san: 'a3', white: 900, draws: 0, black: 0 }],
+    });
+    await page.goto('/#/explore');
+    await expect(page.getByTestId('rec-engine')).toBeVisible({ timeout: 30_000 });
+    const top = (await page.getByTestId('rec-engine').getAttribute('data-san'))!;
+    const squares: Record<string, [string, string]> = {
+      e4: ['e2', 'e4'],
+      d4: ['d2', 'd4'],
+      Nf3: ['g1', 'f3'],
+      c4: ['c2', 'c4'],
+    };
+    expect(Object.keys(squares)).toContain(top);
+
+    await expect(page.getByTestId('save-position')).toBeEnabled();
+    await page.getByTestId('save-position').click();
+    await expect(page.getByTestId('saved-note')).toContainText('Saved for review');
+    await page.reload();
+    await expect(page.getByTestId('saved-note')).toContainText('Saved for review');
+    await page.screenshot({ path: shotPath(12, 'save-to-review-desktop') });
+
+    await page.goto('/#/drill');
+    await expect(page.getByTestId('saved-count')).toHaveText('1');
+    await expect(page.getByTestId('saved-due')).toContainText('1 due');
+    await expect(page.getByTestId('due-count')).toHaveText('1'); // it is part of today's review too
+    await page.getByRole('button', { name: 'Practice saved positions' }).click();
+    await expect(page.getByTestId('drill-status')).toContainText('Find the best move');
+
+    await clickMove(page, 'h2', 'h3'); // not a recommended move
+    await expect(page.getByTestId('drill-status')).toContainText('not one of the moves Stockfish recommends');
+    await expect(page.getByTestId('drill-status').getByTestId('why-move')).toContainText('Stockfish');
+    const [from, to] = squares[top]!;
+    await clickMove(page, from, to);
+    await expect(page.getByTestId('item-result')).toBeVisible({ timeout: 10_000 });
+    await page.getByRole('button', { name: 'Finish session' }).click();
+
+    await page.getByRole('button', { name: 'Back to drills' }).click();
+    await expect(page.getByTestId('saved-due')).toContainText('0 due'); // reviewed, due again later
+
+    // Removing it from Explore takes it out of review.
+    await page.goto('/#/explore');
+    await page.getByRole('button', { name: 'Remove' }).click();
+    await page.goto('/#/drill');
+    await expect(page.getByTestId('saved-count')).toHaveText('0');
+  });
+});

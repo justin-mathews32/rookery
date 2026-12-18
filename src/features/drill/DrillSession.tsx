@@ -11,6 +11,7 @@ import { useStore } from 'zustand';
 import { Workspace } from '@/components/layout/Workspace';
 import { Button } from '@/components/ui/Button';
 import type { TreeNode } from '@/data/types';
+import { savedCardId, savedToTree } from '@/lib/explore/saved';
 import { gradeCard, recordMistake } from '@/db/srsRepo';
 import { recordActivity } from '@/db/progressRepo';
 import {
@@ -46,8 +47,16 @@ export interface SessionOutcome {
   results: ItemResult[];
 }
 
+function itemOpeningId(item: DrillItem): string {
+  if (item.kind === 'trap') return item.trap.openingId;
+  if (item.kind === 'line') return item.opening.id;
+  if (item.kind === 'saved') return 'explore';
+  return item.q.opening.id;
+}
+
 function rootFor(item: DrillItem): { root: TreeNode; side: 'white' | 'black'; opts: Parameters<typeof startRun>[2] } {
   if (item.kind === 'line') return { root: item.opening.tree, side: item.opening.side, opts: { forced: item.forced } };
+  if (item.kind === 'saved') return { root: savedToTree(item.saved), side: item.saved.side, opts: { oneMove: true } };
   if (item.kind === 'position') return { root: item.q.opening.tree, side: item.q.opening.side, opts: { from: item.q.path, oneMove: true } };
   const sans = item.trap.moves.split(' ');
   const root = chainTree(sans, (san, i) =>
@@ -75,6 +84,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
     const s = createGameStore();
     s.setState({ orientation: first.side });
     if (item.kind === 'position') s.getState().loadSan(item.q.path);
+    if (item.kind === 'saved') s.getState().reset(item.saved.fen);
     return s;
   });
   const [run, setRun] = useState<DrillRunState>(() => startRun(first.root, first.side, first.opts));
@@ -125,7 +135,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
       userMoves: run.userMoves,
       correctFirstTry: run.correctFirstTry,
       seconds: Math.round((Date.now() - itemStartedAt) / 1000),
-      openingId: item.kind === 'trap' ? item.trap.openingId : item.kind === 'line' ? item.opening.id : item.q.opening.id,
+      openingId: itemOpeningId(item),
       line: run.path.join(' '),
       nextIntervalDays: null,
       mastered: false,
@@ -136,6 +146,9 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
       if (item.kind === 'line') {
         const id = item.lineId ?? lineId(item.opening.id, run.path);
         const card = await gradeCard(id, 'line', item.opening.id, grade, attempt);
+        final = { ...base, nextIntervalDays: card.interval, mastered: isMastered(card) };
+      } else if (item.kind === 'saved') {
+        const card = await gradeCard(savedCardId(item.saved.epd), 'position', 'explore', grade, attempt);
         final = { ...base, nextIntervalDays: card.interval, mastered: isMastered(card) };
       } else if (item.kind === 'trap') {
         const card = await gradeCard(`trap:${item.trap.id}`, 'trap', item.trap.openingId, grade, attempt);
@@ -157,8 +170,8 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
       if (!accepted) {
         void playSound('notify');
         if (next.pending && next.mistakes > cur.mistakes) {
-          const oid = item.kind === 'trap' ? item.trap.openingId : item.kind === 'line' ? item.opening.id : item.q.opening.id;
-          void recordMistake({ openingId: oid, ply: cur.node.ply + 1, wrong: san ?? '', correct: next.pending.correct.san });
+          const oid = itemOpeningId(item);
+          if (item.kind !== 'saved') void recordMistake({ openingId: oid, ply: cur.node.ply + 1, wrong: san ?? '', correct: next.pending.correct.san });
         }
       } else {
         historyRef.current = [...historyRef.current, cur];
@@ -216,7 +229,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
         </div>
         <div className="mt-1 flex items-center gap-2 text-xs text-muted" data-testid="drill-progress">
           <span>
-            {item.kind === 'trap' ? 'Trap' : item.kind === 'position' ? 'Position' : 'Line'} {idx + 1} of {total}
+            {item.kind === 'trap' ? 'Trap' : item.kind === 'position' || item.kind === 'saved' ? 'Position' : 'Line'} {idx + 1} of {total}
           </span>
           <span className="flex flex-1 gap-1" aria-hidden="true">
             {Array.from({ length: total }, (_, i) => (
@@ -259,10 +272,10 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
                         </>
                       ) : (
                         <>
-                          <b className="font-mono">{pending.wrong}</b> is not the book move.{' '}
+                          <b className="font-mono">{pending.wrong}</b> {item.kind === 'saved' ? 'is not one of the moves Stockfish recommends here.' : 'is not the book move.'}{' '}
                         </>
                       )}
-                      <b className="font-mono">{pending.correct.san}</b> is the book move. Play it to continue.
+                      <b className="font-mono">{pending.correct.san}</b> {item.kind === 'saved' ? 'is a move Stockfish recommends.' : 'is the book move.'} Play it to continue.
                     </span>
                   </span>
                   )}
@@ -277,7 +290,11 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
               ) : (
                 <span>
                   Your move as <b>{you === 'white' ? 'White' : 'Black'}</b>.{' '}
-                  {item.kind === 'position' ? 'What is the book move here?' : 'Play the next move of the line from memory.'}
+                  {item.kind === 'saved'
+                    ? 'Find the best move here. Stockfish approved moves count.'
+                    : item.kind === 'position'
+                      ? 'What is the book move here?'
+                      : 'Play the next move of the line from memory.'}
                   {hint && hint.level < 3 && (
                     <span className="mt-2 flex gap-2 text-warn" data-testid="hint-text">
                       <Lightbulb size={16} className="mt-0.5 shrink-0" />
@@ -332,7 +349,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
               {result.grade === 5 ? 'Perfect!' : result.grade >= 3 ? 'Good, keep practising' : 'Needs more practice'}
             </div>
             <p className="mb-2 text-muted">
-              {result.kind === 'position' ? 'Position' : 'Line'}: <span className="font-mono">{result.line || '—'}</span>
+              {result.kind === 'position' || result.kind === 'saved' ? 'Position' : 'Line'}: <span className="font-mono">{result.line || '—'}</span>
             </p>
             <p>
               {result.mistakes === 0 && result.hints === 0 ? 'No mistakes.' : `${result.mistakes} mistake${result.mistakes === 1 ? '' : 's'}${result.hints ? `, ${result.hints} hint` : ''}.`}

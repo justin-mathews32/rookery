@@ -2,6 +2,7 @@ import type { Opening, Side, TreeNode } from '@/data/types';
 import { leafKey } from '@/lib/repertoire/lesson';
 import { whoMoved } from '@/lib/repertoire/parse';
 import { leafPaths, nodeAtPath, nodesAlongPath, seededRng } from '@/lib/repertoire/tree';
+import { dueSaved, type SavedPosition } from '@/lib/explore/saved';
 import { MASTERED_INTERVAL_DAYS, isDue, type SrsCard } from '@/lib/srs/scheduler';
 
 export interface DrillLine {
@@ -28,6 +29,8 @@ export interface DueQueue {
   due: DrillLine[];
   /** Lines the learner has seen in Learn but never drilled. */
   fresh: DrillLine[];
+  /** Positions saved from Explore that are due for review. */
+  saved: SavedPosition[];
 }
 
 const MAX_NEW_PER_SESSION = 8;
@@ -36,7 +39,13 @@ const MAX_NEW_PER_SESSION = 8;
  * Lines to drill today: scheduled cards that are due (most overdue first), then lines learned in
  * Learn mode that have no card yet.
  */
-export function dueQueue(openings: readonly Opening[], cards: readonly SrsCard[], learned: ReadonlyMap<string, ReadonlySet<string>>, now: number): DueQueue {
+export function dueQueue(
+  openings: readonly Opening[],
+  cards: readonly SrsCard[],
+  learned: ReadonlyMap<string, ReadonlySet<string>>,
+  now: number,
+  saved: readonly SavedPosition[] = [],
+): DueQueue {
   const byId = new Map(cards.map((c) => [c.id, c]));
   const due: { line: DrillLine; card: SrsCard }[] = [];
   const fresh: DrillLine[] = [];
@@ -51,10 +60,10 @@ export function dueQueue(openings: readonly Opening[], cards: readonly SrsCard[]
     }
   }
   due.sort((a, b) => a.card.due - b.card.due || a.card.ease - b.card.ease);
-  return { due: due.map((d) => d.line), fresh: fresh.slice(0, MAX_NEW_PER_SESSION) };
+  return { due: due.map((d) => d.line), fresh: fresh.slice(0, MAX_NEW_PER_SESSION), saved: dueSaved(saved, cards, now) };
 }
 
-export const queueSize = (q: DueQueue): number => q.due.length + q.fresh.length;
+export const queueSize = (q: DueQueue): number => q.due.length + q.fresh.length + q.saved.length;
 
 /** Mastery of an opening, 0..1: how far each of its lines has progressed towards a 3-week interval. */
 export function masteryByOpening(openings: readonly Opening[], cards: readonly SrsCard[]): Map<string, number> {

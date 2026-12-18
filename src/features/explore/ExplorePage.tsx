@@ -21,6 +21,10 @@ import { getBand } from '@/lib/explorer';
 import { useSettings } from '@/stores/settingsStore';
 import { MoveCheckCard } from './MoveCheckCard';
 import { RecommendCard } from './RecommendCard';
+import { SaveToReview } from './SaveToReview';
+import { getSavedPosition, removeSavedPosition, savePosition } from '@/db/savedPositionsRepo';
+import { buildSaved, epdOf as savedEpd, type SavedPosition } from '@/lib/explore/saved';
+import { toast } from '@/stores/toastStore';
 import { usePlayedMoveScore, usePositionAnalysis } from './usePositionAnalysis';
 import { positionStatus, type DatabaseState } from '@/lib/explore/status';
 import { recommend } from '@/lib/explore/recommend';
@@ -119,6 +123,28 @@ export function ExplorePage() {
     [analysis, analysisLines, popularMoves, popularEval, fen],
   );
   const band = getBand(bandId);
+  const [savedHere, setSavedHere] = useState<SavedPosition | null>(null);
+  const hereEpd = savedEpd(fen);
+  useEffect(() => {
+    let alive = true;
+    getSavedPosition(hereEpd).then((p) => alive && setSavedHere(p ?? null));
+    return () => {
+      alive = false;
+    };
+  }, [hereEpd]);
+  const saveHere = async () => {
+    if (!rec || analysis.kind !== 'ready') return;
+    const p = buildSaved(fen, rec, analysis.depth, exact?.name ?? lastNamed?.name ?? null, Date.now());
+    if (!p) return;
+    if (await savePosition(p)) {
+      setSavedHere(p);
+      toast('Saved. It will come up in Drill → Saved positions.', 'success');
+    } else toast('Could not save here: this browser is blocking storage.', 'error');
+  };
+  const unsaveHere = async () => {
+    await removeSavedPosition(hereEpd);
+    setSavedHere(null);
+  };
   const bandLabel = `${band.label} (${band.range})`;
 
   const playUci = (u: string) => {
@@ -310,6 +336,15 @@ export function ExplorePage() {
             onHover={setHover}
           />
         ) : null}
+        {atEnd && (
+          <SaveToReview
+            side={turn}
+            canSave={!!rec?.engine}
+            saved={savedHere}
+            onSave={saveHere}
+            onRemove={unsaveHere}
+          />
+        )}
         {opponentTurn && useEngineReply && (
           <p className="mx-3 mb-3 text-xs text-muted" data-testid="practice-engine-reply">
             {status.engineOnly

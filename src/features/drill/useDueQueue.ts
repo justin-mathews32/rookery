@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRepertoire } from '@/data/useRepertoire';
 import { getAllCards } from '@/db/srsRepo';
 import { getAllLessonProgress } from '@/db/progressRepo';
+import { getSavedPositions } from '@/db/savedPositionsRepo';
 import { dueQueue, type DueQueue } from '@/lib/drill/queue';
 import type { SrsCard } from '@/lib/srs/scheduler';
 
@@ -12,8 +13,8 @@ export function useDueQueue(): { queue: DueQueue | null; cards: SrsCard[]; refre
   useEffect(() => {
     if (!data) return;
     let alive = true;
-    Promise.all([getAllCards(), getAllLessonProgress()]).then(([cards, learned]) => {
-      if (alive) setState({ queue: dueQueue(data.openings, cards, learned, Date.now()), cards });
+    Promise.all([getAllCards(), getAllLessonProgress(), getSavedPositions()]).then(([cards, learned, saved]) => {
+      if (alive) setState({ queue: dueQueue(data.openings, cards, learned, Date.now(), saved), cards });
     });
     return () => {
       alive = false;

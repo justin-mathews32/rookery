@@ -1,10 +1,12 @@
 import type { Opening, Side, Trap } from '@/data/types';
 import type { Repertoire } from '@/data/library';
+import type { SavedPosition } from '@/lib/explore/saved';
 import { allLines, randomPosition, type DrillLine, type DueQueue, type PositionQuestion } from '@/lib/drill/queue';
 
 export type DrillConfig =
   | { type: 'due' }
   | { type: 'weak' }
+  | { type: 'saved' }
   | { type: 'opening'; openingId: string; count: number }
   | { type: 'repertoire'; side: Side; count: number }
   | { type: 'positions'; side?: Side; count: number }
@@ -13,7 +15,9 @@ export type DrillConfig =
 export type DrillItem =
   | { kind: 'line'; opening: Opening; forced?: string[]; lineId?: string; label: string }
   | { kind: 'trap'; trap: Trap; label: string }
-  | { kind: 'position'; q: PositionQuestion; label: string };
+  | { kind: 'position'; q: PositionQuestion; label: string }
+  /** A position saved from Explore: find a move Stockfish approves of. */
+  | { kind: 'saved'; saved: SavedPosition; label: string };
 
 export interface Built {
   title: string;
@@ -22,18 +26,26 @@ export interface Built {
 
 const pick = <T,>(list: readonly T[], rng: () => number): T => list[Math.floor(rng() * list.length)]!;
 
+const savedItem = (p: SavedPosition): DrillItem => ({ kind: 'saved', saved: p, label: p.openingName ?? 'Saved position' });
+
 function lineItem(rep: Repertoire, l: DrillLine): DrillItem | null {
   const opening = rep.openings.find((o) => o.id === l.openingId);
   return opening ? { kind: 'line', opening, forced: l.path, lineId: l.id, label: opening.name } : null;
 }
 
-export function buildItems(cfg: DrillConfig, rep: Repertoire, queue: DueQueue | null, rng: () => number, weak: readonly DrillLine[] = []): Built {
+export function buildItems(cfg: DrillConfig, rep: Repertoire, queue: DueQueue | null, rng: () => number, weak: readonly DrillLine[] = [], savedAll: readonly SavedPosition[] = []): Built {
   switch (cfg.type) {
+    case 'saved': {
+      const dueIds = new Set((queue?.saved ?? []).map((p) => p.epd));
+      const ordered = [...savedAll].sort((a, b) => Number(dueIds.has(b.epd)) - Number(dueIds.has(a.epd)) || a.addedAt - b.addedAt);
+      return { title: 'Saved positions', items: ordered.map(savedItem) };
+    }
     case 'weak':
       return { title: 'Weak spots', items: weak.map((l) => lineItem(rep, l)).filter((x): x is DrillItem => !!x) };
     case 'due': {
       const lines = [...(queue?.due ?? []), ...(queue?.fresh ?? [])];
-      return { title: 'Due today', items: lines.map((l) => lineItem(rep, l)).filter((x): x is DrillItem => !!x) };
+      const items = [...lines.map((l) => lineItem(rep, l)).filter((x): x is DrillItem => !!x), ...(queue?.saved ?? []).map(savedItem)];
+      return { title: 'Due today', items };
     }
     case 'opening': {
       const o = rep.openings.find((x) => x.id === cfg.openingId);

@@ -10,7 +10,7 @@ function fmtTime(s: number): string {
 }
 
 export function summarize(o: SessionOutcome) {
-  const lineResults = o.results.filter((r) => r.kind !== 'position');
+  const lineResults = o.results.filter((r) => r.kind === 'line' || r.kind === 'trap');
   const correct = o.results.reduce((n, r) => n + r.correctFirstTry, 0);
   const moves = o.results.reduce((n, r) => n + r.userMoves, 0);
   return {
