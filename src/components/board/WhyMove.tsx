@@ -12,7 +12,7 @@ import { MoveText } from './MoveText';
 export function WhyMove({ fen, node, className = '' }: { fen: string; node: TreeNode; className?: string }) {
   const effects = useMemo(() => moveEffects(fen, node.san), [fen, node.san]);
   return (
-    <div className={`rounded-lg bg-black/20 p-3 text-sm ${className}`} data-testid="why-move">
+    <div className={`pop-in rounded-control bg-ink/[0.06] p-3 text-sm ${className}`} data-testid="why-move">
       <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-accent">
         <Lightbulb size={13} aria-hidden="true" /> Why{' '}
         <MoveText

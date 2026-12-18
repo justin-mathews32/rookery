@@ -6,8 +6,8 @@ export function Clock({ ms, active }: { ms: number; active?: boolean }) {
     <div
       role="timer"
       aria-label={`Clock ${formatClock(ms)}`}
-      className={`min-w-[84px] rounded-md px-3 py-1.5 text-right font-mono text-xl font-bold tabular-nums ${
-        active ? (low ? 'bg-danger text-white' : 'bg-[#f1f1ef] text-[#262421]') : 'bg-[#1f1d1b] text-muted'
+      className={`min-w-[84px] rounded-chip px-3 py-1.5 text-right font-mono text-xl font-bold tabular-nums ${
+        active ? (low ? 'bg-danger text-white' : 'bg-clock-on text-clock-on-ink') : 'bg-clock-off text-muted'
       }`}
     >
       {formatClock(ms)}

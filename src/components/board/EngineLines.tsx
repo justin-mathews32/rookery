@@ -43,7 +43,7 @@ export function EngineLines({
               <>
                 <span
                   className={`mt-0.5 w-14 shrink-0 rounded px-1.5 py-0.5 text-center text-xs font-bold tabular-nums ${
-                    r.line.score.kind === 'mate' ? (r.line.score.value > 0 ? 'bg-[#f1f1ef] text-[#262421]' : 'bg-[#1d1b19] text-ink') : r.line.score.value >= 0 ? 'bg-[#f1f1ef] text-[#262421]' : 'bg-[#1d1b19] text-ink'
+                    r.line.score.kind === 'mate' ? (r.line.score.value > 0 ? 'bg-eval-white text-eval-white-ink' : 'bg-eval-black text-eval-black-ink') : r.line.score.value >= 0 ? 'bg-eval-white text-eval-white-ink' : 'bg-eval-black text-eval-black-ink'
                   }`}
                   data-testid="line-score"
                 >

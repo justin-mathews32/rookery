@@ -126,11 +126,14 @@ test.describe('responsive layout', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/#/analysis');
     const nav = page.getByRole('navigation', { name: 'Main' }).last();
-    for (const name of ['Home', 'Play', 'Learn', 'Drill', 'Openings', 'Review', 'Explore', 'Analysis', 'Progress', 'Settings']) {
-      await expect(nav.getByRole('link', { name })).toBeVisible();
-    }
+    // Five main sections are always in the bar; the rest live under "More".
+    for (const name of ['Home', 'Play', 'Learn', 'Drill', 'Explore']) await expect(nav.getByRole('link', { name })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Progress' })).toHaveCount(0);
+    await nav.getByRole('button', { name: 'More' }).click();
+    for (const name of ['Openings', 'Review', 'Analysis', 'Progress', 'Settings']) await expect(nav.getByRole('link', { name })).toBeVisible();
     await nav.getByRole('link', { name: 'Progress' }).click();
     await expect(page).toHaveURL(/#\/progress/);
+    await expect(page.getByTestId('more-menu')).toHaveCount(0); // closes after choosing
   });
 });
 

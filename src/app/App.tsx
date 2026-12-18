@@ -16,8 +16,10 @@ import { LibraryPage } from '@/features/openings/LibraryPage';
 import { OpeningPage } from '@/features/openings/OpeningPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { hydrateSettings } from '@/stores/settingsStore';
+import { useApplyTheme } from '@/stores/useApplyTheme';
 
 export function App() {
+  useApplyTheme();
   useEffect(() => {
     void hydrateSettings();
   }, []);

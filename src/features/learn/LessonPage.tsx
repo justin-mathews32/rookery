@@ -129,23 +129,25 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
 
   const panel = (
     <>
-      <div className="flex items-start gap-3 border-b border-line px-4 py-3">
-        <Link to="/learn" aria-label="Back to lessons" className="mt-1 rounded p-1 text-muted hover:bg-raise hover:text-ink">
-          <ArrowLeft size={18} />
-        </Link>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-extrabold leading-tight">{o.name}</h1>
-          <div className="text-xs text-muted" data-testid="lesson-progress">
-            You play {o.side === 'white' ? 'White' : 'Black'} · {progress.seen} of {progress.total} lines seen
+      <div className="border-b border-line px-4 py-3">
+        <div className="flex items-start gap-2">
+          <Link to="/learn" aria-label="Back to lessons" className="-ml-1 mt-0.5 rounded-chip p-1.5 text-muted hover:bg-raise hover:text-ink">
+            <ArrowLeft size={18} />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-lg font-extrabold leading-snug">{o.name}</h1>
+            <div className="text-sm text-muted" data-testid="lesson-progress">
+              You play {o.side === 'white' ? 'White' : 'Black'} · {progress.seen} of {progress.total} lines seen
+            </div>
           </div>
+          <label className="mt-1 flex items-center gap-2 text-xs text-muted">
+            Engine
+            <Toggle label="Show engine in lesson" checked={settings.learnEngine} onChange={(v) => settings.set('learnEngine', v)} />
+          </label>
         </div>
-        <Button size="sm" variant="primary" onClick={startPractice} data-testid="practice-line">
-          <Target size={14} /> Practice
+        <Button size="sm" variant="primary" className="mt-3 w-full" onClick={startPractice} data-testid="practice-line">
+          <Target size={14} /> Practice this line
         </Button>
-        <label className="flex items-center gap-2 text-xs text-muted">
-          Engine
-          <Toggle label="Show engine in lesson" checked={settings.learnEngine} onChange={(v) => settings.set('learnEngine', v)} />
-        </label>
       </div>
 
       <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
@@ -153,7 +155,7 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
           <div
             role="status"
             data-testid="practice-result"
-            className={`mx-4 mt-3 flex items-start gap-2 rounded-xl p-3 text-sm ${practiced.grade >= 4 ? 'bg-accent/15 text-accent' : 'bg-warn/15 text-warn'}`}
+            className={`mx-4 mt-3 flex items-start gap-2 rounded-card p-3 text-sm ${practiced.grade >= 4 ? 'bg-accent/15 text-accent' : 'bg-warn/15 text-warn'}`}
           >
             {practiced.grade >= 4 ? <CheckCircle2 size={18} className="mt-0.5 shrink-0" /> : <XCircle size={18} className="mt-0.5 shrink-0" />}
             <span>
@@ -184,7 +186,7 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
             </p>
           </section>
         ) : (
-          <section className="mx-4 my-2 rounded-xl bg-panel-2 p-3 text-sm" data-testid="move-explanation">
+          <section className="mx-4 my-2 rounded-card bg-panel-2 p-3 text-sm" data-testid="move-explanation">
             <div className="mb-1 flex flex-wrap items-center gap-1.5 font-mono text-xs text-muted">
               <span>
                 {Math.ceil(node.ply / 2)}
@@ -199,7 +201,7 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
             </div>
             <p className="leading-relaxed">{node.comment}</p>
             {node.plan && (
-              <p className="mt-2 flex gap-2 rounded-lg bg-accent/10 p-2 leading-relaxed" data-testid="plan">
+              <p className="mt-2 flex gap-2 rounded-control bg-accent/10 p-2 leading-relaxed" data-testid="plan">
                 <Lightbulb size={16} className="mt-0.5 shrink-0 text-accent" />
                 <span>
                   <span className="font-bold text-accent">What to do: </span>
@@ -211,7 +213,7 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
         )}
 
         {trap && (
-          <div className="mx-4 mb-3 flex items-center gap-3 rounded-xl border border-warn/50 bg-warn/10 p-3 text-sm" role="note" data-testid="trap-alert">
+          <div className="mx-4 mb-3 flex items-center gap-3 rounded-card border border-warn/50 bg-warn/10 p-3 text-sm" role="note" data-testid="trap-alert">
             <Zap className="shrink-0 text-warn" size={20} />
             <div className="min-w-0 flex-1">
               <div className="font-bold text-warn">Trap alert: {trap.name}</div>
@@ -346,7 +348,7 @@ export function LessonPage() {
   if (!o)
     return (
       <div className="mx-auto max-w-xl p-8">
-        <div className="rounded-xl bg-panel shadow-card">
+        <div className="rounded-card bg-panel shadow-card">
           <EmptyState icon={SearchX} title="Lesson not found">
             There is no opening called “{id}”. <Link to="/learn" className="text-accent underline">Pick a lesson</Link>.
           </EmptyState>

@@ -15,7 +15,7 @@ export function EvalGraph({
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className="h-24 w-full cursor-pointer rounded-lg bg-[#3a3835]"
+      className="h-24 w-full cursor-pointer rounded-control bg-eval-black"
       role="img"
       aria-label="Evaluation graph. Click to jump to a position."
       data-testid="eval-graph"
@@ -25,14 +25,14 @@ export function EvalGraph({
       }}
       preserveAspectRatio="none"
     >
-      <path d={area} fill="#f1f1ef" opacity={0.92} />
-      <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="#8a8782" strokeWidth={0.6} strokeDasharray="3 3" />
+      <path d={area} fill="var(--color-eval-white)" opacity={0.92} />
+      <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="var(--color-muted)" strokeWidth={0.6} strokeDasharray="3 3" />
       {moves
         .filter((m) => KEY_KINDS.includes(m.classification))
         .map((m) => (
-          <circle key={m.ply} cx={x(m.ply)} cy={y(whiteWin[m.ply] ?? 50)} r={2.6} fill={CLASSIFICATION_COLOR[m.classification]} stroke="#262421" strokeWidth={0.6} />
+          <circle key={m.ply} cx={x(m.ply)} cy={y(whiteWin[m.ply] ?? 50)} r={2.6} fill={CLASSIFICATION_COLOR[m.classification]} stroke="var(--color-panel)" strokeWidth={0.6} />
         ))}
-      <line x1={x(current)} x2={x(current)} y1={0} y2={H} stroke="#81b64c" strokeWidth={1.4} />
+      <line x1={x(current)} x2={x(current)} y1={0} y2={H} stroke="var(--color-accent)" strokeWidth={1.4} />
     </svg>
   );
 }

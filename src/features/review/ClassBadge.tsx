@@ -41,5 +41,5 @@ export function badgeSvg(c: Classification): string {
     icon.kind === 'text'
       ? `<text x="82" y="19" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-weight="800" font-size="19" fill="${fg}">${icon.text}</text>`
       : `<svg x="69" y="5" width="26" height="26" viewBox="0 0 24 24">${iconBody(c, fg)}</svg>`;
-  return `<circle cx="82" cy="18" r="17" fill="${bg}" stroke="#262421" stroke-width="2"/>${inner}`;
+  return `<circle cx="82" cy="18" r="17" fill="${bg}" style="stroke:var(--color-panel)" stroke-width="2"/>${inner}`;
 }

@@ -36,7 +36,7 @@ export function TrapPlayer({ trap, open, onClose }: { trap: Trap; open: boolean;
       <div className="mx-auto max-w-[460px]">
         <BoardColumn store={store} white={{ name: 'White' }} black={{ name: 'Black' }} hideEvalBar movable="none" />
       </div>
-      <p className="mt-3 rounded-lg bg-panel-2 p-3 text-sm leading-relaxed" role="status" data-testid="trap-note">
+      <p className="mt-3 rounded-control bg-panel-2 p-3 text-sm leading-relaxed" role="status" data-testid="trap-note">
         <Zap size={14} className="mr-1 inline text-warn" />
         {note}
       </p>

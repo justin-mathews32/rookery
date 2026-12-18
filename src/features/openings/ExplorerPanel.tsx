@@ -41,7 +41,7 @@ export function ExplorerPanel({ store }: { store: GameStore }) {
 
   return (
     <div className="p-3" data-testid="explorer">
-      <div className="mb-3 rounded-lg bg-panel-2 p-3">
+      <div className="mb-3 rounded-control bg-panel-2 p-3">
         <div className="text-xs uppercase tracking-wide text-muted">Current position</div>
         <div className="font-semibold" data-testid="explorer-name">
           {here ? (
@@ -64,7 +64,7 @@ export function ExplorerPanel({ store }: { store: GameStore }) {
             <li key={c.uci}>
               <button
                 onClick={() => store.getState().makeMove(c.uci.slice(0, 2) as Square, c.uci.slice(2, 4) as Square, c.uci[4] as never)}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-raise"
+                className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-left transition hover:bg-raise"
               >
                 <span className="w-14 shrink-0 font-mono text-sm font-bold">{c.san}</span>
                 <span className="min-w-0 flex-1">

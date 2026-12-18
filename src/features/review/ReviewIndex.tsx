@@ -62,7 +62,7 @@ export function ReviewIndex() {
         </div>
       </div>
 
-      <section className="mb-8 rounded-xl bg-panel p-5 shadow-card" aria-label="Import a game">
+      <section className="mb-8 rounded-card bg-panel p-5 shadow-card" aria-label="Import a game">
         <h2 className="mb-2 font-bold">Review a game from a PGN</h2>
         <textarea
           aria-label="PGN to review"
@@ -70,7 +70,7 @@ export function ReviewIndex() {
           onChange={(e) => setPgn(e.target.value)}
           rows={4}
           placeholder="Paste a PGN here, for example from a game you played elsewhere."
-          className="w-full rounded-lg border border-line bg-panel-2 p-3 text-sm"
+          className="w-full rounded-control border border-line bg-panel-2 p-3 text-sm"
         />
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Segmented<'white' | 'black'> label="You played" value={side} onChange={setSide} options={[{ value: 'white', label: 'I was White' }, { value: 'black', label: 'I was Black' }]} />
@@ -82,7 +82,7 @@ export function ReviewIndex() {
 
       <h2 className="mb-3 text-lg font-bold">Your games</h2>
       {games === null ? null : games.length === 0 ? (
-        <div className="rounded-xl bg-panel shadow-card">
+        <div className="rounded-card bg-panel shadow-card">
           <EmptyState icon={ClipboardCheck} title="No games yet">
             Play a game against the engine, or paste a PGN above, and it will show up here.
             <div className="mt-3">
@@ -91,7 +91,7 @@ export function ReviewIndex() {
           </EmptyState>
         </div>
       ) : (
-        <ul className="divide-y divide-line rounded-xl bg-panel shadow-card" data-testid="games-list">
+        <ul className="divide-y divide-line rounded-card bg-panel shadow-card" data-testid="games-list">
           {games.map((g) => {
             const won = g.result === '1/2-1/2' || g.result === '*' ? null : (g.result === '1-0') === (g.userSide === 'white');
             return (

@@ -74,7 +74,7 @@ export function AnalysisPage() {
   const shapes = useMemo<DrawShape[]>(() => {
     if (!settings.showBestArrow || !best?.pv[0]) return [];
     const m = uciToMove(best.pv[0]);
-    return [{ orig: m.from as never, dest: m.to as never, brush: 'green' }];
+    return [{ orig: m.from as never, dest: m.to as never, brush: 'blue' }];
   }, [best, settings.showBestArrow]);
 
   const evalResult =
@@ -160,7 +160,7 @@ export function AnalysisPage() {
               <div className="flex flex-col gap-5 p-4 text-sm">
                 <section>
                   <h3 className="mb-1 font-bold">Current FEN</h3>
-                  <code className="block break-all rounded-md bg-panel-2 p-2 text-xs text-muted" data-testid="fen">
+                  <code className="block break-all rounded-chip bg-panel-2 p-2 text-xs text-muted" data-testid="fen">
                     {fen}
                   </code>
                   <Button size="sm" className="mt-2" onClick={() => copy(fen, 'FEN')}>
@@ -174,7 +174,7 @@ export function AnalysisPage() {
                     value={fenInput}
                     onChange={(e) => setFenInput(e.target.value)}
                     placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
-                    className="w-full rounded-md border border-line bg-panel-2 px-2 py-2 text-xs"
+                    className="w-full rounded-chip border border-line bg-panel-2 px-2 py-2 text-xs"
                   />
                   <div className="mt-2 flex gap-2">
                     <Button size="sm" disabled={!fenInput.trim()} onClick={loadFen}>
@@ -193,7 +193,7 @@ export function AnalysisPage() {
                     onChange={(e) => setPgnInput(e.target.value)}
                     rows={4}
                     placeholder="Paste a PGN here, e.g. 1. e4 e5 2. Nf3 Nc6 3. Bb5"
-                    className="w-full rounded-md border border-line bg-panel-2 px-2 py-2 text-xs"
+                    className="w-full rounded-chip border border-line bg-panel-2 px-2 py-2 text-xs"
                   />
                   <div className="mt-2 flex gap-2">
                     <Button size="sm" disabled={!pgnInput.trim()} onClick={loadPgn}>
@@ -214,7 +214,7 @@ export function AnalysisPage() {
                     </Button>
                   </div>
                   {state.moves.length > 0 && (
-                    <code className="mt-2 block max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-md bg-panel-2 p-2 text-xs text-muted">
+                    <code className="mt-2 block max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-chip bg-panel-2 p-2 text-xs text-muted">
                       {state.exportPgn()}
                     </code>
                   )}

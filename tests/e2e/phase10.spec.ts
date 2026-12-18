@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clickMove, shotPath, squareCenter } from './helpers';
+import { playMove, shotPath, squareCenter } from './helpers';
 
 async function rightDrag(page: Page, from: string, to: string, mods: string[] = []) {
   const board = page.getByTestId('board').first();
@@ -67,7 +67,7 @@ test.describe('arrows and highlights', () => {
       ['b8', 'c6'],
       ['f1', 'b5'],
     ] as const) {
-      await clickMove(page, f, t, 'white');
+      await playMove(page, f, t, 'white');
     }
     const list = page.getByTestId('move-list');
     await expect(list).toContainText('Nf3');

@@ -40,8 +40,8 @@ const STEPS = [
 
 function Tile({ to, icon, title, text, testId }: { to: string; icon: React.ReactNode; title: string; text: string; testId?: string }) {
   return (
-    <Link to={to} data-testid={testId} className="group flex items-start gap-3 rounded-xl bg-panel p-4 shadow-card transition hover:bg-panel-2">
-      <span className="rounded-lg bg-raise p-2 text-accent">{icon}</span>
+    <Link to={to} data-testid={testId} className="group flex items-start gap-3 rounded-card bg-panel p-4 shadow-card transition hover:bg-panel-2">
+      <span className="rounded-control bg-raise p-2 text-accent">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block font-bold">{title}</span>
         <span className="block text-sm text-muted">{text}</span>
@@ -72,8 +72,8 @@ export function HomePage() {
   if (!view)
     return (
       <div className="mx-auto max-w-4xl p-4 desk:p-8" aria-busy="true">
-        <Skeleton className="mb-4 h-48 rounded-xl" />
-        <Skeleton className="h-32 rounded-xl" />
+        <Skeleton className="mb-4 h-48 rounded-card" />
+        <Skeleton className="h-32 rounded-card" />
       </div>
     );
 
@@ -83,7 +83,7 @@ export function HomePage() {
   return (
     <div className="mx-auto max-w-4xl p-4 desk:p-8" data-testid="home">
       {view.first ? (
-        <section aria-label="Start here" data-testid="start-here" className="mb-6 rounded-2xl bg-panel p-6 shadow-card desk:p-8">
+        <section aria-label="Start here" data-testid="start-here" className="mb-6 rounded-card bg-panel p-6 shadow-card desk:p-8">
           <p className="mb-1 text-sm font-bold uppercase tracking-wide text-accent">New here?</p>
           <h1 className="mb-2 text-3xl font-black">Learn a chess opening you can actually play</h1>
           <p className="mb-6 max-w-2xl text-muted">
@@ -91,7 +91,7 @@ export function HomePage() {
           </p>
           <ol className="mb-6 grid gap-3 sm:grid-cols-3">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="rounded-xl bg-panel-2 p-4">
+              <li key={s.title} className="rounded-card bg-panel-2 p-4">
                 <div className="mb-2 flex items-center gap-2 font-bold">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-sm text-accent-ink">{i + 1}</span>
                   <s.icon size={18} className="text-accent" aria-hidden="true" />
@@ -106,7 +106,7 @@ export function HomePage() {
               <Link
                 to={`/learn/${view.starter.id}`}
                 data-testid="start-first-lesson"
-                className="inline-flex h-14 items-center gap-2 rounded-[10px] bg-accent px-8 text-lg font-extrabold text-accent-ink shadow-[0_4px_0_#4e7837] hover:bg-accent-hover"
+                className="inline-flex h-14 items-center gap-2 rounded-[10px] bg-accent px-8 text-lg font-extrabold text-accent-ink shadow-btn hover:bg-accent-hover"
               >
                 <Play size={20} aria-hidden="true" /> Start with the {view.starter.name}
               </Link>

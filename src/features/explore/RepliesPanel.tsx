@@ -22,9 +22,9 @@ function ResultsBar({ r }: { r: { white: number; draws: number; black: number } 
       aria-label={`White won ${pct(r.white)}, drawn ${pct(r.draws)}, Black won ${pct(r.black)}`}
       title={`White ${pct(r.white)} · draw ${pct(r.draws)} · Black ${pct(r.black)}`}
     >
-      <span className="bg-[#e8e6e1]" style={{ width: `${(r.white / n) * 100}%` }} />
-      <span className="bg-[#8b8884]" style={{ width: `${(r.draws / n) * 100}%` }} />
-      <span className="bg-[#3a3835]" style={{ width: `${(r.black / n) * 100}%` }} />
+      <span className="bg-res-white" style={{ width: `${(r.white / n) * 100}%` }} />
+      <span className="bg-res-draw" style={{ width: `${(r.draws / n) * 100}%` }} />
+      <span className="bg-res-black" style={{ width: `${(r.black / n) * 100}%` }} />
     </div>
   );
 }
@@ -56,7 +56,7 @@ export function RepliesPanel({
     <section
       aria-label="What players choose"
       data-testid="replies"
-      className="mx-3 mb-3 rounded-xl bg-panel-2 p-3"
+      className="mx-3 mb-3 rounded-card bg-panel-2 p-3"
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-wide text-muted">{title}</h2>
@@ -80,7 +80,7 @@ export function RepliesPanel({
       {state.kind === 'loading' && (
         <div className="flex flex-col gap-1.5" aria-busy="true" data-testid="replies-loading">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-9 rounded-lg" />
+            <Skeleton key={i} className="h-9 rounded-control" />
           ))}
         </div>
       )}
@@ -89,7 +89,7 @@ export function RepliesPanel({
         <div
           role="status"
           data-testid="replies-unavailable"
-          className="flex gap-2 rounded-lg bg-warn/10 p-3 text-sm text-warn"
+          className="flex gap-2 rounded-control bg-warn/10 p-3 text-sm text-warn"
         >
           <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>
@@ -151,14 +151,14 @@ function Ready({
         <p
           role="status"
           data-testid="replies-note"
-          className="mb-2 flex gap-2 rounded-lg bg-warn/10 p-2 text-xs text-warn"
+          className="mb-2 flex gap-2 rounded-control bg-warn/10 p-2 text-xs text-warn"
         >
           <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
           {note}
         </p>
       )}
       {punish && punish.punishSan && (
-        <div data-testid="punish" className="mb-2 rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm">
+        <div data-testid="punish" className="mb-2 rounded-control border border-warn/40 bg-warn/10 p-3 text-sm">
           <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-warn">
             <Swords size={13} aria-hidden="true" /> A common mistake you can punish
           </div>
@@ -202,7 +202,7 @@ function Ready({
                 onBlur={() => onHover(null)}
                 data-testid="reply-row"
                 data-san={m.san}
-                className="group relative w-full overflow-hidden rounded-lg bg-panel px-3 py-2 text-left transition hover:bg-raise"
+                className="group relative w-full overflow-hidden rounded-control bg-panel px-3 py-2 text-left transition hover:bg-raise"
               >
                 <span
                   aria-hidden="true"
@@ -219,7 +219,7 @@ function Ready({
                     <span
                       data-testid="reply-level"
                       title={`Stockfish: costs about ${Math.round(quality.get(m.uci)!.drop)} points of winning chance`}
-                      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${quality.get(m.uci)!.level === 'inaccuracy' ? 'bg-warn/20 text-warn' : 'bg-danger/20 text-danger-text'}`}
+                      className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-bold uppercase ${quality.get(m.uci)!.level === 'inaccuracy' ? 'bg-warn/20 text-warn' : 'bg-danger/20 text-danger-text'}`}
                     >
                       {LEVEL_LABEL[quality.get(m.uci)!.level!]}
                     </span>
@@ -228,7 +228,7 @@ function Ready({
                     {m.share < 0.005 ? '<1' : Math.round(m.share * 100)}%
                   </span>
                 </span>
-                <span className="relative mt-1 flex items-center gap-2 text-[11px] text-muted">
+                <span className="relative mt-1 flex items-center gap-2 text-xs text-muted">
                   <span className="tabular-nums">{m.games.toLocaleString()} games</span>
                   {m.averageRating !== null && <span>· avg rating {m.averageRating}</span>}
                 </span>
@@ -242,7 +242,7 @@ function Ready({
           ))}
         </ul>
       )}
-      <p className="mt-2 flex items-start gap-1.5 text-[11px] text-muted" data-testid="replies-source">
+      <p className="mt-2 flex items-start gap-1.5 text-xs text-muted" data-testid="replies-source">
         <Database size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
         {view.source === 'lichess' ? (
           <span>

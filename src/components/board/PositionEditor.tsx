@@ -4,7 +4,8 @@ import '@lichess-org/chessground/assets/chessground.base.css';
 import { Chess } from 'chess.js';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '@/components/ui/Button';
-import { PIECE_CODES, boardBackground, getBoardTheme, pieceUrl, type PieceSetId } from '@/lib/themes';
+import { PIECE_CODES, boardBackground, pieceUrl, type PieceSetId } from '@/lib/themes';
+import { useBoardTheme } from '@/stores/useBoardTheme';
 import { START_FEN } from '@/lib/chess/moves';
 import { useSettings } from '@/stores/settingsStore';
 
@@ -14,7 +15,7 @@ const ROLE: Record<string, 'king' | 'queen' | 'rook' | 'bishop' | 'knight' | 'pa
 
 /** Drag pieces from the palette onto the board, drag them around, or drag one off the board to delete it. */
 export function PositionEditor({ initialFen, onApply, onCancel }: { initialFen: string; onApply: (fen: string) => void; onCancel: () => void }) {
-  const boardTheme = useSettings((s) => s.boardTheme);
+  const theme = useBoardTheme();
   const pieceSet = useSettings((s) => s.pieceSet) as PieceSetId;
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<Api | null>(null);
@@ -41,10 +42,10 @@ export function PositionEditor({ initialFen, onApply, onCancel }: { initialFen: 
   }, [initialFen]);
 
   const style = useMemo(() => {
-    const vars: Record<string, string> = { '--board-bg': boardBackground(getBoardTheme(boardTheme)) };
+    const vars: Record<string, string> = { '--board-bg': boardBackground(theme) };
     for (const code of PIECE_CODES) vars[`--p-${code}`] = `url("${pieceUrl(pieceSet, code)}")`;
     return vars as CSSProperties;
-  }, [boardTheme, pieceSet]);
+  }, [theme, pieceSet]);
 
   const setBoard = (fen: string) => apiRef.current?.set({ fen });
 
@@ -80,7 +81,7 @@ export function PositionEditor({ initialFen, onApply, onCancel }: { initialFen: 
         <div ref={hostRef} className="h-full w-full" />
       </div>
       {(['b', 'w'] as const).map((c) => (
-        <div key={c} className="flex justify-between rounded-lg bg-panel-2 px-1">
+        <div key={c} className="flex justify-between rounded-control bg-panel-2 px-1">
           {(['K', 'Q', 'R', 'B', 'N', 'P'] as const).map((p) => (
             <button
               key={p}
@@ -98,7 +99,7 @@ export function PositionEditor({ initialFen, onApply, onCancel }: { initialFen: 
           <select
             value={turn}
             onChange={(e) => setTurn(e.target.value as 'w' | 'b')}
-            className="rounded-md border border-line bg-panel-2 px-2 py-1"
+            className="rounded-chip border border-line bg-panel-2 px-2 py-1"
           >
             <option value="w">White</option>
             <option value="b">Black</option>
@@ -110,7 +111,7 @@ export function PositionEditor({ initialFen, onApply, onCancel }: { initialFen: 
               type="checkbox"
               checked={castling.includes(c)}
               onChange={(e) => setCastling(['K', 'Q', 'k', 'q'].filter((x) => (x === c ? e.target.checked : castling.includes(x))).join(''))}
-              className="accent-[#81b64c]"
+              className="accent-accent"
             />
             {c === 'K' ? 'O-O' : c === 'Q' ? 'O-O-O' : c === 'k' ? '…O-O' : '…O-O-O'}
           </label>

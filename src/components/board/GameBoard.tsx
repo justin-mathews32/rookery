@@ -18,6 +18,7 @@ export function GameBoard({
   onUserShapes,
   intercept,
   premove,
+  fx,
 }: {
   store: GameStore;
   movable?: 'white' | 'black' | 'both' | 'none';
@@ -29,6 +30,7 @@ export function GameBoard({
   /** Called before a user move is applied. Return false to reject it (the piece snaps back). */
   intercept?: (from: Square, to: Square, promotion?: PieceSymbol) => boolean;
   premove?: boolean;
+  fx?: { kind: 'good' | 'bad'; id: number } | null;
 }) {
   const startFen = useStore(store, (s) => s.startFen);
   const moves = useStore(store, (s) => s.moves);
@@ -61,6 +63,7 @@ export function GameBoard({
       shapes={shapes}
       squareClasses={squareClasses}
       premove={premove}
+      fx={fx}
       onUserShapes={onUserShapes}
       onMove={(from, to, promotion) => {
         if (intercept && !intercept(from, to, promotion)) return false;

@@ -3,7 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#262421" />
+    <meta name="theme-color" content="#1f1e1c" />
+    <script>
+      // Apply the saved look and mode before the first paint, so there is no flash of the wrong theme.
+      (function () {
+        var d = document.documentElement;
+        try {
+          var s = JSON.parse(localStorage.getItem("rookery.settings.v1") || "{}");
+          var look = s.look === "paper" || s.look === "minimal" ? s.look : "midnight";
+          var mode = s.mode === "light" || s.mode === "system" ? s.mode : "dark";
+          if (mode === "system") mode = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          d.dataset.look = look;
+          d.dataset.mode = mode;
+        } catch (e) {
+          d.dataset.look = "midnight";
+          d.dataset.mode = "dark";
+        }
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Rookery — Chess Opening Trainer</title>
   </head>

@@ -298,11 +298,11 @@ export function PlayGame({
             <Flag size={14} /> Resign
           </Button>
         </div>
-        <label className="mb-3 flex items-center justify-between rounded-lg bg-panel-2 px-3 py-2 text-sm">
+        <label className="mb-3 flex items-center justify-between rounded-control bg-panel-2 px-3 py-2 text-sm">
           Evaluation bar
           <Toggle label="Show evaluation in this game" checked={showEval} onChange={setShowEval} />
         </label>
-        <div className="rounded-xl bg-panel-2">
+        <div className="rounded-card bg-panel-2">
           <MoveList moves={game.moves} ply={game.ply} startFen={game.startFen} onSelect={() => undefined} readOnly />
         </div>
         <div className="mt-3">
@@ -324,11 +324,11 @@ export function PlayGame({
         <button
           aria-label="Flip board (F)"
           onClick={() => store.getState().flip()}
-          className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg text-sm text-muted hover:bg-raise hover:text-ink"
+          className="flex h-10 flex-1 items-center justify-center gap-2 rounded-control text-sm text-muted hover:bg-raise hover:text-ink"
         >
           <RefreshCw size={16} /> Flip
         </button>
-        <button onClick={onNew} className="flex h-10 flex-1 items-center justify-center rounded-lg text-sm text-muted hover:bg-raise hover:text-ink">
+        <button onClick={onNew} className="flex h-10 flex-1 items-center justify-center rounded-control text-sm text-muted hover:bg-raise hover:text-ink">
           New game
         </button>
       </div>
@@ -357,7 +357,7 @@ export function PlayGame({
                 <div
                   role="status"
                   data-testid="book-notice"
-                  className={`flex items-start gap-2 rounded-lg px-3 py-2 text-sm ${notice.kind === 'left' ? 'bg-warn/15 text-warn' : 'bg-accent/15 text-accent'}`}
+                  className={`flex items-start gap-2 rounded-control px-3 py-2 text-sm ${notice.kind === 'left' ? 'bg-warn/15 text-warn' : 'bg-accent/15 text-accent'}`}
                 >
                   <BookOpen size={16} className="mt-0.5 shrink-0" />
                   <span className="flex-1">{notice.text}</span>
@@ -397,7 +397,7 @@ export function PlayGame({
               {gameId !== null ? (
                 <Link
                   to={`/review/${gameId}?auto=1`}
-                  className="inline-flex h-12 items-center justify-center rounded-lg bg-accent px-6 font-bold text-accent-ink shadow-[0_3px_0_#5d8a35] hover:bg-accent-hover"
+                  className="inline-flex h-12 items-center justify-center rounded-control bg-accent px-6 font-bold text-accent-ink shadow-btn hover:bg-accent-hover"
                 >
                   Review game
                 </Link>

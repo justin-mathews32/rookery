@@ -28,7 +28,7 @@ export function PlayPage() {
     return (
       <div className="mx-auto grid max-w-4xl gap-4 p-8 sm:grid-cols-2" aria-busy="true">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-40 rounded-xl" />
+          <Skeleton key={i} className="h-40 rounded-card" />
         ))}
       </div>
     );

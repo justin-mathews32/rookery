@@ -88,7 +88,7 @@ export function PlaySetup({
           {previewSide === 'white' ? youStrip : botStrip}
         </div>
 
-        <div className="rounded-xl bg-panel p-5 shadow-card desk:p-6">
+        <div className="rounded-card bg-panel p-5 shadow-card desk:p-6">
           <div className="flex flex-col gap-5">
         {section(
           <Palette size={18} />,
@@ -121,7 +121,7 @@ export function PlaySetup({
                 value={openingId}
                 onChange={(e) => pickOpening(e.target.value)}
                 aria-label="Opening to play"
-                className="w-full rounded-lg border border-line bg-panel-2 px-3 py-2.5 text-sm"
+                className="w-full rounded-control border border-line bg-panel-2 px-3 py-2.5 text-sm"
               >
                 <option value="">No opening, just play</option>
                 {(['white', 'black'] as const).map((s) => (
@@ -167,7 +167,7 @@ export function PlaySetup({
                 role="radio"
                 aria-checked={level === l.id}
                 onClick={() => setLevel(l.id)}
-                className={`rounded-lg border px-2 py-2 text-left transition ${
+                className={`rounded-control border px-2 py-2 text-left transition ${
                   level === l.id ? 'border-accent bg-accent/15' : 'border-line bg-panel-2 hover:bg-raise'
                 }`}
               >
@@ -190,7 +190,7 @@ export function PlaySetup({
       {recent.length > 0 && (
         <section className="mt-10" aria-label="Recent games" data-testid="recent-games">
           <h2 className="mb-3 text-lg font-bold">Recent games</h2>
-          <ul className="divide-y divide-line rounded-xl bg-panel shadow-card">
+          <ul className="divide-y divide-line rounded-card bg-panel shadow-card">
             {recent.slice(0, 8).map((g) => {
               const won = g.result === '1/2-1/2' || g.result === '*' ? null : (g.result === '1-0') === (g.userSide === 'white');
               return (

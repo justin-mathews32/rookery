@@ -25,7 +25,7 @@ export function summarize(o: SessionOutcome) {
 export function DrillSummary({ outcome, onAgain, onBack }: { outcome: SessionOutcome; onAgain: () => void; onBack: () => void }) {
   const s = summarize(outcome);
   const stat = (icon: React.ReactNode, value: string, label: string, testId: string) => (
-    <div className="rounded-xl bg-panel-2 p-4 text-center" data-testid={testId}>
+    <div className="rounded-card bg-panel-2 p-4 text-center" data-testid={testId}>
       <div className="mb-1 flex justify-center text-accent">{icon}</div>
       <div className="text-2xl font-extrabold tabular-nums">{value}</div>
       <div className="text-xs text-muted">{label}</div>
@@ -42,7 +42,7 @@ export function DrillSummary({ outcome, onAgain, onBack }: { outcome: SessionOut
         {stat(<Clock size={22} />, fmtTime(s.seconds), 'time spent', 'stat-time')}
       </div>
 
-      <section className="mb-6 rounded-xl bg-panel p-4 shadow-card">
+      <section className="mb-6 rounded-card bg-panel p-4 shadow-card">
         <h2 className="mb-3 font-bold">Results</h2>
         <ul className="divide-y divide-line">
           {outcome.results.map((r, i) => (
@@ -68,7 +68,7 @@ export function DrillSummary({ outcome, onAgain, onBack }: { outcome: SessionOut
           <RotateCcw size={16} /> Drill again
         </Button>
         <Button onClick={onBack}>Back to drills</Button>
-        <Link to="/progress" className="inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold text-muted hover:bg-raise hover:text-ink">
+        <Link to="/progress" className="inline-flex h-10 items-center rounded-control px-4 text-sm font-semibold text-muted hover:bg-raise hover:text-ink">
           See my progress
         </Link>
       </div>

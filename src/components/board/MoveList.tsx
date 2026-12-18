@@ -9,6 +9,7 @@ export function MoveList({
   startFen,
   result,
   readOnly,
+  autoScroll = true,
 }: {
   moves: readonly MoveRecord[];
   ply: number;
@@ -17,11 +18,13 @@ export function MoveList({
   result?: string;
   /** Show the moves without letting the viewer jump around (used while a game or drill is live). */
   readOnly?: boolean;
+  /** Scroll the current move into view. Turn off where the list sits below other content the reader should keep seeing. */
+  autoScroll?: boolean;
 }) {
   const activeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [ply]);
+    if (autoScroll) activeRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [ply, autoScroll]);
 
   // If the game starts with Black to move, the first row has an empty White cell.
   const blackStarts = startFen?.split(' ')[1] === 'b';
@@ -55,7 +58,7 @@ export function MoveList({
         disabled={readOnly}
         aria-current={c.ply === ply ? 'true' : undefined}
         className={`rounded px-2 py-1 text-left text-sm font-semibold transition ${
-          c.ply === ply ? 'bg-[#4d4a45] text-ink' : readOnly ? 'text-ink/90' : 'text-ink/90 hover:bg-raise'
+          c.ply === ply ? 'bg-raise-2 text-ink' : readOnly ? 'text-ink/90' : 'text-ink/90 hover:bg-raise'
         }`}
       >
         <MoveText san={c.m.san} color={color} />
@@ -67,8 +70,8 @@ export function MoveList({
   return (
     <ol className="grid grid-cols-[2.5rem_1fr_1fr] px-0 py-1" data-testid="move-list">
       {rows.map((r) => (
-        <li key={r.number} className={`contents ${r.number % 2 === 0 ? '[&>*]:bg-white/[0.03]' : ''}`}>
-          <span className="bg-black/10 py-1.5 pr-2 text-right text-sm text-muted">{r.number}.</span>
+        <li key={r.number} className={`contents ${r.number % 2 === 0 ? '[&>*]:bg-ink/[0.04]' : ''}`}>
+          <span className="bg-ink/5 py-1.5 pr-2 text-right text-sm text-muted">{r.number}.</span>
           {cell(r.white, 'white')}
           {cell(r.black, 'black')}
         </li>

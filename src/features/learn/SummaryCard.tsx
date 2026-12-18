@@ -18,7 +18,7 @@ export interface SummaryProps {
 /** Shown at the end of every line. */
 export function SummaryCard({ opening: o, seen, total, hasNext, onNext, onBranch, onRestart, onPractice }: SummaryProps) {
   return (
-    <section aria-label="Line summary" data-testid="summary-card" className="mx-4 mb-4 rounded-xl border border-accent/40 bg-panel-2 p-4 text-sm">
+    <section aria-label="Line summary" data-testid="summary-card" className="mx-4 mb-4 rounded-card border border-accent/40 bg-panel-2 p-4 text-sm">
       <div className="mb-3 flex items-center gap-2 font-bold">
         <CheckCircle2 size={18} className="text-accent" /> End of this line
         <span className="ml-auto text-xs font-semibold text-muted">
@@ -56,7 +56,7 @@ export function SummaryCard({ opening: o, seen, total, hasNext, onNext, onBranch
             Next line <ArrowRight size={16} />
           </Button>
         ) : (
-          <span className="flex items-center gap-1.5 rounded-lg bg-accent/20 px-3 py-2 font-semibold text-accent">
+          <span className="flex items-center gap-1.5 rounded-control bg-accent/20 px-3 py-2 font-semibold text-accent">
             <CheckCircle2 size={16} /> You have seen every line
           </span>
         )}
@@ -70,7 +70,7 @@ export function SummaryCard({ opening: o, seen, total, hasNext, onNext, onBranch
         </Button>
         <Link
           to={`/drill?opening=${o.id}`}
-          className="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-raise px-4 text-sm font-semibold hover:bg-[#46423d]"
+          className="inline-flex h-10 items-center gap-2 rounded-control border border-line bg-raise px-4 text-sm font-semibold hover:bg-raise-2"
         >
           <Target size={16} /> Drill it
         </Link>

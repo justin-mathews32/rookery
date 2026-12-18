@@ -19,9 +19,9 @@ import { useWeakLines } from './useWeakLines';
 
 function Card({ icon, title, hint, children, testId }: { icon: React.ReactNode; title: string; hint: string; children: React.ReactNode; testId?: string }) {
   return (
-    <section className="flex flex-col gap-3 rounded-xl bg-panel p-5 shadow-card" data-testid={testId}>
+    <section className="flex flex-col gap-3 rounded-card bg-panel p-5 shadow-card" data-testid={testId}>
       <div className="flex items-start gap-3">
-        <div className="rounded-lg bg-raise p-2 text-accent">{icon}</div>
+        <div className="rounded-control bg-raise p-2 text-accent">{icon}</div>
         <div>
           <h2 className="font-bold">{title}</h2>
           <p className="text-sm text-muted">{hint}</p>
@@ -88,7 +88,7 @@ export function DrillPage() {
     return (
       <div className="mx-auto grid max-w-5xl gap-4 p-8 sm:grid-cols-2" aria-busy="true">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-40 rounded-xl" />
+          <Skeleton key={i} className="h-40 rounded-card" />
         ))}
       </div>
     );
@@ -221,7 +221,7 @@ export function DrillPage() {
             <select
               value={openingId}
               onChange={(e) => setOpeningId(e.target.value)}
-              className="w-full rounded-lg border border-line bg-panel-2 px-3 py-2.5 text-sm"
+              className="w-full rounded-control border border-line bg-panel-2 px-3 py-2.5 text-sm"
               aria-label="Opening to drill"
             >
               <option value="">Choose an opening…</option>
@@ -264,7 +264,7 @@ export function DrillPage() {
             <select
               value={trapId}
               onChange={(e) => setTrapId(e.target.value)}
-              className="w-full rounded-lg border border-line bg-panel-2 px-3 py-2.5 text-sm"
+              className="w-full rounded-control border border-line bg-panel-2 px-3 py-2.5 text-sm"
               aria-label="Trap to drill"
             >
               <option value="">All traps</option>

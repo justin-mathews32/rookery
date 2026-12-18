@@ -44,7 +44,7 @@ export function LearnIndex() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search lessons…"
-            className="w-full rounded-lg border border-line bg-panel py-2 pl-9 pr-3 text-sm outline-none focus:border-accent"
+            className="w-full rounded-control border border-line bg-panel py-2 pl-9 pr-3 text-sm outline-none focus:border-accent"
           />
         </label>
       </div>
@@ -52,12 +52,12 @@ export function LearnIndex() {
       {!data && !error && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
           {Array.from({ length: 8 }, (_, i) => (
-            <Skeleton key={i} className="h-72 rounded-xl" />
+            <Skeleton key={i} className="h-72 rounded-card" />
           ))}
         </div>
       )}
       {data && !anything && (
-        <div className="rounded-xl bg-panel shadow-card">
+        <div className="rounded-card bg-panel shadow-card">
           <EmptyState icon={SearchX} title="No lessons match">Try a shorter search, like “italian” or “c50”.</EmptyState>
         </div>
       )}

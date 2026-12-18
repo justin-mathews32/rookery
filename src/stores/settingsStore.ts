@@ -1,8 +1,12 @@
 import { create } from 'zustand';
 import { db } from '@/db/db';
+import { DEFAULT_LOOK, DEFAULT_MODE, type LookId, type ModePref } from '@/lib/look';
 import type { BoardThemeId, PieceSetId } from '@/lib/themes';
 
 export interface Settings {
+  /** The overall look of the site and its light/dark mode. */
+  look: LookId;
+  mode: ModePref;
   boardTheme: BoardThemeId;
   pieceSet: PieceSetId;
   sound: boolean;
@@ -27,7 +31,9 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  boardTheme: 'green',
+  look: DEFAULT_LOOK,
+  mode: DEFAULT_MODE,
+  boardTheme: 'auto',
   pieceSet: 'cburnett',
   sound: true,
   volume: 0.7,
@@ -64,6 +70,8 @@ interface SettingsState extends Settings {
 
 function pick(s: SettingsState): Settings {
   return {
+    look: s.look,
+    mode: s.mode,
     boardTheme: s.boardTheme,
     pieceSet: s.pieceSet,
     sound: s.sound,

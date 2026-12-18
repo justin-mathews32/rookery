@@ -34,13 +34,13 @@ export function MoveInput({
           autoCapitalize="off"
           spellCheck={false}
           placeholder="Type a move, e.g. Nf3"
-          className="w-full rounded-lg border border-line bg-panel-2 px-3 py-2 text-sm placeholder:text-muted disabled:opacity-50"
+          className="w-full rounded-control border border-line bg-panel-2 px-3 py-2 text-sm placeholder:text-muted disabled:opacity-50"
         />
       </label>
       <button
         type="submit"
         disabled={disabled || !text.trim()}
-        className="rounded-lg bg-raise px-3 text-sm font-semibold hover:bg-[#46423d] disabled:opacity-40"
+        className="rounded-control bg-raise px-3 text-sm font-semibold hover:bg-raise-2 disabled:opacity-40"
       >
         Play
       </button>

@@ -10,8 +10,8 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-accent text-accent-ink font-extrabold shadow-[0_4px_0_#4e7837] hover:bg-accent-hover active:translate-y-[2px] active:shadow-[0_2px_0_#4e7837]',
-  secondary: 'bg-raise text-ink hover:bg-[#46423d] border border-line shadow-[0_2px_0_rgb(0_0_0/0.25)]',
+    'bg-accent text-accent-ink font-extrabold shadow-btn hover:bg-accent-hover active:translate-y-[2px] active:shadow-btn-pressed',
+  secondary: 'bg-raise text-ink hover:bg-raise-2 border border-line shadow-[0_2px_0_color-mix(in_oklab,var(--color-ink)_14%,transparent)]',
   ghost: 'bg-transparent text-muted hover:bg-raise hover:text-ink',
   danger: 'bg-danger text-white font-bold hover:brightness-110',
 };

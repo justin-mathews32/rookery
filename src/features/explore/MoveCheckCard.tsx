@@ -21,7 +21,7 @@ export function MoveCheckCard({
     <section
       aria-label="Move check"
       data-testid="move-check"
-      className="mx-3 mb-3 rounded-xl bg-panel-2 p-3 text-sm"
+      className="pop-in mx-3 mb-3 rounded-card bg-panel-2 p-3 text-sm"
     >
       <div className="mb-2 flex items-center gap-2">
         <span className="text-xs font-bold uppercase tracking-wide text-muted">
@@ -44,7 +44,7 @@ export function MoveCheckCard({
       )}
 
       {state.kind === 'error' && (
-        <p role="alert" data-testid="move-check-error" className="rounded-lg bg-warn/10 p-2 text-warn">
+        <p role="alert" data-testid="move-check-error" className="rounded-control bg-warn/10 p-2 text-warn">
           The engine could not check this move ({state.message}). No evaluation is shown rather than a guessed
           one.
         </p>
@@ -103,7 +103,7 @@ export function MoveCheckCard({
             <Users size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
             {state.explanation.popularity}
           </p>
-          <p className="mt-2 flex gap-1.5 text-[11px] text-muted">
+          <p className="mt-2 flex gap-1.5 text-xs text-muted">
             <Info size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
             The wording is generated from the position and Stockfish’s numbers; it is a guide, not a lesson
             written by a coach.

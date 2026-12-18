@@ -41,7 +41,7 @@ function Pick({
 }) {
   return (
     <div
-      className="rounded-lg bg-panel p-3"
+      className="rounded-control bg-panel p-3"
       data-testid={testId}
       data-san={s.san}
       onMouseEnter={() => onHover(s.uci)}
@@ -60,7 +60,7 @@ function Pick({
         )}
         {s.score && (
           <span
-            className="rounded bg-black/25 px-1.5 py-0.5 font-mono text-xs"
+            className="rounded bg-ink/10 px-1.5 py-0.5 font-mono text-xs"
             title="Stockfish's score, from White's point of view"
           >
             {scoreText(s.score)}
@@ -118,7 +118,7 @@ export function RecommendCard({
     <section
       aria-label="Best next move"
       data-testid="recommend"
-      className="mx-3 mb-3 rounded-xl bg-panel-2 p-3"
+      className="pop-in mx-3 mb-3 rounded-card bg-panel-2 p-3"
     >
       <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">{title}</h2>
 
@@ -127,11 +127,11 @@ export function RecommendCard({
           <p className="flex items-center gap-2 text-sm text-muted">
             <Cpu size={14} aria-hidden="true" /> Stockfish is looking at the position…
           </p>
-          <Skeleton className="h-16 rounded-lg" />
+          <Skeleton className="h-16 rounded-control" />
         </div>
       )}
       {analysis.kind === 'error' && (
-        <p role="alert" data-testid="recommend-error" className="rounded-lg bg-warn/10 p-2 text-sm text-warn">
+        <p role="alert" data-testid="recommend-error" className="rounded-control bg-warn/10 p-2 text-sm text-warn">
           The engine could not run ({analysis.message}). No suggestion is shown rather than a guessed one.
         </p>
       )}
@@ -142,12 +142,12 @@ export function RecommendCard({
       {analysis.kind === 'ready' && rec && (
         <div className="flex flex-col gap-2">
           {status.engineOnly && (
-            <p data-testid="engine-only-note" className="rounded-lg bg-warn/10 p-2 text-sm text-warn">
+            <p data-testid="engine-only-note" className="rounded-control bg-warn/10 p-2 text-sm text-warn">
               <b>Engine-only analysis.</b> {status.detail}
             </p>
           )}
           {rec.sameMove && rec.engine && (
-            <p data-testid="agree-note" className="rounded-lg bg-accent/10 p-2 text-sm text-accent">
+            <p data-testid="agree-note" className="rounded-control bg-accent/10 p-2 text-sm text-accent">
               Stockfish and most players agree: <b className="font-mono">{rec.engine.san}</b>.
             </p>
           )}

@@ -12,10 +12,10 @@ export function mainLineEndFen(o: Opening): string {
 }
 
 const TAG_STYLE: Record<string, string> = {
-  aggressive: 'bg-[#5a2e2e] text-[#f2b8b8]',
-  solid: 'bg-[#2e4a38] text-[#b8e6c6]',
-  trappy: 'bg-[#5a4a22] text-[#f2dc9a]',
-  positional: 'bg-[#2e3f5a] text-[#b8cff2]',
+  aggressive: 'bg-tag-aggressive text-tag-aggressive-ink',
+  solid: 'bg-tag-solid text-tag-solid-ink',
+  trappy: 'bg-tag-trappy text-tag-trappy-ink',
+  positional: 'bg-tag-positional text-tag-positional-ink',
 };
 
 export function OpeningCard({ opening: o, mastery, to, note, hasVideo }: { opening: Opening; mastery: number; to?: string; note?: string; hasVideo?: boolean }) {
@@ -24,7 +24,7 @@ export function OpeningCard({ opening: o, mastery, to, note, hasVideo }: { openi
     <Link
       to={to ?? `/openings/${o.id}`}
       data-testid="opening-card"
-      className="group flex flex-col overflow-hidden rounded-xl bg-panel shadow-card transition hover:-translate-y-0.5 hover:bg-panel-2"
+      className="group flex flex-col overflow-hidden rounded-card bg-panel shadow-card transition hover:-translate-y-0.5 hover:bg-panel-2"
     >
       <div className="p-3 pb-0">
         <MiniBoard fen={mainLineEndFen(o)} orientation={o.side} />
@@ -42,12 +42,12 @@ export function OpeningCard({ opening: o, mastery, to, note, hasVideo }: { openi
         </div>
         <div className="mt-auto flex flex-wrap items-center gap-1.5">
           {o.tags.map((t) => (
-            <span key={t} className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${TAG_STYLE[t]}`}>
+            <span key={t} className={`rounded-full px-2 py-0.5 text-xs font-semibold ${TAG_STYLE[t]}`}>
               {t}
             </span>
           ))}
           {hasVideo && (
-            <span className="flex items-center gap-1 rounded-full bg-raise px-2 py-0.5 text-[11px] font-semibold text-muted" title="Has a GothamChess video">
+            <span className="flex items-center gap-1 rounded-full bg-raise px-2 py-0.5 text-xs font-semibold text-muted" title="Has a GothamChess video">
               <Play size={10} fill="currentColor" /> video
             </span>
           )}

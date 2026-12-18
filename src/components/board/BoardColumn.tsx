@@ -6,6 +6,7 @@ import { useStore } from 'zustand';
 import { capturedPieces, materialDiff } from '@/lib/chess/material';
 import { viewedFen, type GameStore } from '@/stores/gameStore';
 import { useSettings } from '@/stores/settingsStore';
+import { useIsDesktop } from '@/lib/useMediaQuery';
 import { EvalBar } from './EvalBar';
 import { GameBoard } from './GameBoard';
 import { PlayerCard } from './PlayerCard';
@@ -39,11 +40,14 @@ export interface BoardColumnProps {
   /** Extra content rendered between the board and the bottom player card (e.g. a banner). */
   below?: ReactNode;
   overlay?: ReactNode;
+  /** A brief confirmation or error flash on the board (see Board). */
+  fx?: { kind: 'good' | 'bad'; id: number } | null;
 }
 
 export function BoardColumn(p: BoardColumnProps) {
   const showEvalSetting = useSettings((s) => s.showEvalBar);
   const showEvalBar = showEvalSetting && !p.hideEvalBar;
+  const desktop = useIsDesktop();
   const startFen = useStore(p.store, (s) => s.startFen);
   const moves = useStore(p.store, (s) => s.moves);
   const ply = useStore(p.store, (s) => s.ply);
@@ -76,10 +80,26 @@ export function BoardColumn(p: BoardColumnProps) {
       style={{ maxWidth: 'max(320px, calc(100dvh - 8.5rem))' }}
       data-testid="board-column"
     >
-      <div className={showEvalBar ? 'pl-7' : ''}>{card(top, 'top')}</div>
+      <div className={showEvalBar && desktop ? 'pl-7' : ''}>{card(top, 'top')}</div>
+      {showEvalBar && !desktop && (
+        <EvalBar
+          cp={p.evalCp}
+          mate={p.evalMate}
+          orientation={orientation}
+          loading={p.evalLoading}
+          result={p.evalResult}
+          horizontal
+        />
+      )}
       <div className="flex items-stretch gap-2">
-        {showEvalBar && (
-          <EvalBar cp={p.evalCp} mate={p.evalMate} orientation={orientation} loading={p.evalLoading} result={p.evalResult} />
+        {showEvalBar && desktop && (
+          <EvalBar
+            cp={p.evalCp}
+            mate={p.evalMate}
+            orientation={orientation}
+            loading={p.evalLoading}
+            result={p.evalResult}
+          />
         )}
         <div className="relative min-w-0 flex-1">
           <GameBoard
@@ -91,12 +111,13 @@ export function BoardColumn(p: BoardColumnProps) {
             onUserShapes={p.onUserShapes}
             intercept={p.intercept}
             premove={p.premove}
+            fx={p.fx}
           />
           {p.overlay}
         </div>
       </div>
       {p.below}
-      <div className={showEvalBar ? 'pl-7' : ''}>{card(bottom, 'bottom')}</div>
+      <div className={showEvalBar && desktop ? 'pl-7' : ''}>{card(bottom, 'bottom')}</div>
     </div>
   );
 }

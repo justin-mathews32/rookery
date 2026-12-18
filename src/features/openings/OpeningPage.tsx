@@ -67,10 +67,10 @@ function Overview({ o, traps }: { o: Opening; traps: Trap[] }) {
         <Section title="Traps">
           <ul className="space-y-2">
             {traps.map((t) => (
-              <li key={t.id} className="rounded-lg bg-panel-2 p-3">
+              <li key={t.id} className="rounded-control bg-panel-2 p-3">
                 <div className="mb-1 flex items-center gap-2 font-bold">
                   <Zap size={14} className="text-warn" /> {t.name}
-                  <span className="ml-auto rounded bg-raise px-1.5 text-[11px] font-semibold text-muted">
+                  <span className="ml-auto rounded bg-raise px-1.5 text-xs font-semibold text-muted">
                     {t.springer === 'white' ? 'White springs it' : 'Black springs it'}
                   </span>
                 </div>
@@ -127,7 +127,7 @@ function OpeningBody({ o, traps }: { o: Opening; traps: Trap[] }) {
   const lineTab = (
     <div>
       <MoveList moves={state.moves} ply={state.ply} startFen={state.startFen} onSelect={state.goTo} />
-      <div className="mx-3 mb-3 rounded-lg bg-panel-2 p-3 text-sm" data-testid="move-note">
+      <div className="mx-3 mb-3 rounded-control bg-panel-2 p-3 text-sm" data-testid="move-note">
         {state.ply === 0 ? (
           <p className="text-muted">Step through the line with ▶ or the arrow keys. Each move explains why it is played.</p>
         ) : node ? (
@@ -214,7 +214,7 @@ export function OpeningPage() {
   if (!o)
     return (
       <div className="mx-auto max-w-xl p-8">
-        <div className="rounded-xl bg-panel shadow-card">
+        <div className="rounded-card bg-panel shadow-card">
           <EmptyState icon={SearchX} title="Opening not found">
             There is no opening called “{id}”. <Link to="/openings" className="text-accent underline">Browse the library</Link>.
           </EmptyState>

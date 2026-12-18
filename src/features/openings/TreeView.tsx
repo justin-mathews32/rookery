@@ -22,13 +22,13 @@ function Row({ node, path, ctx }: { node: TreeNode; path: string[]; ctx: Ctx }) 
       <button
         onClick={() => ctx.onSelect(me)}
         aria-current={active ? 'true' : undefined}
-        className={`flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1 text-left text-sm ${
+        className={`flex w-full min-w-0 items-center gap-2 rounded-chip px-2 py-1 text-left text-sm ${
           active ? 'bg-raise' : 'hover:bg-panel-2'
         } ${onPath ? 'font-bold text-ink' : 'text-ink/85'}`}
       >
         <span className="font-mono">{label(node)}</span>
         {node.trap && <Zap size={12} className="text-warn" aria-label="Trap" />}
-        {node.avoid && <span className="rounded bg-danger/20 px-1 text-[10px] font-bold text-danger-text">avoid</span>}
+        {node.avoid && <span className="rounded bg-danger/20 px-1 text-xs font-bold text-danger-text">avoid</span>}
         {node.frequency !== undefined && node.frequency > 0 && (
           <span className="ml-auto text-xs text-muted">{Math.round(node.frequency * 100)}%</span>
         )}
@@ -45,7 +45,7 @@ function Variation({ node, path, ctx }: { node: TreeNode; path: string[]; ctx: C
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={`${open ? 'Collapse' : 'Expand'} variation ${label(node)}`}
-        className="flex items-center gap-1 px-1 text-[11px] font-semibold uppercase tracking-wide text-muted hover:text-ink"
+        className="flex items-center gap-1 px-1 text-xs font-semibold uppercase tracking-wide text-muted hover:text-ink"
       >
         {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />} Variation
       </button>

@@ -11,6 +11,7 @@ Layout and interaction follow the familiar "chess website" style (dark UI, board
 | Screen | What it does |
 |---|---|
 | **Explore** | Move both sides on a free board. For any position it shows how often real Lichess players choose each move at your rating (with your own free token), has Stockfish rate the move you play and explain it, recommends the best next move next to the most popular one, tells you when you have left known theory, flags common mistakes you can punish, and lets you save positions for review. |
+| **Looks** | Three looks you can switch in Settings, each in light and dark: Midnight Green, Paper & Wood and Clean Minimal. Board colors, piece sets and sounds are adjustable, with a live preview board beside the controls. Right-drag draws orange arrows, right-click (or long-press on a touch screen) marks squares in red. |
 | **Learn** | Step through an opening's main line. Every move has a plain-language "why" and a "what to do next". At the opponent's turn you see their likely replies (with frequency bars once popularity data is loaded), a breadcrumb back to any fork, trap alerts you can step through, an optional engine eval, and a summary card at the end of each line. |
 | **Drill** | Play your side from memory. The opponent replies at random, weighted by how often real players choose each move. A wrong move is undone, marked with a red X, explained in one line, and you must play the book move. SM-2 spaced repetition schedules every line. Drill a single opening, your whole White or Black repertoire, random positions, traps, or the "Due today" queue. |
 | **Play** | Play Stockfish at nine levels (≈400 to max), optionally with a clock (10 min, 5 \| 3, 3 \| 2). Choose an opening and either play the line (the bot answers with book replies and tells you when you leave the book) or start after it. Hints, takebacks, draw offers, resign, premoves while a clock runs. |
@@ -89,6 +90,8 @@ Move grading uses the open Lichess win-probability and accuracy formulas. chess.
 The app uses relative paths and hash routing, so it works from any sub-path with no configuration. Push to a GitHub repository, enable **Settings → Pages → Source: GitHub Actions**, and `.github/workflows/deploy.yml` builds and publishes it on every push to `main`.
 
 ## Licenses and credits
+
+- **Fonts**: Inter, Fraunces and JetBrains Mono (SIL Open Font License 1.1), bundled with the site through Fontsource.
 
 Rookery is **free software under the GNU General Public License v3 or later** (see `LICENSE`).
 

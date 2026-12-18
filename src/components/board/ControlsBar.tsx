@@ -18,7 +18,7 @@ function IconBtn({ label, onClick, disabled, children }: { label: string; onClic
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className="flex h-10 flex-1 items-center justify-center rounded-lg text-muted transition hover:bg-raise hover:text-ink disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-muted"
+      className="flex h-10 flex-1 items-center justify-center rounded-control text-muted transition hover:bg-raise hover:text-ink disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-muted"
     >
       {children}
     </button>
@@ -48,7 +48,7 @@ export function ControlsBar(p: ControlsBarProps) {
         to="/settings"
         aria-label="Settings"
         title="Settings"
-        className="flex h-10 flex-1 items-center justify-center rounded-lg text-muted transition hover:bg-raise hover:text-ink"
+        className="flex h-10 flex-1 items-center justify-center rounded-control text-muted transition hover:bg-raise hover:text-ink"
       >
         <Settings size={18} />
       </Link>

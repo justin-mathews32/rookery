@@ -281,7 +281,7 @@ export function ExplorePage() {
 
       <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
         <section
-          className="m-3 rounded-xl bg-panel-2 p-3"
+          className="m-3 rounded-card bg-panel-2 p-3"
           aria-label="Where this position stands"
           data-testid="theory-card"
         >
@@ -384,7 +384,7 @@ export function ExplorePage() {
               : 'There are no real-game numbers to use right now, so the opponent plays Stockfish’s move.'}
           </p>
         )}
-        <MoveList moves={state.moves} ply={state.ply} startFen={state.startFen} onSelect={state.goTo} />
+        <MoveList moves={state.moves} ply={state.ply} startFen={state.startFen} onSelect={state.goTo} autoScroll={false} />
       </div>
 
       <div className="flex items-center gap-2 border-t border-line px-3 py-2">

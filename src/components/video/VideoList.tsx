@@ -14,7 +14,7 @@ export function VideoList({ openingId, openingName, max = 3 }: { openingId: stri
       href={gothamSearchUrl(openingName)}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-2 rounded-lg bg-raise px-3 py-2 text-sm font-semibold hover:bg-[#46423d]"
+      className="inline-flex items-center gap-2 rounded-control bg-raise px-3 py-2 text-sm font-semibold hover:bg-raise-2"
       data-testid="video-search-link"
     >
       <ExternalLink size={14} /> Search GothamChess on YouTube

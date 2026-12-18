@@ -1,19 +1,32 @@
-export type BoardThemeId = 'green' | 'brown' | 'blue' | 'gray';
+import type { LookId } from './look';
+
+/** 'auto' follows the look; the others are fixed colors. */
+export type BoardThemeId = 'auto' | 'green' | 'brown' | 'blue' | 'gray';
 export type PieceSetId = 'cburnett' | 'merida' | 'chessnut' | 'rhosgfx';
 
 export interface BoardTheme {
-  id: BoardThemeId;
+  id: Exclude<BoardThemeId, 'auto'>;
   label: string;
   light: string;
   dark: string;
+  /** Coordinate letters and numbers: on a light square, and on a dark square. */
+  coordOnLight: string;
+  coordOnDark: string;
 }
 
 export const BOARD_THEMES: readonly BoardTheme[] = [
-  { id: 'green', label: 'Green', light: '#ebecd0', dark: '#739552' },
-  { id: 'brown', label: 'Brown', light: '#f0d9b5', dark: '#b58863' },
-  { id: 'blue', label: 'Blue', light: '#dee3e6', dark: '#8ca2ad' },
-  { id: 'gray', label: 'Gray', light: '#e2e2e2', dark: '#8a8a8a' },
+  { id: 'green', label: 'Green', light: '#eeeed2', dark: '#769656', coordOnLight: '#4f6b36', coordOnDark: '#f4f4dc' },
+  { id: 'brown', label: 'Brown', light: '#f0d9b5', dark: '#b58863', coordOnLight: '#7a5233', coordOnDark: '#fbeed6' },
+  { id: 'blue', label: 'Blue', light: '#e4e9ec', dark: '#8ca2ad', coordOnLight: '#53707f', coordOnDark: '#f3f6f8' },
+  { id: 'gray', label: 'Gray', light: '#e2e2e2', dark: '#8a8a8a', coordOnLight: '#5e5e5e', coordOnDark: '#f5f5f5' },
 ];
+
+/** The board each look suggests when the board theme is "Match the look". */
+export const LOOK_BOARD: Record<LookId, Exclude<BoardThemeId, 'auto'>> = { midnight: 'green', paper: 'brown', minimal: 'blue' };
+
+export function resolveBoardTheme(id: BoardThemeId, look: LookId): BoardTheme {
+  return getBoardTheme(id === 'auto' ? LOOK_BOARD[look] : id);
+}
 
 export const PIECE_SETS: readonly { id: PieceSetId; label: string; credit: string }[] = [
   { id: 'cburnett', label: 'Classic', credit: 'Colin M.L. Burnett, GPLv2+' },
@@ -22,7 +35,7 @@ export const PIECE_SETS: readonly { id: PieceSetId; label: string; credit: strin
   { id: 'rhosgfx', label: 'Flat', credit: 'RhosGFX, CC0' },
 ];
 
-export function getBoardTheme(id: BoardThemeId): BoardTheme {
+export function getBoardTheme(id: string): BoardTheme {
   return BOARD_THEMES.find((t) => t.id === id) ?? BOARD_THEMES[0]!;
 }
 

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { getBoardTheme, pieceUrl, type PieceSetId } from '@/lib/themes';
+import { pieceUrl, type PieceSetId } from '@/lib/themes';
+import { useBoardTheme } from '@/stores/useBoardTheme';
 import { useSettings } from '@/stores/settingsStore';
 
 const FILES = 8;
@@ -22,9 +23,8 @@ function parsePlacement(fen: string): { file: number; rank: number; code: string
 
 /** A small static board picture, drawn as SVG. */
 export function MiniBoard({ fen, orientation = 'white', className = '' }: { fen: string; orientation?: 'white' | 'black'; className?: string }) {
-  const boardTheme = useSettings((s) => s.boardTheme);
   const pieceSet = useSettings((s) => s.pieceSet) as PieceSetId;
-  const theme = getBoardTheme(boardTheme);
+  const theme = useBoardTheme();
   const pieces = useMemo(() => parsePlacement(fen), [fen]);
   const flip = orientation === 'black';
   const squares: React.ReactNode[] = [];

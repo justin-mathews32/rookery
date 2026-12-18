@@ -27,11 +27,11 @@ export function PromotionPicker({
   const col = orientation === 'white' ? file : 7 - file;
   const atTop = (to.endsWith('8') && orientation === 'white') || (to.endsWith('1') && orientation === 'black');
   return (
-    <div className="absolute inset-0 z-20 bg-black/40" onMouseDown={onCancel} role="presentation">
+    <div className="absolute inset-0 z-20 bg-scrim" onMouseDown={onCancel} role="presentation">
       <div
         role="dialog"
         aria-label="Choose promotion piece"
-        className={`absolute flex w-[12.5%] flex-col overflow-hidden rounded-md bg-white shadow-card ${atTop ? 'top-0' : 'bottom-0 flex-col-reverse'}`}
+        className={`absolute flex w-[12.5%] flex-col overflow-hidden rounded-chip bg-white shadow-card ${atTop ? 'top-0' : 'bottom-0 flex-col-reverse'}`}
         style={{ left: `${col * 12.5}%` }}
         onMouseDown={(e) => e.stopPropagation()}
       >
@@ -40,7 +40,7 @@ export function PromotionPicker({
             key={c.piece}
             aria-label={`Promote to ${c.name}`}
             onClick={() => onPick(c.piece)}
-            className="aspect-square w-full bg-[#f0f0e8] bg-contain bg-center bg-no-repeat transition hover:bg-accent/50"
+            className="aspect-square w-full bg-picker bg-contain bg-center bg-no-repeat transition hover:bg-accent/50"
             style={{ backgroundImage: `url(${pieceUrl(pieceSet, color + c.piece.toUpperCase())})` }}
           />
         ))}

@@ -7,7 +7,8 @@ import {
   type Orientation,
 } from '@/lib/board/arrowGeometry';
 
-export type MarkColor = 'green' | 'red' | 'blue' | 'yellow';
+/** orange: your arrows; red: your squares; green: hints; blue: the engine; yellow: spare (Alt). */
+export type MarkColor = 'orange' | 'red' | 'green' | 'blue' | 'yellow';
 
 /** An arrow (from → to) or a highlighted square (no `to`). */
 export interface Mark {
@@ -16,22 +17,18 @@ export interface Mark {
   color: MarkColor;
 }
 
-// Semi-transparent, like the arrows on big chess sites: they sit above the pieces without hiding them.
-const COLORS: Record<MarkColor, { fill: string; edge: string }> = {
-  green: { fill: '#58b947', edge: '#2d7a2a' },
-  red: { fill: '#e8473f', edge: '#9d2420' },
-  blue: { fill: '#4a95e3', edge: '#245f9e' },
-  yellow: { fill: '#f6b91c', edge: '#b07f0b' },
+// Colors come from the --ann-* tokens (theme.css). Semi-transparent, so pieces show through.
+const ARROW_FILL: Record<MarkColor, string> = {
+  orange: 'var(--ann-orange)',
+  red: 'var(--ann-red)',
+  green: 'var(--ann-green)',
+  blue: 'var(--ann-blue)',
+  yellow: 'var(--ann-yellow)',
 };
-const SQUARE_FILL: Record<MarkColor, string> = {
-  green: 'rgba(88, 185, 71, 0.8)',
-  red: 'rgba(235, 97, 80, 0.8)',
-  blue: 'rgba(74, 149, 227, 0.8)',
-  yellow: 'rgba(246, 185, 28, 0.8)',
-};
+const squareFill = (c: MarkColor): string => `color-mix(in oklab, ${ARROW_FILL[c]} 62%, transparent)`;
 
 export function asMarkColor(brush: string | undefined): MarkColor {
-  return brush === 'red' || brush === 'blue' || brush === 'yellow' ? brush : 'green';
+  return brush === 'orange' || brush === 'red' || brush === 'blue' || brush === 'yellow' ? brush : 'green';
 }
 
 /** Draws arrows and square highlights over the board. It never intercepts the pointer. */
@@ -64,33 +61,32 @@ export function ArrowLayer({
             y={c.y - 0.5}
             width={1}
             height={1}
-            fill={SQUARE_FILL[m.color]}
+            style={{ fill: squareFill(m.color) }}
             opacity={ghost && m === ghost ? 0.6 : 1}
           />
         );
       })}
       {arrows.map((m, i) => {
         const shape = arrowShape(arrowPath(m.from, m.to!, orientation));
-        const col = COLORS[m.color];
+        const fill = ARROW_FILL[m.color];
         return (
           <g
             key={`a-${i}-${m.from}${m.to}`}
             data-mark="arrow"
             data-arrow={`${m.from}${m.to}`}
-            opacity={ghost && m === ghost ? 0.6 : 0.85}
+            opacity={ghost && m === ghost ? 0.6 : 0.8}
           >
             <polyline
               points={pts(shape.shaft)}
               fill="none"
-              stroke={col.fill}
+              style={{ stroke: fill }}
               strokeWidth={SHAFT_WIDTH}
               strokeLinejoin="round"
               strokeLinecap="butt"
             />
             <polygon
               points={pts(shape.head)}
-              fill={col.fill}
-              stroke={col.fill}
+              style={{ fill, stroke: fill }}
               strokeWidth={0.02}
               strokeLinejoin="round"
             />

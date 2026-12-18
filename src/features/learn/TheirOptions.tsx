@@ -40,7 +40,7 @@ export function TheirOptions({ options, onPick }: { options: TreeNode[]; onPick:
             <li key={o.san}>
               <button
                 onClick={() => onPick(o)}
-                className="group relative w-full overflow-hidden rounded-lg bg-panel-2 px-3 py-2 text-left transition hover:bg-raise"
+                className="group relative w-full overflow-hidden rounded-control bg-panel-2 px-3 py-2 text-left transition hover:bg-raise"
               >
                 {hasFreq && pct !== null && (
                   <span
@@ -54,7 +54,7 @@ export function TheirOptions({ options, onPick }: { options: TreeNode[]; onPick:
                     <MoveLabel n={o} />
                   </span>
                   {o.trap && (
-                    <span className="flex items-center gap-1 rounded bg-warn/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-warn">
+                    <span className="flex items-center gap-1 rounded bg-warn/20 px-1.5 py-0.5 text-xs font-bold uppercase text-warn">
                       <Zap size={10} /> trap
                     </span>
                   )}
@@ -83,7 +83,7 @@ export function YourMove({ options, onPick, fen }: { options: TreeNode[]; onPick
       {best && (
         <button
           onClick={() => onPick(best)}
-          className="mb-1.5 flex w-full items-center gap-2 rounded-lg bg-accent px-3 py-2.5 text-left font-bold text-accent-ink shadow-[0_3px_0_#5d8a35] hover:bg-accent-hover"
+          className="mb-1.5 flex w-full items-center gap-2 rounded-control bg-accent px-3 py-2.5 text-left font-bold text-accent-ink shadow-btn hover:bg-accent-hover"
         >
           <span className="font-mono text-base">
             <MoveLabel n={best} />
@@ -96,7 +96,7 @@ export function YourMove({ options, onPick, fen }: { options: TreeNode[]; onPick
         <button
           key={o.san}
           onClick={() => onPick(o)}
-          className="mb-1.5 flex w-full items-center gap-2 rounded-lg bg-panel-2 px-3 py-2 text-left hover:bg-raise"
+          className="mb-1.5 flex w-full items-center gap-2 rounded-control bg-panel-2 px-3 py-2 text-left hover:bg-raise"
         >
           <span className="font-mono text-sm font-bold">
             <MoveLabel n={o} />
@@ -108,7 +108,7 @@ export function YourMove({ options, onPick, fen }: { options: TreeNode[]; onPick
         <button
           key={o.san}
           onClick={() => onPick(o)}
-          className="mb-1.5 flex w-full items-center gap-2 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-left hover:bg-danger/20"
+          className="mb-1.5 flex w-full items-center gap-2 rounded-control border border-danger/40 bg-danger/10 px-3 py-2 text-left hover:bg-danger/20"
         >
           <Ban size={14} className="text-danger-text" />
           <span className="font-mono text-sm font-bold">

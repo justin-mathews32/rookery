@@ -100,7 +100,7 @@ function Library() {
 
   return (
     <div className="mx-auto max-w-6xl p-4 desk:p-8">
-      <div className="mb-6 flex flex-col gap-4 rounded-xl bg-panel p-4 shadow-card">
+      <div className="mb-6 flex flex-col gap-4 rounded-card bg-panel p-4 shadow-card">
         <label className="relative block">
           <span className="sr-only">Search openings</span>
           <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -108,7 +108,7 @@ function Library() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search by name, ECO code or idea… (try “Caro”, “C50”, “gambit”)"
-            className="w-full rounded-lg border border-line bg-panel-2 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-accent"
+            className="w-full rounded-control border border-line bg-panel-2 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-accent"
           />
         </label>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
@@ -132,7 +132,7 @@ function Library() {
             </button>
           ))}
           <label className="ml-auto flex items-center gap-2 text-xs text-muted">
-            <input type="checkbox" checked={video} onChange={(e) => setVideo(e.target.checked)} className="accent-[#81b64c]" />
+            <input type="checkbox" checked={video} onChange={(e) => setVideo(e.target.checked)} className="accent-accent" />
             Has video
           </label>
         </div>
@@ -142,7 +142,7 @@ function Library() {
       {!data && !error && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true">
           {Array.from({ length: 8 }, (_, i) => (
-            <Skeleton key={i} className="h-72 rounded-xl" />
+            <Skeleton key={i} className="h-72 rounded-card" />
           ))}
         </div>
       )}
@@ -152,7 +152,7 @@ function Library() {
             {list.length} of {data.openings.length} openings
           </p>
           {list.length === 0 ? (
-            <div className="rounded-xl bg-panel shadow-card">
+            <div className="rounded-card bg-panel shadow-card">
               <EmptyState icon={SearchX} title="No openings match">
                 Try removing a filter or searching for something shorter, like “gambit” or “e4”.
               </EmptyState>

@@ -1,21 +1,64 @@
 @import 'tailwindcss';
 
+/*
+ * Design tokens.
+ *
+ * Three looks (Midnight Green, Paper & Wood, Clean Minimal), each with a light and a dark mode, are chosen in
+ * Settings and applied as <html data-look="…" data-mode="…">. Everything below is a token:
+ *   color        --color-*      (semantic: bg, panel, ink, accent …; the values change per look and mode)
+ *   type         --font-*, --text-*
+ *   spacing      --spacing (Tailwind's 4px step), used through utilities like p-4 and gap-3
+ *   radius       --radius-card, --radius-control, --radius-chip
+ *   shadow       --shadow-*
+ *   annotations  --ann-*        (board arrows and square marks)
+ * Components use the Tailwind utilities generated from these names; they never hard-code a color.
+ */
+
 @theme {
-  --color-bg: #312e2b;
-  --color-panel: #262421;
-  --color-panel-2: #2b2926;
-  --color-raise: #3a3733;
-  --color-line: #44403c;
-  --color-ink: #f5f5f4;
-  --color-muted: #a8a29e;
-  --color-accent: #81b64c;
-  --color-accent-hover: #95c961;
-  --color-accent-ink: #1a1917;
+  /* ---- color: Midnight Green, dark (the default) ---- */
+  --color-bg: #1f1e1c;
+  --color-panel: #2a2927;
+  --color-panel-2: #232220;
+  --color-raise: #353330;
+  --color-raise-2: #403d3a;
+  --color-line: #3f3d3a;
+  --color-ink: #f3f1ee;
+  --color-muted: #b5b0a8;
+  --color-accent: #7fb944;
+  --color-accent-hover: #93cc5a;
+  --color-accent-ink: #14130f;
+  --color-accent-edge: #4e7837;
+  --color-accent-text: #8fcb55;
   --color-danger: #e5484d;
-  --color-danger-text: #ff7a7e; /* readable error text on the dark panels (>= 4.5:1) */
+  --color-danger-text: #ff7a7e;
   --color-warn: #f0b429;
   --color-info: #5b9bd5;
 
+  --color-eval-white: #f1f1ef;
+  --color-eval-white-ink: #262421;
+  --color-eval-black: #3a3835;
+  --color-eval-black-ink: #f1f1ef;
+  --color-res-white: #e8e6e1;
+  --color-res-draw: #8b8884;
+  --color-res-black: #3a3835;
+  --color-clock-on: #f1f1ef;
+  --color-clock-on-ink: #262421;
+  --color-clock-off: #1a1917;
+  --color-picker: #f0f0e8;
+  --color-avatar-you: #5f8f3a;
+  --color-avatar-bot: #5b6b7a;
+  --color-scrim: rgb(0 0 0 / 0.55);
+
+  --color-tag-aggressive: #5a2e2e;
+  --color-tag-aggressive-ink: #f2b8b8;
+  --color-tag-solid: #2e4a38;
+  --color-tag-solid-ink: #b8e6c6;
+  --color-tag-trappy: #5a4a22;
+  --color-tag-trappy-ink: #f2dc9a;
+  --color-tag-positional: #2e3f5a;
+  --color-tag-positional-ink: #b8cff2;
+
+  /* classification badges (Game Review) */
   --color-cls-brilliant: #1bb3a4;
   --color-cls-great: #5b8bb2;
   --color-cls-best: #81b64c;
@@ -27,14 +70,270 @@
   --color-cls-miss: #ee6b6e;
   --color-cls-blunder: #ca3431;
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* ---- type ---- */
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* A deliberate scale: nothing below 12px, one step per role. */
+  --text-xs: 0.75rem; /* labels, captions */
+  --text-sm: 0.875rem; /* secondary text */
+  --text-base: 1rem; /* body */
+  --text-lg: 1.125rem; /* card titles */
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem; /* page titles */
+  --text-3xl: 1.875rem; /* hero */
+
+  /* ---- spacing: Tailwind's 4px step is the spacing token (p-4 = 16px, gap-3 = 12px) ---- */
+  --spacing: 0.25rem;
   --breakpoint-desk: 900px;
-  --shadow-card: 0 2px 10px rgb(0 0 0 / 0.28);
+
+  /* ---- radius ---- */
+  --radius-card: 0.875rem;
+  --radius-control: 0.625rem;
+  --radius-chip: 0.375rem;
+
+  /* ---- shadow ---- */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.18), 0 6px 18px rgb(0 0 0 / 0.16);
+  --shadow-raised: 0 2px 4px rgb(0 0 0 / 0.2), 0 10px 28px rgb(0 0 0 / 0.26);
+  --shadow-board: 0 2px 6px rgb(0 0 0 / 0.3), 0 14px 34px rgb(0 0 0 / 0.28);
+  --shadow-btn: 0 4px 0 var(--color-accent-edge);
+  --shadow-btn-pressed: 0 2px 0 var(--color-accent-edge);
+
+  /* ---- motion ---- */
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
+
+/* ---------- Looks ---------- */
 
 :root {
   color-scheme: dark;
+  --hl-last: rgb(255 235 59 / 0.45);
+  --hl-selected: rgb(255 235 59 / 0.55);
+  --dot: rgb(0 0 0 / 0.17);
+  --board-frame: rgb(0 0 0 / 0.35);
+  /* annotations: yours are orange arrows and red squares; the engine and hints use green or blue */
+  --ann-orange: #ff9416;
+  --ann-red: #e8473f;
+  --ann-green: #4ec24a;
+  --ann-blue: #3b8cf0;
+  --ann-yellow: #f6b91c;
 }
+
+:root[data-look='midnight'][data-mode='light'] {
+  color-scheme: light;
+  --color-bg: #f4f2ee;
+  --color-panel: #ffffff;
+  --color-panel-2: #f0ede7;
+  --color-raise: #e8e4dc;
+  --color-raise-2: #dcd7cd;
+  --color-line: #dcd7cd;
+  --color-ink: #1f1d1a;
+  --color-muted: #5c5750;
+  --color-accent: #3f7a15;
+  --color-accent-hover: #356a11;
+  --color-accent-ink: #ffffff;
+  --color-accent-edge: #2a5a0c;
+  --color-accent-text: #3f7a15;
+  --color-danger: #c93035;
+  --color-danger-text: #b4232a;
+  --color-warn: #8f5f00;
+  --color-info: #1f6fb8;
+  --color-eval-white: #fbfbfa;
+  --color-eval-white-ink: #262421;
+  --color-clock-on: #1f1d1a;
+  --color-clock-on-ink: #ffffff;
+  --color-clock-off: #e8e4dc;
+  --color-avatar-you: #4a7a28;
+  --color-scrim: rgb(31 29 26 / 0.45);
+  --color-tag-aggressive: #f6dada;
+  --color-tag-aggressive-ink: #8f2a2a;
+  --color-tag-solid: #d9efe0;
+  --color-tag-solid-ink: #1f6b3a;
+  --color-tag-trappy: #f4e8c4;
+  --color-tag-trappy-ink: #7a5a0a;
+  --color-tag-positional: #d9e5f7;
+  --color-tag-positional-ink: #24498a;
+  --shadow-card: 0 1px 2px rgb(31 29 26 / 0.06), 0 6px 18px rgb(31 29 26 / 0.07);
+  --shadow-raised: 0 2px 4px rgb(31 29 26 / 0.08), 0 10px 28px rgb(31 29 26 / 0.12);
+  --shadow-board: 0 2px 6px rgb(31 29 26 / 0.2), 0 14px 34px rgb(31 29 26 / 0.2);
+  --board-frame: rgb(31 29 26 / 0.25);
+}
+
+:root[data-look='paper'][data-mode='light'] {
+  color-scheme: light;
+  --font-display: 'Fraunces Variable', Fraunces, Georgia, 'Times New Roman', serif;
+  --color-bg: #f3ead9;
+  --color-panel: #fbf6ea;
+  --color-panel-2: #f0e6d1;
+  --color-raise: #e7dbc2;
+  --color-raise-2: #dccdb0;
+  --color-line: #d8c9ad;
+  --color-ink: #2b2118;
+  --color-muted: #6b5a46;
+  --color-accent: #2f6b3a;
+  --color-accent-hover: #265a31;
+  --color-accent-ink: #fbf6ea;
+  --color-accent-edge: #1d4a26;
+  --color-accent-text: #2f6b3a;
+  --color-danger: #b3382c;
+  --color-danger-text: #9c2b20;
+  --color-warn: #86590d;
+  --color-info: #2d5f8a;
+  --color-eval-white: #fffaf0;
+  --color-eval-white-ink: #2b2118;
+  --color-eval-black: #3b2d20;
+  --color-res-white: #fffaf0;
+  --color-res-draw: #9a8a72;
+  --color-res-black: #3b2d20;
+  --color-clock-on: #2b2118;
+  --color-clock-on-ink: #fbf6ea;
+  --color-clock-off: #e7dbc2;
+  --color-avatar-you: #2f6b3a;
+  --color-avatar-bot: #6b5a46;
+  --color-scrim: rgb(43 33 24 / 0.5);
+  --color-tag-aggressive: #f3d6cf;
+  --color-tag-aggressive-ink: #8a2c20;
+  --color-tag-solid: #d6e8d4;
+  --color-tag-solid-ink: #24582f;
+  --color-tag-trappy: #f1e0b2;
+  --color-tag-trappy-ink: #724d08;
+  --color-tag-positional: #d5e0ea;
+  --color-tag-positional-ink: #274c70;
+  --shadow-card: 0 1px 2px rgb(60 40 20 / 0.08), 0 8px 20px rgb(60 40 20 / 0.1);
+  --shadow-raised: 0 2px 4px rgb(60 40 20 / 0.1), 0 12px 30px rgb(60 40 20 / 0.16);
+  --shadow-board: 0 2px 6px rgb(60 40 20 / 0.3), 0 16px 36px rgb(60 40 20 / 0.28);
+  --hl-last: rgb(244 205 61 / 0.55);
+  --hl-selected: rgb(244 205 61 / 0.65);
+  --board-frame: rgb(60 40 20 / 0.45);
+}
+
+:root[data-look='paper'][data-mode='dark'] {
+  --font-display: 'Fraunces Variable', Fraunces, Georgia, 'Times New Roman', serif;
+  --color-bg: #221a14;
+  --color-panel: #2d231b;
+  --color-panel-2: #261d16;
+  --color-raise: #3a2e24;
+  --color-raise-2: #46382c;
+  --color-line: #4a3c2e;
+  --color-ink: #f3e7d3;
+  --color-muted: #bfae96;
+  --color-accent: #8fc06a;
+  --color-accent-hover: #a3d17e;
+  --color-accent-ink: #1b140d;
+  --color-accent-edge: #5c8a3c;
+  --color-accent-text: #8fc06a;
+  --color-danger: #e5604f;
+  --color-danger-text: #ff8f7e;
+  --color-warn: #e3b04a;
+  --color-info: #7fb0d8;
+  --color-eval-white: #f3e7d3;
+  --color-eval-white-ink: #2b2118;
+  --color-eval-black: #3b2d20;
+  --color-res-white: #f3e7d3;
+  --color-res-black: #1c140e;
+  --color-clock-on: #f3e7d3;
+  --color-clock-on-ink: #2b2118;
+  --color-clock-off: #1d1510;
+  --color-avatar-you: #5c8a3c;
+  --color-avatar-bot: #6b5a46;
+  --color-tag-aggressive: #5c2f26;
+  --color-tag-aggressive-ink: #f2bfb2;
+  --color-tag-solid: #2f4a30;
+  --color-tag-solid-ink: #bfe3b6;
+  --color-tag-trappy: #5c4824;
+  --color-tag-trappy-ink: #f1d99a;
+  --color-tag-positional: #2d4157;
+  --color-tag-positional-ink: #bcd2ea;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.25), 0 8px 20px rgb(0 0 0 / 0.22);
+  --hl-last: rgb(244 205 61 / 0.45);
+  --hl-selected: rgb(244 205 61 / 0.55);
+}
+
+:root[data-look='minimal'][data-mode='light'] {
+  color-scheme: light;
+  --color-bg: #f6f7f9;
+  --color-panel: #ffffff;
+  --color-panel-2: #f1f3f6;
+  --color-raise: #e8ebf0;
+  --color-raise-2: #dde1e8;
+  --color-line: #e1e4ea;
+  --color-ink: #111827;
+  --color-muted: #5b6472;
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-ink: #ffffff;
+  --color-accent-edge: #3730a3;
+  --color-accent-text: #4f46e5;
+  --color-danger: #dc2626;
+  --color-danger-text: #b91c1c;
+  --color-warn: #92600a;
+  --color-info: #1d6fb8;
+  --color-eval-white: #ffffff;
+  --color-eval-white-ink: #111827;
+  --color-eval-black: #2a303c;
+  --color-res-white: #ffffff;
+  --color-res-draw: #98a1b0;
+  --color-res-black: #2a303c;
+  --color-clock-on: #111827;
+  --color-clock-on-ink: #ffffff;
+  --color-clock-off: #e8ebf0;
+  --color-avatar-you: #4f46e5;
+  --color-avatar-bot: #64748b;
+  --color-scrim: rgb(17 24 39 / 0.45);
+  --color-tag-aggressive: #fde2e2;
+  --color-tag-aggressive-ink: #9b1c1c;
+  --color-tag-solid: #d9f2e3;
+  --color-tag-solid-ink: #176239;
+  --color-tag-trappy: #fdf0c7;
+  --color-tag-trappy-ink: #7a5300;
+  --color-tag-positional: #dfe7fb;
+  --color-tag-positional-ink: #2b3f9c;
+  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.05), 0 4px 14px rgb(17 24 39 / 0.06);
+  --shadow-raised: 0 2px 4px rgb(17 24 39 / 0.07), 0 10px 26px rgb(17 24 39 / 0.1);
+  --shadow-board: 0 1px 4px rgb(17 24 39 / 0.18), 0 12px 30px rgb(17 24 39 / 0.16);
+  --hl-last: rgb(99 102 241 / 0.32);
+  --hl-selected: rgb(99 102 241 / 0.42);
+  --board-frame: rgb(17 24 39 / 0.22);
+}
+
+:root[data-look='minimal'][data-mode='dark'] {
+  --color-bg: #0f1115;
+  --color-panel: #171a21;
+  --color-panel-2: #12151b;
+  --color-raise: #222733;
+  --color-raise-2: #2c3240;
+  --color-line: #2a2f3b;
+  --color-ink: #eef0f3;
+  --color-muted: #a3abb8;
+  --color-accent: #9aa1ff;
+  --color-accent-hover: #b0b6ff;
+  --color-accent-ink: #0f1115;
+  --color-accent-edge: #5b62d6;
+  --color-accent-text: #9aa1ff;
+  --color-danger: #f87171;
+  --color-danger-text: #fca5a5;
+  --color-warn: #fbbf24;
+  --color-info: #7cb4f5;
+  --color-eval-black: #2a303c;
+  --color-res-black: #2a303c;
+  --color-clock-off: #0c0e12;
+  --color-avatar-you: #6f78f0;
+  --color-avatar-bot: #64748b;
+  --color-tag-aggressive: #4a2a30;
+  --color-tag-aggressive-ink: #f6bcc2;
+  --color-tag-solid: #1f3d32;
+  --color-tag-solid-ink: #b2e6c9;
+  --color-tag-trappy: #473a1c;
+  --color-tag-trappy-ink: #f2dc9a;
+  --color-tag-positional: #25325a;
+  --color-tag-positional-ink: #bfcbf7;
+  --hl-last: rgb(129 140 248 / 0.4);
+  --hl-selected: rgb(129 140 248 / 0.5);
+}
+
+/* Paper & Wood has no data-mode default of its own: light is the default mode for new visitors of that look. */
+
+/* ---------- Base ---------- */
 
 html,
 body,
@@ -42,22 +341,39 @@ body,
   height: 100%;
 }
 
-h1,
-h2 {
-  letter-spacing: -0.015em;
-}
-
 body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.012em;
+}
+
+kbd,
+code,
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Visible, consistent keyboard focus on every look. */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-text);
   outline-offset: 2px;
+  border-radius: var(--radius-chip);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 35%, transparent);
 }
 
 /* ---------- Board (Chessground) ---------- */
@@ -70,7 +386,10 @@ body {
 .rk-board cg-board {
   background-image: var(--board-bg);
   background-size: 25% 25%;
-  border-radius: 4px;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px var(--board-frame),
+    var(--shadow-board);
 }
 
 .rk-board piece {
@@ -92,13 +411,13 @@ body {
 
 /* legal-move dots and capture rings */
 .rk-board cg-board square.move-dest {
-  background: radial-gradient(rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.16) 17%, transparent 19%);
+  background: radial-gradient(var(--dot) 0%, var(--dot) 17%, transparent 19%);
 }
 .rk-board cg-board square.oc.move-dest {
-  background: radial-gradient(transparent 0%, transparent 79%, rgba(0, 0, 0, 0.16) 80%);
+  background: radial-gradient(transparent 0%, transparent 79%, var(--dot) 80%);
 }
 .rk-board cg-board square.move-dest:hover {
-  background: rgba(255, 255, 51, 0.38);
+  background: rgb(255 255 51 / 0.38);
 }
 .rk-board cg-board square.premove-dest {
   background: radial-gradient(rgba(214, 70, 60, 0.5) 0%, rgba(214, 70, 60, 0.5) 17%, transparent 19%);
@@ -107,10 +426,10 @@ body {
   background: radial-gradient(transparent 0%, transparent 79%, rgba(214, 70, 60, 0.5) 80%);
 }
 .rk-board cg-board square.last-move {
-  background-color: rgba(255, 255, 51, 0.5);
+  background-color: var(--hl-last);
 }
 .rk-board cg-board square.selected {
-  background-color: rgba(255, 255, 51, 0.5);
+  background-color: var(--hl-selected);
 }
 .rk-board cg-board square.check {
   background: radial-gradient(
@@ -140,6 +459,9 @@ body {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
   z-index: 3;
 }
+.rk-board cg-board square.good {
+  background-color: rgba(129, 182, 76, 0.55);
+}
 .rk-board cg-board square.hint-from {
   background-color: rgba(255, 204, 0, 0.55);
   box-shadow: inset 0 0 0 3px rgba(255, 190, 0, 0.95);
@@ -148,13 +470,10 @@ body {
   box-shadow: inset 0 0 0 3px rgba(255, 190, 0, 0.95);
   background: radial-gradient(rgba(255, 204, 0, 0.55) 0%, rgba(255, 204, 0, 0.55) 22%, transparent 24%);
 }
-.rk-board cg-board square.good {
-  background-color: rgba(129, 182, 76, 0.55);
-}
 
-/* coordinates on the board edge, colored against the square beneath */
+/* coordinates on the board edge, coloured against the square beneath */
 .rk-board .cg-wrap coords {
-  font-size: clamp(10px, 2.2cqw, 16px);
+  font-size: clamp(10px, 2.3cqw, 16px);
   font-weight: 700;
   opacity: 1;
   text-transform: lowercase;
@@ -196,13 +515,45 @@ body {
   opacity: 0.85;
 }
 
+/* ---------- Motion (short and quiet: 150-300 ms) ---------- */
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes board-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes board-confirm {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent) 70%, transparent), var(--shadow-board); }
+  100% { box-shadow: 0 0 0 14px color-mix(in oklab, var(--color-accent) 0%, transparent), var(--shadow-board); }
+}
+@keyframes board-flash-bad {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-danger) 65%, transparent), var(--shadow-board); }
+  100% { box-shadow: 0 0 0 12px color-mix(in oklab, var(--color-danger) 0%, transparent), var(--shadow-board); }
+}
+
+.fade-in { animation: page-in 200ms var(--ease-out-soft) both; }
+.pop-in { animation: pop-in 180ms var(--ease-out-soft) both; }
+
+.rk-board.fx-bad cg-board { animation: board-shake 240ms var(--ease-out-soft), board-flash-bad 300ms ease-out; }
+.rk-board.fx-good cg-board { animation: board-confirm 300ms ease-out; }
+
 /* ---------- Misc ---------- */
 
 .skeleton {
-  background: linear-gradient(90deg, var(--color-raise) 25%, #46423d 37%, var(--color-raise) 63%);
+  background: linear-gradient(90deg, var(--color-raise) 25%, var(--color-raise-2) 37%, var(--color-raise) 63%);
   background-size: 400% 100%;
   animation: shimmer 1.4s ease infinite;
-  border-radius: 6px;
+  border-radius: var(--radius-chip);
 }
 @keyframes shimmer {
   0% { background-position: 100% 50%; }
@@ -215,7 +566,7 @@ body {
 }
 
 .thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
-.thin-scroll::-webkit-scrollbar-thumb { background: #55504b; border-radius: 8px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: var(--color-raise-2); border-radius: 8px; }
 .thin-scroll::-webkit-scrollbar-track { background: transparent; }
 
 @media (prefers-reduced-motion: reduce) {

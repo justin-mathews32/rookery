@@ -40,7 +40,7 @@ export function ExplorerSettings() {
   };
 
   return (
-    <section className="rounded-xl bg-panel p-6 shadow-card desk:col-span-2" aria-label="Lichess explorer" data-testid="explorer-settings">
+    <section className="rounded-card bg-panel p-6 shadow-card desk:col-span-2" aria-label="Lichess explorer" data-testid="explorer-settings">
       <h2 className="mb-1 text-lg font-bold">Lichess explorer</h2>
       <p className="mb-4 text-sm text-muted">
         Move percentages for any position come from real Lichess games. Lichess asks for a free token to use that data. It needs no permissions, and it stays in this
@@ -53,7 +53,7 @@ export function ExplorerSettings() {
 
       <div className="flex flex-wrap items-center gap-2">
         {saved ? (
-          <span className="rounded-lg bg-accent/15 px-3 py-2 text-sm font-semibold text-accent" data-testid="token-saved">
+          <span className="rounded-control bg-accent/15 px-3 py-2 text-sm font-semibold text-accent" data-testid="token-saved">
             Token saved in this browser
           </span>
         ) : (
@@ -67,7 +67,7 @@ export function ExplorerSettings() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="lip_…"
-                className="w-full rounded-lg border border-line bg-panel-2 px-3 py-2.5 font-mono text-sm"
+                className="w-full rounded-control border border-line bg-panel-2 px-3 py-2.5 font-mono text-sm"
               />
             </label>
             <Button variant="primary" onClick={save} disabled={!draft.trim()}>
@@ -102,7 +102,7 @@ export function ExplorerSettings() {
           <select
             value={band}
             onChange={(e) => set('explorerBand', e.target.value)}
-            className="rounded-lg border border-line bg-panel-2 px-3 py-2.5 text-sm"
+            className="rounded-control border border-line bg-panel-2 px-3 py-2.5 text-sm"
           >
             {RATING_BANDS.map((b) => (
               <option key={b.id} value={b.id}>

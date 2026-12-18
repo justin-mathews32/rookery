@@ -13,7 +13,7 @@ export function ToastHost() {
         return (
           <div
             key={t.id}
-            className="pointer-events-auto flex items-center gap-2 rounded-lg bg-raise px-4 py-3 text-sm shadow-card [animation:toast-in_.2s_ease]"
+            className="pointer-events-auto flex items-center gap-2 rounded-control bg-raise px-4 py-3 text-sm shadow-card [animation:toast-in_.2s_ease]"
           >
             <Icon size={18} className={colors[t.kind]} />
             {t.message}

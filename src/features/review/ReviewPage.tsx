@@ -133,7 +133,7 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
     const out: DrawShape[] = [];
     if (retry) return out;
     if (move && rec) out.push({ orig: rec.to as Key, customSvg: { html: badgeSvg(move.classification), center: 'orig' } });
-    if (showBest && move?.bestUci) out.push({ orig: move.bestUci.slice(0, 2) as Key, dest: move.bestUci.slice(2, 4) as Key, brush: 'green' });
+    if (showBest && move?.bestUci) out.push({ orig: move.bestUci.slice(0, 2) as Key, dest: move.bestUci.slice(2, 4) as Key, brush: 'blue' });
     return out;
   }, [move, rec, showBest, retry]);
 
@@ -178,7 +178,7 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
     <div className="p-4 text-sm" data-testid="review-summary">
       <div className="mb-4 grid grid-cols-2 gap-3">
         {(['white', 'black'] as const).map((side) => (
-          <div key={side} className="rounded-xl bg-panel-2 p-3 text-center" data-testid={`accuracy-${side}`}>
+          <div key={side} className="rounded-card bg-panel-2 p-3 text-center" data-testid={`accuracy-${side}`}>
             <div className="text-xs text-muted">{names[side]}</div>
             <div className="text-3xl font-extrabold tabular-nums">
               {review.accuracy[side] === null ? '–' : review.accuracy[side]!.toFixed(1)}
@@ -218,7 +218,7 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
               const r = parsed.moves[p - 1]!;
               return (
                 <li key={p}>
-                  <button onClick={() => goTo(p)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-raise">
+                  <button onClick={() => goTo(p)} className="flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left hover:bg-raise">
                     <ClassBadge c={m.classification} size={18} />
                     <span className="font-mono text-xs text-muted">{Math.ceil(p / 2)}{p % 2 ? '.' : '...'}</span>
                     <span className="font-semibold">{r.san}</span>
@@ -235,7 +235,7 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
 
   const movesTab = review && (
     <div>
-      <div className="mx-3 my-3 rounded-xl bg-panel-2 p-3 text-sm" data-testid="move-info">
+      <div className="mx-3 my-3 rounded-card bg-panel-2 p-3 text-sm" data-testid="move-info">
         {!move || !rec ? (
           <p className="text-muted">Step through the game with ▶ or the arrow keys. Every move is graded here.</p>
         ) : (
@@ -264,7 +264,7 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
           </>
         )}
         {retry && (
-          <p className="mt-2 rounded-lg bg-accent/10 p-2" role="status" data-testid="retry-note">
+          <p className="mt-2 rounded-control bg-accent/10 p-2" role="status" data-testid="retry-note">
             {retry.message ?? 'Your turn: find a better move than the one that was played.'}
           </p>
         )}
@@ -279,7 +279,7 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
               <button
                 onClick={() => goTo(i + 1)}
                 aria-current={ply === i + 1 ? 'true' : undefined}
-                className={`flex items-center gap-1.5 rounded px-2 py-1 text-left text-sm font-semibold ${ply === i + 1 ? 'bg-[#4d4a45]' : 'hover:bg-raise'}`}
+                className={`flex items-center gap-1.5 rounded px-2 py-1 text-left text-sm font-semibold ${ply === i + 1 ? 'bg-raise-2' : 'hover:bg-raise'}`}
               >
                 <ClassBadge c={a.classification} size={16} />
                 {r.san}
@@ -419,7 +419,7 @@ export function ReviewPage() {
   if (state === 'missing')
     return (
       <div className="mx-auto max-w-xl p-8">
-        <div className="rounded-xl bg-panel shadow-card">
+        <div className="rounded-card bg-panel shadow-card">
           <EmptyState icon={SearchX} title="Game not found">
             That game is not in your history. <Link to="/review" className="text-accent underline">Choose a game to review</Link>.
           </EmptyState>

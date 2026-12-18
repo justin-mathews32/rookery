@@ -100,7 +100,7 @@ export function MoveGuide({
         onClick={() => setShown(!shown)}
         aria-expanded={shown}
         data-testid="guide-toggle"
-        className="mb-1 flex w-full items-center gap-2 rounded-lg bg-panel-2 px-3 py-2.5 text-left hover:bg-raise"
+        className="mb-1 flex w-full items-center gap-2 rounded-control bg-panel-2 px-3 py-2.5 text-left hover:bg-raise"
       >
         <span className="flex-1 text-sm font-bold">
           See every {moverName} move here{' '}
@@ -137,14 +137,14 @@ export function MoveGuide({
               return (
                 <li key={r.san} data-testid="guide-row" data-san={r.san} data-role={r.role}>
                   <div
-                    className={`relative overflow-hidden rounded-lg bg-panel-2 transition ${expanded ? 'ring-1 ring-line' : 'hover:bg-raise'}`}
+                    className={`relative overflow-hidden rounded-control bg-panel-2 transition ${expanded ? 'ring-1 ring-line' : 'hover:bg-raise'}`}
                     onMouseEnter={() => onHover(r)}
                     onMouseLeave={() => onHover(null)}
                   >
                     {pct !== null && (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-y-0 left-0 bg-white/[0.06]"
+                        className="absolute inset-y-0 left-0 bg-ink/[0.07]"
                         style={{ width: `${Math.max(2, ((r.share ?? 0) / max) * 100)}%` }}
                       />
                     )}
@@ -186,7 +186,7 @@ export function MoveGuide({
                       >
                         <p className="leading-relaxed">{r.explanation}</p>
                         {r.plan && (
-                          <p className="mt-2 rounded-lg bg-accent/10 p-2 leading-relaxed">
+                          <p className="mt-2 rounded-control bg-accent/10 p-2 leading-relaxed">
                             <span className="font-bold text-accent">What to do next: </span>
                             {r.plan}
                           </p>
@@ -221,7 +221,7 @@ export function MoveGuide({
             )}
           </ul>
 
-          <details className="mt-3 rounded-lg bg-panel-2 px-3 py-2 text-xs text-muted">
+          <details className="mt-3 rounded-control bg-panel-2 px-3 py-2 text-xs text-muted">
             <summary className="cursor-pointer font-semibold text-ink/80">What do the labels mean?</summary>
             <ul className="mt-2 space-y-1.5">
               {rolesPresent.map((role) => (

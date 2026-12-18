@@ -13,7 +13,7 @@ export function VideoCard({ video }: { video: GothamVideo }) {
   if (!isVideoId(video.id)) return null;
   const isolated = typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated;
   return (
-    <article className="overflow-hidden rounded-xl bg-panel-2" data-testid="video-card">
+    <article className="overflow-hidden rounded-card bg-panel-2" data-testid="video-card">
       <div className="relative aspect-video bg-black">
         {playing ? (
           <iframe
@@ -31,7 +31,7 @@ export function VideoCard({ video }: { video: GothamVideo }) {
               <button
                 onClick={() => setPlaying(true)}
                 aria-label={`Play video: ${video.title}`}
-                className="absolute inset-0 flex items-center justify-center bg-black/30 transition hover:bg-black/10"
+                className="absolute inset-0 flex items-center justify-center bg-scrim transition hover:bg-ink/5"
               >
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-accent-ink shadow-card">
                   <Play size={26} fill="currentColor" />

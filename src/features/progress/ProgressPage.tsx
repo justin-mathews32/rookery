@@ -52,7 +52,7 @@ function useProgressData(): Loaded | null {
 
 const STATUS_LABEL: Record<LineStatus, string> = { new: 'new', seen: 'seen', learning: 'learning', known: 'known', mastered: 'mastered' };
 const STATUS_STYLE: Record<LineStatus, string> = {
-  new: 'bg-white/10 text-muted',
+  new: 'bg-ink/10 text-muted',
   seen: 'bg-info/20 text-info',
   learning: 'bg-warn/20 text-warn',
   known: 'bg-accent/20 text-accent',
@@ -61,7 +61,7 @@ const STATUS_STYLE: Record<LineStatus, string> = {
 
 function Stat({ icon, value, label, testId, hint }: { icon: React.ReactNode; value: string; label: string; testId: string; hint?: string }) {
   return (
-    <div className="rounded-xl bg-panel p-4 shadow-card" data-testid={testId}>
+    <div className="rounded-card bg-panel p-4 shadow-card" data-testid={testId}>
       <div className="mb-2 flex items-center gap-2 text-sm text-muted">
         <span className="text-accent">{icon}</span>
         {label}
@@ -74,7 +74,7 @@ function Stat({ icon, value, label, testId, hint }: { icon: React.ReactNode; val
 
 function Panel({ title, children, testId, hint }: { title: string; children: React.ReactNode; testId?: string; hint?: string }) {
   return (
-    <section className="rounded-xl bg-panel p-5 shadow-card" data-testid={testId} aria-label={title}>
+    <section className="rounded-card bg-panel p-5 shadow-card" data-testid={testId} aria-label={title}>
       <h2 className="font-bold">{title}</h2>
       {hint && <p className="mb-3 text-sm text-muted">{hint}</p>}
       <div className={hint ? '' : 'mt-3'}>{children}</div>
@@ -118,7 +118,7 @@ export function ProgressPage() {
     return (
       <div className="mx-auto grid max-w-5xl gap-4 p-4 desk:p-8 sm:grid-cols-2" aria-busy="true">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-32 rounded-xl" />
+          <Skeleton key={i} className="h-32 rounded-card" />
         ))}
       </div>
     );
@@ -150,7 +150,7 @@ export function ProgressPage() {
       </div>
 
       {noActivity && (
-        <div className="mb-4 rounded-xl bg-panel shadow-card">
+        <div className="mb-4 rounded-card bg-panel shadow-card">
           <EmptyState icon={Target} title="Nothing to show yet">
             Learn a line, drill it, or play a game and your progress will appear here.
             <div className="mt-3 flex justify-center gap-4">
@@ -168,7 +168,7 @@ export function ProgressPage() {
               <div
                 key={x.day}
                 title={`${x.day}${x.active ? ' · practiced' : ''}`}
-                className={`aspect-square rounded-md ${x.active ? 'bg-accent' : 'bg-raise'}`}
+                className={`aspect-square rounded-chip ${x.active ? 'bg-accent' : 'bg-raise'}`}
               />
             ))}
           </div>
@@ -207,7 +207,7 @@ export function ProgressPage() {
           ) : (
             <ul className="flex flex-col gap-2">
               {view.mistakes.map((m) => (
-                <li key={m.openingId} className="rounded-lg bg-panel-2 p-3 text-sm">
+                <li key={m.openingId} className="rounded-control bg-panel-2 p-3 text-sm">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold">{nameOf(m.openingId)}</span>
                     <span className="shrink-0 rounded-full bg-danger/20 px-2 py-0.5 text-xs font-bold text-danger-text">{m.count}</span>
@@ -257,7 +257,7 @@ export function ProgressPage() {
                 .filter((s) => s.practiced > 0)
                 .map((s) => (
                   <li key={s.opening.id}>
-                    <details className="group rounded-lg bg-panel-2" data-testid={`lines-${s.opening.id}`}>
+                    <details className="group rounded-control bg-panel-2" data-testid={`lines-${s.opening.id}`}>
                       <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 text-sm">
                         <MasteryRing value={view.mastery.get(s.opening.id) ?? 0} size={30} label={`${s.opening.name} line progress`} />
                         <span className="min-w-0 flex-1">
@@ -268,7 +268,7 @@ export function ProgressPage() {
                         </span>
                         <span className="shrink-0 text-right">
                           <span className="block text-lg font-extrabold tabular-nums">{s.accuracy === null ? '–' : `${Math.round(s.accuracy * 100)}%`}</span>
-                          <span className="block text-[10px] uppercase tracking-wide text-muted">accuracy</span>
+                          <span className="block text-xs uppercase tracking-wide text-muted">accuracy</span>
                         </span>
                       </summary>
                       <ul className="divide-y divide-line/60 border-t border-line/60 px-3 pb-1">
@@ -302,7 +302,7 @@ export function ProgressPage() {
                   .filter((o) => o.side === side)
                   .map((o) => (
                     <li key={o.id}>
-                      <Link to={`/openings/${o.id}`} className="flex items-center gap-3 rounded-lg bg-panel-2 px-3 py-2 hover:bg-raise">
+                      <Link to={`/openings/${o.id}`} className="flex items-center gap-3 rounded-control bg-panel-2 px-3 py-2 hover:bg-raise">
                         <MasteryRing value={view.mastery.get(o.id) ?? 0} size={34} label={`${o.name} mastery`} />
                         <span className="min-w-0 truncate text-sm">{o.name}</span>
                       </Link>

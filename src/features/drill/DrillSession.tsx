@@ -94,6 +94,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
   const [canTakeBack, setCanTakeBack] = useState(false);
   const [result, setResult] = useState<ItemResult | null>(null);
   const [flash, setFlash] = useState<'good' | null>(null);
+  const [fx, setFx] = useState<{ kind: 'good' | 'bad'; id: number } | null>(null);
   const [itemStartedAt] = useState(() => Date.now());
   const saved = useRef(false);
 
@@ -169,6 +170,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
       const accepted = next.path.length > cur.path.length;
       if (!accepted) {
         void playSound('notify');
+        setFx({ kind: 'bad', id: Date.now() });
         if (next.pending && next.mistakes > cur.mistakes) {
           const oid = itemOpeningId(item);
           if (item.kind !== 'saved') void recordMistake({ openingId: oid, ply: cur.node.ply + 1, wrong: san ?? '', correct: next.pending.correct.san });
@@ -177,6 +179,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
         historyRef.current = [...historyRef.current, cur];
         setCanTakeBack(true);
         setFlash('good');
+        setFx({ kind: 'good', id: Date.now() });
         setTimeout(() => setFlash(null), 700);
       }
       set(next);
@@ -249,7 +252,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
             <div
               data-testid="drill-status"
               role="status"
-              className={`mb-3 rounded-xl p-3 text-sm ${
+              className={`mb-3 rounded-card p-3 text-sm ${
                 pending ? 'border border-danger/50 bg-danger/10' : flash ? 'bg-accent/15' : 'bg-panel-2'
               }`}
             >
@@ -343,7 +346,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
         )}
 
         {result && (
-          <div data-testid="item-result" className="rounded-xl border border-accent/40 bg-panel-2 p-4 text-sm">
+          <div data-testid="item-result" className="rounded-card border border-accent/40 bg-panel-2 p-4 text-sm">
             <div className="mb-2 flex items-center gap-2 text-base font-bold">
               {result.grade >= 4 ? <CheckCircle2 className="text-accent" size={20} /> : <XCircle className="text-warn" size={20} />}
               {result.grade === 5 ? 'Perfect!' : result.grade >= 3 ? 'Good, keep practicing' : 'Needs more practice'}
@@ -369,7 +372,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
         <div className="sr-only" aria-live="polite">
           {game.moves.length > 0 ? `${game.moves[game.moves.length - 1]!.color === 'w' ? 'White' : 'Black'} played ${game.moves[game.moves.length - 1]!.san}` : ''}
         </div>
-        <div className="mt-4 rounded-xl bg-panel-2">
+        <div className="mt-4 rounded-card bg-panel-2">
           <MoveList moves={game.moves} ply={game.ply} startFen={game.startFen} onSelect={() => undefined} readOnly />
         </div>
       </div>
@@ -388,6 +391,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
           intercept={intercept}
           shapes={shapes}
           squareClasses={squareClasses}
+          fx={fx}
         />
       }
       panel={panel}

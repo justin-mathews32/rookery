@@ -363,3 +363,12 @@ Approved plan, built in six steps (each with tests):
 5. **Best next move**: Stockfish's top choice next to the most popular move at the rating, what each does, what the popular move costs. Positions with too few games (<50) are marked "left known theory" and switch to engine-only (practice replies come from Stockfish).
 6. **Learning links**: "Add to review" (Drill -> Saved positions, part of today's review), and popular replies that Stockfish calls mistakes are flagged with the punishing move, which can be saved too.
 Limits worth knowing: Stockfish lite at depth <= 14 is a guide, not a verdict; explanations are templated from facts (not coach commentary); percentages need the user's own Lichess token; the bundled fallback covers only positions in the book at one rating range.
+
+## Follow-up: three looks, light and dark (visual redesign)
+- **Looks** (chosen in Settings → Appearance, each with Light / Dark / Device): *Midnight Green* (Inter, green accent, green board), *Paper & Wood* (Fraunces headings, forest green and brass on paper or walnut, maple and walnut board), *Clean Minimal* (Inter, indigo accent, blue-gray board). The board follows the look unless a fixed board color is chosen ("Match the look").
+- **Tokens**: all colors, type, radius, shadow and annotation colors are CSS variables in `theme.css`; ~35 hard-coded colors in components were replaced. `themeContrast.test.ts` verifies 4.5:1 text contrast for 20 pairs in all six palettes.
+- **Settings**: the preview board now sits to the right of the appearance controls (sticky), shows sample annotations, and is draggable.
+- **Annotations**: your arrows are orange, your squares red; Shift, Ctrl/Cmd and Alt give green, blue and yellow; engine arrows are blue, hint arrows green. Long-press a square on a touch screen to highlight it (press again to remove, tap to clear).
+- **Motion** (150-360 ms, off with reduced-motion): page fade-in, card pop-in, a quiet ring for a right move and a short shake for a wrong one in drills.
+- **Layout**: phone top bar with sound and light/dark toggles, a five-item bottom bar plus "More", a thin horizontal eval bar above the board, and a lesson header that no longer truncates the title.
+- **Fonts**: Inter, Fraunces and JetBrains Mono, SIL Open Font License 1.1, bundled through Fontsource (no requests to Google).

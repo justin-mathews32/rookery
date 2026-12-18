@@ -22,7 +22,7 @@ export function SaveToReview({
     <section
       aria-label="Review this position later"
       data-testid="save-to-review"
-      className="mx-3 mb-3 rounded-xl bg-panel-2 p-3 text-sm"
+      className="mx-3 mb-3 rounded-card bg-panel-2 p-3 text-sm"
     >
       {saved ? (
         <div className="flex flex-wrap items-center gap-2">
