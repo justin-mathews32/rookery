@@ -5,7 +5,6 @@ import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
 import { AnalysisPage } from '@/features/analysis/AnalysisPage';
 import { DrillPage } from '@/features/drill/DrillPage';
 import { ExplorePage } from '@/features/explore/ExplorePage';
-import { HomePage } from '@/features/home/HomePage';
 import { PlayPage } from '@/features/play/PlayPage';
 import { ProgressPage } from '@/features/progress/ProgressPage';
 import { ReviewIndex } from '@/features/review/ReviewIndex';
@@ -28,7 +27,7 @@ export function App() {
       <ErrorBoundary>
       <Routes>
         <Route element={<AppShell />}>
-          <Route index element={<HomePage />} />
+          <Route index element={<Navigate to="/learn" replace />} />
           <Route path="play" element={<PlayPage />} />
           <Route path="learn" element={<LearnIndex />} />
           <Route path="learn/:id" element={<LessonPage />} />

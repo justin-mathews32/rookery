@@ -61,7 +61,7 @@ test.describe('move guide', () => {
     await expect(unknown.getByTestId('guide-detail')).toContainText('not part of your book');
     await unknown.getByRole('button', { name: /Analyze it/ }).click();
     await expect(page).toHaveURL(/#\/analysis/);
-    await page.getByRole('tab', { name: 'Position' }).click();
+    await page.getByRole('tab', { name: 'Load / save' }).click();
     // Black has just moved from the position after 1.e4 e5 2.Nf3, so it is White's turn and the knight is on f3.
     await expect(page.getByTestId('fen')).toContainText(/5N2\/PPPP1PPP\/RNBQKB1R w KQkq/);
   });

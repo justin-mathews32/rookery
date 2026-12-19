@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickMove, shotPath } from './helpers';
+import { clickMove, shotPath, setBand } from './helpers';
 
 const BODY = {
   white: 600,
@@ -205,7 +205,7 @@ test.describe('opponent replies with real percentages', () => {
     await expect(page.getByTestId('replies-source')).toContainText('Club (1000–1399)');
     await page.screenshot({ path: shotPath(12, 'replies-desktop') });
 
-    await page.getByLabel('Rating range').selectOption('advanced');
+    await setBand(page, 'advanced');
     await expect(page.getByTestId('replies-source')).toContainText('Advanced (1800–2199)');
     expect(seen.some((u) => new URL(u).searchParams.get('ratings') === '1800,2000')).toBe(true);
     expect(seen.some((u) => new URL(u).searchParams.get('ratings') === '1000,1200')).toBe(true);
@@ -393,7 +393,7 @@ test.describe('best next move and the edge of theory', () => {
         { uci: 'a2a3', san: 'a3', white: 100, draws: 0, black: 0 },
       ],
     });
-    await page.getByLabel('Rating range').selectOption('intermediate');
+    await setBand(page, 'intermediate');
     await expect(page.getByTestId('agree-note')).toContainText(top);
     await expect(page.getByTestId('rec-popular')).toHaveCount(0);
   });

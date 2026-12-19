@@ -119,7 +119,7 @@ test.describe('game review', () => {
 
   test('analysis board can send its game to review', async ({ page }) => {
     await page.goto('/#/analysis');
-    await page.getByRole('tab', { name: 'Position' }).click();
+    await page.getByRole('tab', { name: 'Load / save' }).click();
     await page.getByLabel('PGN to load').fill(SCHOLAR);
     await page.getByRole('button', { name: 'Load PGN' }).click();
     await page.getByRole('button', { name: 'Review this game' }).click();

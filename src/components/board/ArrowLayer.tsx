@@ -36,10 +36,13 @@ export function ArrowLayer({
   marks,
   orientation,
   ghost,
+  size,
 }: {
   marks: readonly Mark[];
   orientation: Orientation;
   ghost?: Mark | null;
+  /** Exact pixel size of the 8x8 grid when it is smaller than the board element. */
+  size?: number | null;
 }) {
   const all = ghost ? [...marks, ghost] : marks;
   const squares = all.filter((m) => !m.to || m.to === m.from);
@@ -50,6 +53,7 @@ export function ArrowLayer({
       className="pointer-events-none absolute inset-0 z-10 h-full w-full"
       aria-hidden="true"
       data-testid="arrow-layer"
+      style={size ? { width: size, height: size } : undefined}
     >
       {squares.map((m, i) => {
         const c = squareToXY(m.from, orientation);

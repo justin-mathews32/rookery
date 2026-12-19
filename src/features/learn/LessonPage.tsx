@@ -9,6 +9,7 @@ import { MoveText } from '@/components/board/MoveText';
 import { Chip } from '@/components/ui/Chip';
 import { EngineLines } from '@/components/board/EngineLines';
 import { useBoardKeys } from '@/components/board/useBoardKeys';
+import { AnalysisTab, PanelTabs } from '@/components/analysis/AnalysisTab';
 import { Workspace } from '@/components/layout/Workspace';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -23,9 +24,17 @@ import { moveKinds } from '@/lib/chess/describeMove';
 import type { GuideRow } from '@/lib/repertoire/guide';
 import { whoMoved } from '@/lib/repertoire/parse';
 import { useAnalysis } from '@/engine/useAnalysis';
-import { branchPointIndexes, commonPrefix, leafKey, lessonProgress, nextStep, nextUnvisitedLeaf, practiceLine } from '@/lib/repertoire/lesson';
+import {
+  branchPointIndexes,
+  commonPrefix,
+  leafKey,
+  lessonProgress,
+  nextStep,
+  nextUnvisitedLeaf,
+  practiceLine,
+} from '@/lib/repertoire/lesson';
 import { nodeAtPath } from '@/lib/repertoire/tree';
-import { createGameStore, viewedFen } from '@/stores/gameStore';
+import { createGameStore, fenAtPly, viewedFen } from '@/stores/gameStore';
 import { useSettings } from '@/stores/settingsStore';
 import { saveDrillSession } from '@/db/srsRepo';
 import { lineId } from '@/lib/drill/queue';
@@ -57,6 +66,8 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
   const freq = useFrequencies();
   const navigate = useNavigate();
   const [hover, setHover] = useState<GuideRow | null>(null);
+  // A move previewed from the Analysis tab (the same green arrow as the other tabs use for a hint).
+  const [analysisHover, setAnalysisHover] = useState<string | null>(null);
   // Active practice: play this line from memory (the Drill engine, with the same scoring and schedule).
   const [practice, setPractice] = useState<{ item: DrillItem; path: string[] } | null>(null);
   const [practiced, setPracticed] = useState<{ grade: number; mistakes: number; hints: number } | null>(null);
@@ -86,7 +97,11 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
     }
   }, [atEnd, path, markVisited]);
 
-  const analysis = useAnalysis(fen, { enabled: settings.learnEngine, multiPv: 1, depth: settings.analysisDepth });
+  const analysis = useAnalysis(fen, {
+    enabled: settings.learnEngine,
+    multiPv: 1,
+    depth: settings.analysisDepth,
+  });
   const best = analysis.lines[0];
 
   const go = useCallback((p: string[]) => setPath(p), []);
@@ -94,11 +109,12 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
   const actions = useMemo(
     () => ({
       back: () => setPath((p) => p.slice(0, -1)),
-      forward: () => setPath((p) => {
-        const n = nodeAtPath(o.tree, p);
-        const next = n?.children.find((c) => !c.avoid) ?? n?.children[0];
-        return next ? [...p, next.san] : p;
-      }),
+      forward: () =>
+        setPath((p) => {
+          const n = nodeAtPath(o.tree, p);
+          const next = n?.children.find((c) => !c.avoid) ?? n?.children[0];
+          return next ? [...p, next.san] : p;
+        }),
       start: () => setPath([]),
       end: () => setPath((p) => followMain(o.tree, p)),
       flip: () => store.getState().flip(),
@@ -115,37 +131,86 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
   const startPractice = () => {
     const full = practiceLine(o.tree, path);
     setPracticed(null);
-    setPractice({ item: { kind: 'line', opening: o, forced: full, lineId: lineId(o.id, full), label: o.name }, path: full });
+    setPractice({
+      item: { kind: 'line', opening: o, forced: full, lineId: lineId(o.id, full), label: o.name },
+      path: full,
+    });
   };
 
   const shapes = useMemo(() => {
-    const out: DrawShape[] = node.arrows.map((a) => ({ orig: a.from as never, dest: a.to as never, brush: a.color }));
+    const out: DrawShape[] = node.arrows.map((a) => ({
+      orig: a.from as never,
+      dest: a.to as never,
+      brush: a.color,
+    }));
     // Hovering a move in the list previews it on the board.
-    if (hover) out.push({ orig: hover.uci.slice(0, 2) as never, dest: hover.uci.slice(2, 4) as never, brush: previewBrush(hover.role) });
+    if (hover)
+      out.push({
+        orig: hover.uci.slice(0, 2) as never,
+        dest: hover.uci.slice(2, 4) as never,
+        brush: previewBrush(hover.role),
+      });
+    if (analysisHover)
+      out.push({
+        orig: analysisHover.slice(0, 2) as never,
+        dest: analysisHover.slice(2, 4) as never,
+        brush: 'green',
+      });
     return out;
-  }, [node, hover]);
+  }, [node, hover, analysisHover]);
+  const lastPlayed = ply > 0 ? moves[ply - 1] : undefined;
+  const analysisLast = useMemo(
+    () =>
+      lastPlayed
+        ? {
+            fenBefore: fenAtPly(startFen, moves, ply - 1),
+            san: lastPlayed.san,
+            uci: lastPlayed.uci,
+            color: lastPlayed.color,
+          }
+        : null,
+    [lastPlayed, startFen, moves, ply],
+  );
   const parentFen = (nodeAtPath(o.tree, path.slice(0, -1)) ?? o.tree).fen;
-  const kinds = useMemo(() => (path.length ? moveKinds(parentFen, node.san) : []), [path.length, parentFen, node.san]);
+  const kinds = useMemo(
+    () => (path.length ? moveKinds(parentFen, node.san) : []),
+    [path.length, parentFen, node.san],
+  );
 
   const panel = (
     <>
       <div className="border-b border-line px-4 py-3">
         <div className="flex items-start gap-2">
-          <Link to="/learn" aria-label="Back to lessons" className="-ml-1 mt-0.5 rounded-chip p-1.5 text-muted hover:bg-raise hover:text-ink">
+          <Link
+            to="/learn"
+            aria-label="Back to lessons"
+            className="-ml-1 mt-0.5 rounded-chip p-1.5 text-muted hover:bg-raise hover:text-ink"
+          >
             <ArrowLeft size={18} />
           </Link>
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-extrabold leading-snug">{o.name}</h1>
             <div className="text-sm text-muted" data-testid="lesson-progress">
-              You play {o.side === 'white' ? 'White' : 'Black'} · {progress.seen} of {progress.total} lines seen
+              You play {o.side === 'white' ? 'White' : 'Black'} · {progress.seen} of {progress.total} lines
+              seen
             </div>
           </div>
           <label className="mt-1 flex items-center gap-2 text-xs text-muted">
             Engine
-            <Toggle label="Show engine in lesson" checked={settings.learnEngine} onChange={(v) => settings.set('learnEngine', v)} />
+            <Toggle
+              label="Show engine in lesson"
+              checked={settings.learnEngine}
+              onChange={(v) => settings.set('learnEngine', v)}
+            />
           </label>
         </div>
-        <Button size="sm" variant="primary" className="mt-3 w-full" onClick={startPractice} data-testid="practice-line">
+        <Button
+          size="sm"
+          variant="primary"
+          className="mt-3 w-full"
+          onClick={startPractice}
+          data-testid="practice-line"
+        >
           <Target size={14} /> Practice this line
         </Button>
       </div>
@@ -157,7 +222,11 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
             data-testid="practice-result"
             className={`mx-4 mt-3 flex items-start gap-2 rounded-card p-3 text-sm ${practiced.grade >= 4 ? 'bg-accent/15 text-accent' : 'bg-warn/15 text-warn'}`}
           >
-            {practiced.grade >= 4 ? <CheckCircle2 size={18} className="mt-0.5 shrink-0" /> : <XCircle size={18} className="mt-0.5 shrink-0" />}
+            {practiced.grade >= 4 ? (
+              <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
+            ) : (
+              <XCircle size={18} className="mt-0.5 shrink-0" />
+            )}
             <span>
               {practiced.grade === 5
                 ? 'You played the whole line from memory with no mistakes.'
@@ -182,7 +251,9 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
               <VideoList openingId={o.id} openingName={o.name} max={2} />
             </div>
             <p className="text-muted">
-              Step through the main line with <kbd className="rounded bg-raise px-1">→</kbd>. At every move you will see why it is played. When it is the opponent&apos;s turn you will see their likely replies.
+              Step through the main line with <kbd className="rounded bg-raise px-1">→</kbd>. At every move
+              you will see why it is played. When it is the opponent&apos;s turn you will see their likely
+              replies.
             </p>
           </section>
         ) : (
@@ -192,7 +263,11 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
                 {Math.ceil(node.ply / 2)}
                 {node.ply % 2 === 1 ? '.' : '...'} <MoveText san={node.san} color={whoMoved(node.ply)} />
               </span>
-              {node.avoid && <span className="rounded bg-danger/20 px-1 font-sans font-bold text-danger-text">not recommended</span>}
+              {node.avoid && (
+                <span className="rounded bg-danger/20 px-1 font-sans font-bold text-danger-text">
+                  not recommended
+                </span>
+              )}
               {kinds.map((k) => (
                 <Chip key={k.id} title={k.help}>
                   {k.label}
@@ -201,7 +276,10 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
             </div>
             <p className="leading-relaxed">{node.comment}</p>
             {node.plan && (
-              <p className="mt-2 flex gap-2 rounded-control bg-accent/10 p-2 leading-relaxed" data-testid="plan">
+              <p
+                className="mt-2 flex gap-2 rounded-control bg-accent/10 p-2 leading-relaxed"
+                data-testid="plan"
+              >
                 <Lightbulb size={16} className="mt-0.5 shrink-0 text-accent" />
                 <span>
                   <span className="font-bold text-accent">What to do: </span>
@@ -213,7 +291,11 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
         )}
 
         {trap && (
-          <div className="mx-4 mb-3 flex items-center gap-3 rounded-card border border-warn/50 bg-warn/10 p-3 text-sm" role="note" data-testid="trap-alert">
+          <div
+            className="mx-4 mb-3 flex items-center gap-3 rounded-card border border-warn/50 bg-warn/10 p-3 text-sm"
+            role="note"
+            data-testid="trap-alert"
+          >
             <Zap className="shrink-0 text-warn" size={20} />
             <div className="min-w-0 flex-1">
               <div className="font-bold text-warn">Trap alert: {trap.name}</div>
@@ -228,7 +310,9 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
         {step?.mover === 'opponent' && (
           <TheirOptions options={step.options} onPick={(n) => setPath([...path, n.san])} />
         )}
-        {step?.mover === 'user' && <YourMove options={step.options} onPick={(n) => setPath([...path, n.san])} fen={node.fen} />}
+        {step?.mover === 'user' && (
+          <YourMove options={step.options} onPick={(n) => setPath([...path, n.san])} fen={node.fen} />
+        )}
 
         <MoveGuide
           key={node.fen}
@@ -307,7 +391,14 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
       />
     );
 
-  const evalResult = analysis.terminal?.kind === 'checkmate' ? (analysis.terminal.winner === 'white' ? '1-0' : '0-1') : analysis.terminal ? '½-½' : undefined;
+  const evalResult =
+    analysis.terminal?.kind === 'checkmate'
+      ? analysis.terminal.winner === 'white'
+        ? '1-0'
+        : '0-1'
+      : analysis.terminal
+        ? '½-½'
+        : undefined;
 
   return (
     <>
@@ -326,7 +417,23 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
             evalResult={evalResult}
           />
         }
-        panel={panel}
+        panel={
+          <PanelTabs
+            mainLabel="Lesson"
+            main={panel}
+            analysis={
+              <AnalysisTab
+                fen={fen}
+                last={analysisLast}
+                ply={ply}
+                named
+                orientation={o.side}
+                onHover={setAnalysisHover}
+                repliesTitle="What players choose here"
+              />
+            }
+          />
+        }
       />
       {showTrap && <TrapPlayer trap={showTrap} open onClose={() => setShowTrap(null)} />}
     </>
@@ -336,7 +443,12 @@ function Lesson({ o, traps }: { o: Opening; traps: Trap[] }) {
 export function LessonPage() {
   const { id = '' } = useParams();
   const { data, error } = useRepertoire();
-  if (error) return <p role="alert" className="p-8 text-danger-text">Could not load the repertoire: {error}</p>;
+  if (error)
+    return (
+      <p role="alert" className="p-8 text-danger-text">
+        Could not load the repertoire: {error}
+      </p>
+    );
   if (!data)
     return (
       <div className="mx-auto grid max-w-[1400px] gap-4 p-4 desk:grid-cols-[1fr_400px]" aria-busy="true">
@@ -350,7 +462,11 @@ export function LessonPage() {
       <div className="mx-auto max-w-xl p-8">
         <div className="rounded-card bg-panel shadow-card">
           <EmptyState icon={SearchX} title="Lesson not found">
-            There is no opening called “{id}”. <Link to="/learn" className="text-accent underline">Pick a lesson</Link>.
+            There is no opening called “{id}”.{' '}
+            <Link to="/learn" className="text-accent underline">
+              Pick a lesson
+            </Link>
+            .
           </EmptyState>
         </div>
       </div>

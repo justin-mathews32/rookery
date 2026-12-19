@@ -26,6 +26,8 @@ import { CLASSIFICATION_LABEL, CLASSIFICATION_ORDER, buildReview, type GameRevie
 import { winPercent } from '@/lib/review/winProbability';
 import { createGameStore } from '@/stores/gameStore';
 import { toast } from '@/stores/toastStore';
+import { AnalysisTab } from '@/components/analysis/AnalysisTab';
+import { useSettings } from '@/stores/settingsStore';
 import { ClassBadge, badgeSvg } from './ClassBadge';
 import { EvalGraph } from './EvalGraph';
 
@@ -46,6 +48,8 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
   const [cacheChecked, setCacheChecked] = useState(false);
   const job = useRef<ReviewJob>({ canceled: false });
   const [showBest, setShowBest] = useState(false);
+  const analyzeArrows = useSettings((s) => s.analyzeArrows);
+  const [hoverUci, setHoverUci] = useState<string | null>(null);
   const [retry, setRetry] = useState<{ ply: number; message: string | null } | null>(null);
   const autoStarted = useRef(false);
 
@@ -61,7 +65,10 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
   const build = useCallback(
     async (positions: GameReview['positions'], d: number) => {
       const cat = await loadCatalog().catch(() => null);
-      const book = cat && parsed.startFen.startsWith('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w') ? new Set(cat.byEpd.keys()) : null;
+      const book =
+        cat && parsed.startFen.startsWith('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w')
+          ? new Set(cat.byEpd.keys())
+          : null;
       setReview(buildReview({ moves: parsed.moves, positions, bookEpds: book, depth: d }));
     },
     [parsed],
@@ -87,7 +94,12 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
   const start = useCallback(async () => {
     job.current = { canceled: false };
     setProgress({ done: 0, total: fensOf.length });
-    const positions = await analyzePositions(fensOf, depth, (done, total) => setProgress({ done, total }), job.current);
+    const positions = await analyzePositions(
+      fensOf,
+      depth,
+      (done, total) => setProgress({ done, total }),
+      job.current,
+    );
     setProgress(null);
     if (!positions) return;
     if (game.id !== undefined) await saveReview({ gameId: game.id, depth, positions, createdAt: Date.now() });
@@ -96,7 +108,13 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
   }, [fensOf, depth, game.id, build]);
 
   useEffect(() => {
-    if (cacheChecked && !review && params.get('auto') === '1' && !autoStarted.current && parsed.moves.length >= 2) {
+    if (
+      cacheChecked &&
+      !review &&
+      params.get('auto') === '1' &&
+      !autoStarted.current &&
+      parsed.moves.length >= 2
+    ) {
       autoStarted.current = true;
       void start();
     }
@@ -104,10 +122,22 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
 
   const actions = useMemo(
     () => ({
-      back: () => { setShowBest(false); store.getState().step(-1); },
-      forward: () => { setShowBest(false); store.getState().step(1); },
-      start: () => { setShowBest(false); store.getState().toStart(); },
-      end: () => { setShowBest(false); store.getState().toEnd(); },
+      back: () => {
+        setShowBest(false);
+        store.getState().step(-1);
+      },
+      forward: () => {
+        setShowBest(false);
+        store.getState().step(1);
+      },
+      start: () => {
+        setShowBest(false);
+        store.getState().toStart();
+      },
+      end: () => {
+        setShowBest(false);
+        store.getState().toEnd();
+      },
       flip: () => store.getState().flip(),
     }),
     [store],
@@ -132,10 +162,19 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
   const shapes = useMemo<DrawShape[]>(() => {
     const out: DrawShape[] = [];
     if (retry) return out;
-    if (move && rec) out.push({ orig: rec.to as Key, customSvg: { html: badgeSvg(move.classification), center: 'orig' } });
-    if (showBest && move?.bestUci) out.push({ orig: move.bestUci.slice(0, 2) as Key, dest: move.bestUci.slice(2, 4) as Key, brush: 'blue' });
+    if (move && rec)
+      out.push({ orig: rec.to as Key, customSvg: { html: badgeSvg(move.classification), center: 'orig' } });
+    // The best move is drawn when you press "Show best move", or when engine arrows are switched on.
+    if ((showBest || analyzeArrows) && move?.bestUci)
+      out.push({
+        orig: move.bestUci.slice(0, 2) as Key,
+        dest: move.bestUci.slice(2, 4) as Key,
+        brush: 'blue',
+      });
+    if (analyzeArrows && hoverUci)
+      out.push({ orig: hoverUci.slice(0, 2) as Key, dest: hoverUci.slice(2, 4) as Key, brush: 'green' });
     return out;
-  }, [move, rec, showBest, retry]);
+  }, [move, rec, showBest, retry, analyzeArrows, hoverUci]);
 
   const startRetry = () => {
     if (!move || !rec) return;
@@ -172,13 +211,20 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
 
   const you = game.userSide;
   const opponentName = BOT_LEVELS.find((l) => l.id === game.botLevel)?.name ?? 'Opponent';
-  const names = { white: you === 'white' ? 'You' : opponentName, black: you === 'black' ? 'You' : opponentName };
+  const names = {
+    white: you === 'white' ? 'You' : opponentName,
+    black: you === 'black' ? 'You' : opponentName,
+  };
 
   const summary = review && (
     <div className="p-4 text-sm" data-testid="review-summary">
       <div className="mb-4 grid grid-cols-2 gap-3">
         {(['white', 'black'] as const).map((side) => (
-          <div key={side} className="rounded-card bg-panel-2 p-3 text-center" data-testid={`accuracy-${side}`}>
+          <div
+            key={side}
+            className="rounded-card bg-panel-2 p-3 text-center"
+            data-testid={`accuracy-${side}`}
+          >
             <div className="text-xs text-muted">{names[side]}</div>
             <div className="text-3xl font-extrabold tabular-nums">
               {review.accuracy[side] === null ? '–' : review.accuracy[side]!.toFixed(1)}
@@ -203,8 +249,12 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
               <td className="flex items-center gap-2 py-1.5">
                 <ClassBadge c={c} size={18} /> {CLASSIFICATION_LABEL[c]}
               </td>
-              <td className="text-right tabular-nums" data-testid={`count-white-${c}`}>{review.counts.white[c]}</td>
-              <td className="text-right tabular-nums" data-testid={`count-black-${c}`}>{review.counts.black[c]}</td>
+              <td className="text-right tabular-nums" data-testid={`count-white-${c}`}>
+                {review.counts.white[c]}
+              </td>
+              <td className="text-right tabular-nums" data-testid={`count-black-${c}`}>
+                {review.counts.black[c]}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -218,11 +268,19 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
               const r = parsed.moves[p - 1]!;
               return (
                 <li key={p}>
-                  <button onClick={() => goTo(p)} className="flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left hover:bg-raise">
+                  <button
+                    onClick={() => goTo(p)}
+                    className="flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left hover:bg-raise"
+                  >
                     <ClassBadge c={m.classification} size={18} />
-                    <span className="font-mono text-xs text-muted">{Math.ceil(p / 2)}{p % 2 ? '.' : '...'}</span>
+                    <span className="font-mono text-xs text-muted">
+                      {Math.ceil(p / 2)}
+                      {p % 2 ? '.' : '...'}
+                    </span>
                     <span className="font-semibold">{r.san}</span>
-                    <span className="ml-auto text-xs text-muted">{CLASSIFICATION_LABEL[m.classification]}</span>
+                    <span className="ml-auto text-xs text-muted">
+                      {CLASSIFICATION_LABEL[m.classification]}
+                    </span>
                   </button>
                 </li>
               );
@@ -237,18 +295,26 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
     <div>
       <div className="mx-3 my-3 rounded-card bg-panel-2 p-3 text-sm" data-testid="move-info">
         {!move || !rec ? (
-          <p className="text-muted">Step through the game with ▶ or the arrow keys. Every move is graded here.</p>
+          <p className="text-muted">
+            Step through the game with ▶ or the arrow keys. Every move is graded here.
+          </p>
         ) : (
           <>
             <div className="mb-1 flex items-center gap-2 font-bold">
               <ClassBadge c={move.classification} />
               <span className="font-mono">{rec.san}</span>
-              <span className="font-normal text-muted">is {/^[aeiou]/i.test(CLASSIFICATION_LABEL[move.classification]) ? 'an' : 'a'} {CLASSIFICATION_LABEL[move.classification].toLowerCase()}</span>
-              <span className="ml-auto font-mono text-xs text-muted" data-testid="pos-eval">{evalText(posLine)}</span>
+              <span className="font-normal text-muted">
+                is {/^[aeiou]/i.test(CLASSIFICATION_LABEL[move.classification]) ? 'an' : 'a'}{' '}
+                {CLASSIFICATION_LABEL[move.classification].toLowerCase()}
+              </span>
+              <span className="ml-auto font-mono text-xs text-muted" data-testid="pos-eval">
+                {evalText(posLine)}
+              </span>
             </div>
             {BAD.has(move.classification) && bestSan(move) && (
               <p className="text-muted">
-                The best move was <b className="font-mono text-ink">{bestSan(move)}</b>. You lost about {move.drop.toFixed(0)}% win chance.
+                The best move was <b className="font-mono text-ink">{bestSan(move)}</b>. You lost about{' '}
+                {move.drop.toFixed(0)}% win chance.
               </p>
             )}
             <div className="mt-2 flex flex-wrap gap-2">
@@ -302,7 +368,8 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
     <div className="p-5" data-testid="analyze-panel">
       <h2 className="mb-1 text-lg font-bold">Analyze this game</h2>
       <p className="mb-4 text-sm text-muted">
-        Stockfish checks every move, then grades each one and works out accuracy for both sides. {parsed.moves.length} moves.
+        Stockfish checks every move, then grades each one and works out accuracy for both sides.{' '}
+        {parsed.moves.length} moves.
       </p>
       {parsed.moves.length < 2 ? (
         <p className="text-sm text-warn">This game is too short to review.</p>
@@ -316,7 +383,10 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
             className="mb-2 h-3 overflow-hidden rounded-full bg-raise"
             data-testid="review-progress"
           >
-            <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
+            <div
+              className="h-full rounded-full bg-accent transition-[width]"
+              style={{ width: `${(progress.done / progress.total) * 100}%` }}
+            />
           </div>
           <p className="mb-3 flex items-center gap-2 text-sm text-muted">
             <Loader2 size={14} className="animate-spin" /> Position {progress.done} of {progress.total}
@@ -327,8 +397,15 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
         <>
           <div className="mb-4">
             <div className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">Depth</div>
-            <Segmented label="Analysis depth" value={depth} onChange={setDepth} options={[12, 14, 16, 18].map((d) => ({ value: d, label: String(d) }))} />
-            <p className="mt-1 text-xs text-muted">Deeper is more accurate but slower. 16 is a good balance.</p>
+            <Segmented
+              label="Analysis depth"
+              value={depth}
+              onChange={setDepth}
+              options={[12, 14, 16, 18].map((d) => ({ value: d, label: String(d) }))}
+            />
+            <p className="mt-1 text-xs text-muted">
+              Deeper is more accurate but slower. 16 is a good balance.
+            </p>
           </div>
           <Button variant="primary" size="lg" onClick={() => void start()}>
             Analyze game
@@ -359,7 +436,11 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
       panel={
         <>
           <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-            <Link to="/review" aria-label="Back to games" className="rounded p-1 text-muted hover:bg-raise hover:text-ink">
+            <Link
+              to="/review"
+              aria-label="Back to games"
+              className="rounded p-1 text-muted hover:bg-raise hover:text-ink"
+            >
               <ArrowLeft size={18} />
             </Link>
             <div className="min-w-0">
@@ -374,10 +455,31 @@ function Loaded({ game, parsed }: { game: SavedGame; parsed: ParsedPgn }) {
               tabs={[
                 { id: 'summary', label: 'Summary', content: summary },
                 { id: 'moves', label: 'Moves', content: movesTab },
+                {
+                  id: 'insights',
+                  label: 'Analysis',
+                  content: (
+                    <AnalysisTab
+                      scroll={false}
+                      fen={fensOf[ply] ?? parsed.startFen}
+                      last={
+                        rec
+                          ? { fenBefore: rec.fenBefore, san: rec.san, uci: rec.uci, color: rec.color }
+                          : null
+                      }
+                      ply={ply}
+                      orientation={store.getState().orientation}
+                      arrowsToggle
+                      onHover={setHoverUci}
+                    />
+                  ),
+                },
               ]}
             />
           ) : (
-            <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">{cacheChecked ? analyze : <Skeleton className="m-4 h-40" />}</div>
+            <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
+              {cacheChecked ? analyze : <Skeleton className="m-4 h-40" />}
+            </div>
           )}
           <ControlsBar
             canBack={ply > 0}
@@ -421,7 +523,11 @@ export function ReviewPage() {
       <div className="mx-auto max-w-xl p-8">
         <div className="rounded-card bg-panel shadow-card">
           <EmptyState icon={SearchX} title="Game not found">
-            That game is not in your history. <Link to="/review" className="text-accent underline">Choose a game to review</Link>.
+            That game is not in your history.{' '}
+            <Link to="/review" className="text-accent underline">
+              Choose a game to review
+            </Link>
+            .
           </EmptyState>
         </div>
       </div>

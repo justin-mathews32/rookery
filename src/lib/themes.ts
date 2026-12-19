@@ -2,7 +2,21 @@ import type { LookId } from './look';
 
 /** 'auto' follows the look; the others are fixed colors. */
 export type BoardThemeId = 'auto' | 'green' | 'brown' | 'blue' | 'gray';
-export type PieceSetId = 'cburnett' | 'merida' | 'chessnut' | 'rhosgfx';
+export type PieceSetId =
+  | 'cburnett'
+  | 'merida'
+  | 'chessnut'
+  | 'rhosgfx'
+  | 'letter'
+  | 'pirouetti'
+  | 'pixel'
+  | 'shapes'
+  | 'fantasy'
+  | 'spatial'
+  | 'celtic'
+  | 'kiwen-suwi'
+  | 'mpchess'
+  | 'firi';
 
 export interface BoardTheme {
   id: Exclude<BoardThemeId, 'auto'>;
@@ -15,14 +29,46 @@ export interface BoardTheme {
 }
 
 export const BOARD_THEMES: readonly BoardTheme[] = [
-  { id: 'green', label: 'Green', light: '#eeeed2', dark: '#769656', coordOnLight: '#4f6b36', coordOnDark: '#f4f4dc' },
-  { id: 'brown', label: 'Brown', light: '#f0d9b5', dark: '#b58863', coordOnLight: '#7a5233', coordOnDark: '#fbeed6' },
-  { id: 'blue', label: 'Blue', light: '#e4e9ec', dark: '#8ca2ad', coordOnLight: '#53707f', coordOnDark: '#f3f6f8' },
-  { id: 'gray', label: 'Gray', light: '#e2e2e2', dark: '#8a8a8a', coordOnLight: '#5e5e5e', coordOnDark: '#f5f5f5' },
+  {
+    id: 'green',
+    label: 'Green',
+    light: '#eeeed2',
+    dark: '#769656',
+    coordOnLight: '#4f6b36',
+    coordOnDark: '#f4f4dc',
+  },
+  {
+    id: 'brown',
+    label: 'Brown',
+    light: '#f0d9b5',
+    dark: '#b58863',
+    coordOnLight: '#7a5233',
+    coordOnDark: '#fbeed6',
+  },
+  {
+    id: 'blue',
+    label: 'Blue',
+    light: '#e4e9ec',
+    dark: '#8ca2ad',
+    coordOnLight: '#53707f',
+    coordOnDark: '#f3f6f8',
+  },
+  {
+    id: 'gray',
+    label: 'Gray',
+    light: '#e2e2e2',
+    dark: '#8a8a8a',
+    coordOnLight: '#5e5e5e',
+    coordOnDark: '#f5f5f5',
+  },
 ];
 
 /** The board each look suggests when the board theme is "Match the look". */
-export const LOOK_BOARD: Record<LookId, Exclude<BoardThemeId, 'auto'>> = { midnight: 'green', paper: 'brown', minimal: 'blue' };
+export const LOOK_BOARD: Record<LookId, Exclude<BoardThemeId, 'auto'>> = {
+  midnight: 'green',
+  paper: 'brown',
+  minimal: 'blue',
+};
 
 export function resolveBoardTheme(id: BoardThemeId, look: LookId): BoardTheme {
   return getBoardTheme(id === 'auto' ? LOOK_BOARD[look] : id);
@@ -33,6 +79,16 @@ export const PIECE_SETS: readonly { id: PieceSetId; label: string; credit: strin
   { id: 'merida', label: 'Merida', credit: 'Armando Hernandez Marroquin, GPLv2+' },
   { id: 'chessnut', label: 'Chessnut', credit: 'Alexis Luengas, Apache 2.0' },
   { id: 'rhosgfx', label: 'Flat', credit: 'RhosGFX, CC0' },
+  { id: 'mpchess', label: 'MP Chess', credit: 'Maxime Chupin, GPLv3+' },
+  { id: 'firi', label: 'Firi', credit: 'James Faure, CC BY 4.0' },
+  { id: 'kiwen-suwi', label: 'Kiwen Suwi', credit: 'neverRare, CC BY 4.0' },
+  { id: 'pirouetti', label: 'Pirouetti', credit: 'pirouetti, AGPLv3+' },
+  { id: 'letter', label: 'Letters', credit: 'usolando, AGPLv3+' },
+  { id: 'shapes', label: 'Shapes', credit: 'flugsio, CC BY-SA 4.0' },
+  { id: 'fantasy', label: 'Fantasy', credit: 'Maurizio Monge, MIT' },
+  { id: 'spatial', label: 'Spatial', credit: 'Maurizio Monge, MIT' },
+  { id: 'celtic', label: 'Celtic', credit: 'Maurizio Monge, MIT' },
+  { id: 'pixel', label: 'Pixel', credit: 'therealqtpi, AGPLv3+' },
 ];
 
 export function getBoardTheme(id: string): BoardTheme {

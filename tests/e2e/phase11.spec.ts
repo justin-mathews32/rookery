@@ -178,10 +178,12 @@ test.describe('home screen', () => {
     await page.goto('/');
     await expect(page.getByText('Welcome back')).toBeVisible();
     await expect(page.getByTestId('continue-lesson')).toContainText('Scotch Game');
-    await expect(page.getByTestId('review-due')).toBeVisible();
     await expect(page.getByTestId('home-streak')).toContainText('day streak');
     await page.screenshot({ path: shotPath(11, 'home-returning-desktop') });
-    await page.getByTestId('review-due').click();
+    // what is due today is at the top of Drill
+    await page.getByRole('navigation', { name: 'Main' }).first().getByRole('link', { name: /Drill/ }).click();
+    await expect(page.getByTestId('card-due')).toBeVisible();
+    await page.getByRole('button', { name: 'Start due drill' }).click();
     await expect(page.getByTestId('drill-progress')).toContainText('Line 1 of');
   });
 });

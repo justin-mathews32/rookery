@@ -1,13 +1,23 @@
 import type { DrawShape } from '@lichess-org/chessground/draw';
 import type { Key } from '@lichess-org/chessground/types';
 import type { PieceSymbol, Square } from 'chess.js';
-import { CheckCircle2, ChevronRight, Flag, Lightbulb, RotateCcw, Undo2, ArrowDownUp, XCircle } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronRight,
+  Flag,
+  Lightbulb,
+  RotateCcw,
+  Undo2,
+  ArrowDownUp,
+  XCircle,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playSound } from '@/audio/sounds';
 import { BoardColumn } from '@/components/board/BoardColumn';
 import { MoveList } from '@/components/board/MoveList';
 import { WhyMove } from '@/components/board/WhyMove';
 import { useStore } from 'zustand';
+import { AnalysisTab, PanelTabs } from '@/components/analysis/AnalysisTab';
 import { Workspace } from '@/components/layout/Workspace';
 import { Button } from '@/components/ui/Button';
 import type { TreeNode } from '@/data/types';
@@ -15,13 +25,24 @@ import { savedCardId, savedToTree } from '@/lib/explore/saved';
 import { gradeCard, recordMistake } from '@/db/srsRepo';
 import { recordActivity } from '@/db/progressRepo';
 import {
-  chainTree, giveUp, hintDetail, MAX_HINT_LEVEL, playOpponentMove, playUserMove, runGrade, sanFromMove, sanToSquares, startRun, takeBack, takeHint,
+  chainTree,
+  giveUp,
+  hintDetail,
+  MAX_HINT_LEVEL,
+  playOpponentMove,
+  playUserMove,
+  runGrade,
+  sanFromMove,
+  sanToSquares,
+  startRun,
+  takeBack,
+  takeHint,
   type DrillRunState,
 } from '@/lib/drill/run';
 import { lineId } from '@/lib/drill/queue';
 import { seededRng } from '@/lib/repertoire/tree';
 import { isMastered, type Grade } from '@/lib/srs/scheduler';
-import { createGameStore, viewedFen } from '@/stores/gameStore';
+import { createGameStore, fenAtPly, viewedFen } from '@/stores/gameStore';
 import type { DrillItem } from './items';
 
 export interface ItemResult {
@@ -54,10 +75,21 @@ function itemOpeningId(item: DrillItem): string {
   return item.q.opening.id;
 }
 
-function rootFor(item: DrillItem): { root: TreeNode; side: 'white' | 'black'; opts: Parameters<typeof startRun>[2] } {
-  if (item.kind === 'line') return { root: item.opening.tree, side: item.opening.side, opts: { forced: item.forced } };
-  if (item.kind === 'saved') return { root: savedToTree(item.saved), side: item.saved.side, opts: { oneMove: true } };
-  if (item.kind === 'position') return { root: item.q.opening.tree, side: item.q.opening.side, opts: { from: item.q.path, oneMove: true } };
+function rootFor(item: DrillItem): {
+  root: TreeNode;
+  side: 'white' | 'black';
+  opts: Parameters<typeof startRun>[2];
+} {
+  if (item.kind === 'line')
+    return { root: item.opening.tree, side: item.opening.side, opts: { forced: item.forced } };
+  if (item.kind === 'saved')
+    return { root: savedToTree(item.saved), side: item.saved.side, opts: { oneMove: true } };
+  if (item.kind === 'position')
+    return {
+      root: item.q.opening.tree,
+      side: item.q.opening.side,
+      opts: { from: item.q.path, oneMove: true },
+    };
   const sans = item.trap.moves.split(' ');
   const root = chainTree(sans, (san, i) =>
     i === item.trap.baitPly
@@ -67,7 +99,17 @@ function rootFor(item: DrillItem): { root: TreeNode; side: 'white' | 'black'; op
   return { root, side: item.trap.springer, opts: {} };
 }
 
-function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, onRestart }: {
+function Item({
+  item,
+  idx,
+  total,
+  title,
+  doneCount,
+  onResult,
+  onNext,
+  onExit,
+  onRestart,
+}: {
   item: DrillItem;
   idx: number;
   total: number;
@@ -96,6 +138,7 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
   const [flash, setFlash] = useState<'good' | null>(null);
   const [fx, setFx] = useState<{ kind: 'good' | 'bad'; id: number } | null>(null);
   const [itemStartedAt] = useState(() => Date.now());
+  const [analysisHover, setAnalysisHover] = useState<string | null>(null);
   const saved = useRef(false);
 
   const set = useCallback((r: DrillRunState) => {
@@ -106,7 +149,10 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
   const applySan = useCallback(
     (san: string) => {
       const sq = sanToSquares(viewedFen(store.getState()), san);
-      if (sq) store.getState().makeMove(sq.from as Square, sq.to as Square, sq.promotion as PieceSymbol | undefined);
+      if (sq)
+        store
+          .getState()
+          .makeMove(sq.from as Square, sq.to as Square, sq.promotion as PieceSymbol | undefined);
     },
     [store],
   );
@@ -141,7 +187,12 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
       nextIntervalDays: null,
       mastered: false,
     };
-    const attempt = { mistakes: run.mistakes, moves: run.userMoves, firstTry: run.correctFirstTry, gaveUp: run.gaveUp };
+    const attempt = {
+      mistakes: run.mistakes,
+      moves: run.userMoves,
+      firstTry: run.correctFirstTry,
+      gaveUp: run.gaveUp,
+    };
     void (async () => {
       let final = base;
       if (item.kind === 'line') {
@@ -173,7 +224,13 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
         setFx({ kind: 'bad', id: Date.now() });
         if (next.pending && next.mistakes > cur.mistakes) {
           const oid = itemOpeningId(item);
-          if (item.kind !== 'saved') void recordMistake({ openingId: oid, ply: cur.node.ply + 1, wrong: san ?? '', correct: next.pending.correct.san });
+          if (item.kind !== 'saved')
+            void recordMistake({
+              openingId: oid,
+              ply: cur.node.ply + 1,
+              wrong: san ?? '',
+              correct: next.pending.correct.san,
+            });
         }
       } else {
         historyRef.current = [...historyRef.current, cur];
@@ -211,32 +268,66 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
     return m;
   }, [pending, hint]);
   const shapes = useMemo<DrawShape[]>(() => {
-    if (!pending) return [];
-    const sq = sanToSquares(run.node.fen, pending.correct.san);
-    return sq ? [{ orig: sq.from as Key, dest: sq.to as Key, brush: 'green' }] : [];
-  }, [pending, run.node.fen]);
+    const out: DrawShape[] = [];
+    if (pending) {
+      const sq = sanToSquares(run.node.fen, pending.correct.san);
+      if (sq) out.push({ orig: sq.from as Key, dest: sq.to as Key, brush: 'green' });
+    }
+    // A move previewed from the Analysis tab.
+    if (analysisHover)
+      out.push({
+        orig: analysisHover.slice(0, 2) as Key,
+        dest: analysisHover.slice(2, 4) as Key,
+        brush: 'green',
+      });
+    return out;
+  }, [pending, run.node.fen, analysisHover]);
 
   const side = run.side;
   const lastItem = idx + 1 >= total;
   const game = useStore(store);
   const you = side === 'white' ? 'white' : 'black';
+  const lastPlayed = game.ply > 0 ? game.moves[game.ply - 1] : undefined;
+  const analysisLast = useMemo(
+    () =>
+      lastPlayed
+        ? {
+            fenBefore: fenAtPly(game.startFen, game.moves, game.ply - 1),
+            san: lastPlayed.san,
+            uci: lastPlayed.uci,
+            color: lastPlayed.color,
+          }
+        : null,
+    [lastPlayed, game.startFen, game.moves, game.ply],
+  );
 
   const panel = (
     <>
       <div className="border-b border-line px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <h1 className="truncate text-lg font-extrabold">{title}</h1>
-          <button onClick={onExit} className="rounded px-2 py-1 text-xs text-muted hover:bg-raise hover:text-ink">
+          <button
+            onClick={onExit}
+            className="rounded px-2 py-1 text-xs text-muted hover:bg-raise hover:text-ink"
+          >
             End session
           </button>
         </div>
         <div className="mt-1 flex items-center gap-2 text-xs text-muted" data-testid="drill-progress">
           <span>
-            {item.kind === 'trap' ? 'Trap' : item.kind === 'position' || item.kind === 'saved' ? 'Position' : 'Line'} {idx + 1} of {total}
+            {item.kind === 'trap'
+              ? 'Trap'
+              : item.kind === 'position' || item.kind === 'saved'
+                ? 'Position'
+                : 'Line'}{' '}
+            {idx + 1} of {total}
           </span>
           <span className="flex flex-1 gap-1" aria-hidden="true">
             {Array.from({ length: total }, (_, i) => (
-              <span key={i} className={`h-1.5 flex-1 rounded-full ${i < doneCount ? 'bg-accent' : i === idx ? 'bg-ink/60' : 'bg-line'}`} />
+              <span
+                key={i}
+                className={`h-1.5 flex-1 rounded-full ${i < doneCount ? 'bg-accent' : i === idx ? 'bg-ink/60' : 'bg-line'}`}
+              />
             ))}
           </span>
         </div>
@@ -259,28 +350,35 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
               {pending ? (
                 <>
                   {pending.wrong === '' ? (
-                  <span className="flex gap-2">
-                    <Lightbulb size={18} className="shrink-0 text-warn" />
-                    <span>
-                      Hint: play <b className="font-mono">{pending.correct.san}</b>. The arrow shows it. Hints lower your score for this line.
+                    <span className="flex gap-2">
+                      <Lightbulb size={18} className="shrink-0 text-warn" />
+                      <span>
+                        Hint: play <b className="font-mono">{pending.correct.san}</b>. The arrow shows it.
+                        Hints lower your score for this line.
+                      </span>
                     </span>
-                  </span>
-                ) : (
-                  <span className="flex gap-2">
-                    <XCircle size={18} className="shrink-0 text-danger-text" />
-                    <span>
-                      {pending.alsoGood ? (
-                        <>
-                          <b className="font-mono">{pending.wrong}</b> is also a good move, but this card is about a different line.{' '}
-                        </>
-                      ) : (
-                        <>
-                          <b className="font-mono">{pending.wrong}</b> {item.kind === 'saved' ? 'is not one of the moves Stockfish recommends here.' : 'is not the book move.'}{' '}
-                        </>
-                      )}
-                      <b className="font-mono">{pending.correct.san}</b> {item.kind === 'saved' ? 'is a move Stockfish recommends.' : 'is the book move.'} Play it to continue.
+                  ) : (
+                    <span className="flex gap-2">
+                      <XCircle size={18} className="shrink-0 text-danger-text" />
+                      <span>
+                        {pending.alsoGood ? (
+                          <>
+                            <b className="font-mono">{pending.wrong}</b> is also a good move, but this card is
+                            about a different line.{' '}
+                          </>
+                        ) : (
+                          <>
+                            <b className="font-mono">{pending.wrong}</b>{' '}
+                            {item.kind === 'saved'
+                              ? 'is not one of the moves Stockfish recommends here.'
+                              : 'is not the book move.'}{' '}
+                          </>
+                        )}
+                        <b className="font-mono">{pending.correct.san}</b>{' '}
+                        {item.kind === 'saved' ? 'is a move Stockfish recommends.' : 'is the book move.'} Play
+                        it to continue.
+                      </span>
                     </span>
-                  </span>
                   )}
                   <WhyMove fen={run.node.fen} node={pending.correct} className="mt-3" />
                 </>
@@ -319,9 +417,17 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
                 onClick={() => set(takeHint(runRef.current))}
                 title="Each press gives more help: the piece, then the square, then the full move. More help lowers your score for the line."
               >
-                <Lightbulb size={14} /> Hint{run.hintLevel > 0 && run.hintLevel < MAX_HINT_LEVEL ? ` (${run.hintLevel}/${MAX_HINT_LEVEL})` : ''}
+                <Lightbulb size={14} /> Hint
+                {run.hintLevel > 0 && run.hintLevel < MAX_HINT_LEVEL
+                  ? ` (${run.hintLevel}/${MAX_HINT_LEVEL})`
+                  : ''}
               </Button>
-              <Button size="sm" variant="ghost" disabled={run.status === 'done'} onClick={() => set(giveUp(runRef.current))}>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={run.status === 'done'}
+                onClick={() => set(giveUp(runRef.current))}
+              >
                 <Flag size={14} /> Give up
               </Button>
             </div>
@@ -338,7 +444,12 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
               <Button size="sm" variant="ghost" onClick={onRestart} title="Start this line again from move 1">
                 <RotateCcw size={14} /> Restart
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => store.getState().flip()} title="Turn the board around">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => store.getState().flip()}
+                title="Turn the board around"
+              >
                 <ArrowDownUp size={14} /> Flip
               </Button>
             </div>
@@ -346,20 +457,35 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
         )}
 
         {result && (
-          <div data-testid="item-result" className="rounded-card border border-accent/40 bg-panel-2 p-4 text-sm">
+          <div
+            data-testid="item-result"
+            className="rounded-card border border-accent/40 bg-panel-2 p-4 text-sm"
+          >
             <div className="mb-2 flex items-center gap-2 text-base font-bold">
-              {result.grade >= 4 ? <CheckCircle2 className="text-accent" size={20} /> : <XCircle className="text-warn" size={20} />}
-              {result.grade === 5 ? 'Perfect!' : result.grade >= 3 ? 'Good, keep practicing' : 'Needs more practice'}
+              {result.grade >= 4 ? (
+                <CheckCircle2 className="text-accent" size={20} />
+              ) : (
+                <XCircle className="text-warn" size={20} />
+              )}
+              {result.grade === 5
+                ? 'Perfect!'
+                : result.grade >= 3
+                  ? 'Good, keep practicing'
+                  : 'Needs more practice'}
             </div>
             <p className="mb-2 text-muted">
-              {result.kind === 'position' || result.kind === 'saved' ? 'Position' : 'Line'}: <span className="font-mono">{result.line || '—'}</span>
+              {result.kind === 'position' || result.kind === 'saved' ? 'Position' : 'Line'}:{' '}
+              <span className="font-mono">{result.line || '—'}</span>
             </p>
             <p>
-              {result.mistakes === 0 && result.hints === 0 ? 'No mistakes.' : `${result.mistakes} mistake${result.mistakes === 1 ? '' : 's'}${result.hints ? `, ${result.hints} hint` : ''}.`}
+              {result.mistakes === 0 && result.hints === 0
+                ? 'No mistakes.'
+                : `${result.mistakes} mistake${result.mistakes === 1 ? '' : 's'}${result.hints ? `, ${result.hints} hint` : ''}.`}
               {result.nextIntervalDays !== null && (
                 <span className="text-muted">
                   {' '}
-                  You will see it again in {result.nextIntervalDays} day{result.nextIntervalDays === 1 ? '' : 's'}.
+                  You will see it again in {result.nextIntervalDays} day
+                  {result.nextIntervalDays === 1 ? '' : 's'}.
                 </span>
               )}
             </p>
@@ -370,10 +496,18 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
         )}
 
         <div className="sr-only" aria-live="polite">
-          {game.moves.length > 0 ? `${game.moves[game.moves.length - 1]!.color === 'w' ? 'White' : 'Black'} played ${game.moves[game.moves.length - 1]!.san}` : ''}
+          {game.moves.length > 0
+            ? `${game.moves[game.moves.length - 1]!.color === 'w' ? 'White' : 'Black'} played ${game.moves[game.moves.length - 1]!.san}`
+            : ''}
         </div>
         <div className="mt-4 rounded-card bg-panel-2">
-          <MoveList moves={game.moves} ply={game.ply} startFen={game.startFen} onSelect={() => undefined} readOnly />
+          <MoveList
+            moves={game.moves}
+            ply={game.ply}
+            startFen={game.startFen}
+            onSelect={() => undefined}
+            readOnly
+          />
         </div>
       </div>
     </>
@@ -394,13 +528,39 @@ function Item({ item, idx, total, title, doneCount, onResult, onNext, onExit, on
           fx={fx}
         />
       }
-      panel={panel}
+      panel={
+        <PanelTabs
+          mainLabel="Drill"
+          main={panel}
+          analysis={
+            <AnalysisTab
+              fen={viewedFen(game)}
+              last={analysisLast}
+              ply={game.ply}
+              named={item.kind !== 'saved'}
+              orientation={side}
+              onHover={setAnalysisHover}
+              repliesTitle="What players choose here"
+              recommendationHidden={
+                run.status === 'user' && !run.pending && !result
+                  ? 'Hidden while it is your move, so it does not give the answer away. It appears once you have answered, or when the line is finished.'
+                  : null
+              }
+            />
+          }
+        />
+      }
     />
   );
 }
 
-
-export function DrillSession({ title, type, items, onFinish, onExit }: {
+export function DrillSession({
+  title,
+  type,
+  items,
+  onFinish,
+  onExit,
+}: {
   title: string;
   type: string;
   items: DrillItem[];

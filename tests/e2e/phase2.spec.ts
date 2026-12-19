@@ -4,10 +4,10 @@ import { clickMove, shotPath } from './helpers';
 const bar = (page: import('@playwright/test').Page) => page.getByTestId('eval-bar');
 
 async function loadFen(page: import('@playwright/test').Page, fen: string) {
-  await page.getByRole('tab', { name: 'Position' }).click();
+  await page.getByRole('tab', { name: 'Load / save' }).click();
   await page.getByLabel('FEN to load').fill(fen);
   await page.getByRole('button', { name: 'Load FEN' }).click();
-  await page.getByRole('tab', { name: 'Analysis' }).click();
+  await page.getByRole('tab', { name: 'Engine' }).click();
 }
 
 test.describe('engine and analysis', () => {
@@ -28,13 +28,16 @@ test.describe('engine and analysis', () => {
     await loadFen(page, '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1');
     await expect(bar(page)).toHaveAttribute('aria-label', /mate in 1 for White/, { timeout: 20_000 });
     await expect(bar(page)).toContainText('M1');
+    // Engine arrows start hidden in Analyze; the switch turns the best-move arrow on.
+    await expect(page.locator('[data-mark=arrow]')).toHaveCount(0);
+    await page.getByRole('switch', { name: 'Show engine and hint arrows' }).click();
     await expect(page.locator('[data-mark=arrow]').first()).toBeAttached();
 
     await loadFen(page, '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1');
-    await page.getByRole('tab', { name: 'Position' }).click();
+    await page.getByRole('tab', { name: 'Load / save' }).click();
     await page.getByLabel('PGN to load').fill('1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7#');
     await page.getByRole('button', { name: 'Load PGN' }).click();
-    await page.getByRole('tab', { name: 'Analysis' }).click();
+    await page.getByRole('tab', { name: 'Engine' }).click();
     await expect(bar(page)).toContainText('1-0');
     await expect(page.getByText('Checkmate — white wins')).toBeVisible();
     await page.screenshot({ path: shotPath(2, 'checkmate-desktop') });
@@ -42,10 +45,10 @@ test.describe('engine and analysis', () => {
 
   test('scrubbing quickly settles on the right position without errors', async ({ page }) => {
     await page.goto('/#/analysis');
-    await page.getByRole('tab', { name: 'Position' }).click();
+    await page.getByRole('tab', { name: 'Load / save' }).click();
     await page.getByLabel('PGN to load').fill('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6');
     await page.getByRole('button', { name: 'Load PGN' }).click();
-    await page.getByRole('tab', { name: 'Analysis' }).click();
+    await page.getByRole('tab', { name: 'Engine' }).click();
     for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowLeft');
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowUp');
@@ -74,7 +77,7 @@ test.describe('engine and analysis', () => {
   test('position editor: clear shows a validation error; start position applies', async ({ page }) => {
     await page.goto('/#/analysis');
     await clickMove(page, 'e2', 'e4');
-    await page.getByRole('tab', { name: 'Position' }).click();
+    await page.getByRole('tab', { name: 'Load / save' }).click();
     await page.getByRole('button', { name: 'Set up position' }).click();
     const dialog = page.getByRole('dialog', { name: 'Set up position' });
     await expect(dialog).toBeVisible();
@@ -85,13 +88,13 @@ test.describe('engine and analysis', () => {
     await dialog.getByRole('button', { name: 'Start position' }).click();
     await dialog.getByRole('button', { name: 'Use position' }).click();
     await expect(dialog).toHaveCount(0);
-    await page.getByRole('tab', { name: 'Position' }).click();
+    await page.getByRole('tab', { name: 'Load / save' }).click();
     await expect(page.getByTestId('fen')).toContainText('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR');
   });
 
   test('invalid FEN and PGN are rejected with a message', async ({ page }) => {
     await page.goto('/#/analysis');
-    await page.getByRole('tab', { name: 'Position' }).click();
+    await page.getByRole('tab', { name: 'Load / save' }).click();
     await page.getByLabel('FEN to load').fill('not a fen');
     await page.getByRole('button', { name: 'Load FEN' }).click();
     await expect(page.getByText('That is not a valid FEN')).toBeVisible();

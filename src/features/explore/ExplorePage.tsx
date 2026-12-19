@@ -17,24 +17,17 @@ import { theoryStatus } from '@/lib/explore/theory';
 import { pickWeighted } from '@/lib/explore/replies';
 import { fenAtPly } from '@/stores/gameStore';
 import { createGameStore, viewedFen } from '@/stores/gameStore';
-import { getBand } from '@/lib/explorer';
-import { useSettings } from '@/stores/settingsStore';
-import { MoveCheckCard } from './MoveCheckCard';
-import { RecommendCard } from './RecommendCard';
-import { useReplyQuality } from './useReplyQuality';
 import { analyzePosition } from '@/engine/exploreEngine';
 import type { ReplyQuality } from '@/lib/explore/mistakes';
 import { Chess } from 'chess.js';
+import { useSettings } from '@/stores/settingsStore';
+import { AnalysisPanel } from '@/components/analysis/AnalysisPanel';
+import { useAnalysisData } from '@/components/analysis/useAnalysisData';
 import { SaveToReview } from './SaveToReview';
 import { getSavedPosition, removeSavedPosition, savePosition } from '@/db/savedPositionsRepo';
 import { buildSaved, epdOf as savedEpd, type SavedPosition } from '@/lib/explore/saved';
 import { toast } from '@/stores/toastStore';
-import { usePlayedMoveScore, usePositionAnalysis } from './usePositionAnalysis';
-import { positionStatus, type DatabaseState } from '@/lib/explore/status';
 import { recommend } from '@/lib/explore/recommend';
-import { RepliesPanel } from './RepliesPanel';
-import { useMoveCheck, type MoveToCheck } from './useMoveCheck';
-import { useReplies } from './useReplies';
 
 // One store for the lifetime of the app, so the position survives visiting other pages.
 const exploreStore = createGameStore();
@@ -51,8 +44,8 @@ export function ExplorePage() {
   const [mode, setMode] = useState<Mode>('both');
   const [mySide, setMySide] = useState<'white' | 'black'>('white');
   const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const bandId = useSettings((s) => s.explorerBand);
   const [hover, setHover] = useState<string | null>(null);
+  const analyzeArrows = useSettings((s) => s.analyzeArrows);
 
   useEffect(() => {
     let alive = true;
@@ -76,57 +69,26 @@ export function ExplorePage() {
   );
   const theory = theoryStatus(exact, lastNamed, state.ply);
 
-  const replies = useReplies(fen, bandId);
   const turn: 'white' | 'black' = fen.split(' ')[1] === 'b' ? 'black' : 'white';
   const atEnd = state.ply === state.moves.length;
   const opponentTurn = mode === 'practice' && turn !== mySide;
 
-  // The move just played (at the position being viewed): checked by the engine and compared with real games.
-  const last = state.ply > 0 ? state.moves[state.ply - 1] : undefined;
-  const parentFen = last ? fenAtPly(state.startFen, state.moves, state.ply - 1) : fen;
-  const parentReplies = useReplies(parentFen, bandId);
-  const toCheck = useMemo<MoveToCheck | null>(
+  // The move just played (at the position being viewed) is checked by the engine and compared with real games.
+  const lastMove = state.ply > 0 ? state.moves[state.ply - 1] : undefined;
+  const last = useMemo(
     () =>
-      last
+      lastMove
         ? {
-            fenBefore: parentFen,
-            fenAfter: last.fenAfter,
-            san: last.san,
-            uci: last.uci,
-            mover: last.color === 'w' ? 'white' : 'black',
+            fenBefore: fenAtPly(state.startFen, state.moves, state.ply - 1),
+            san: lastMove.san,
+            uci: lastMove.uci,
+            color: lastMove.color,
           }
         : null,
-    [last, parentFen],
+    [lastMove, state.startFen, state.moves, state.ply],
   );
-  const check = useMoveCheck(
-    toCheck,
-    parentReplies,
-    `${getBand(bandId).label} (${getBand(bandId).range})`,
-    state.ply,
-  );
-
-  const analysis = usePositionAnalysis(fen);
-  const db: DatabaseState =
-    replies.kind === 'loading'
-      ? { state: 'loading' }
-      : replies.kind === 'ready'
-        ? { state: 'ok', total: replies.view.total, source: replies.view.source }
-        : { state: 'unavailable' };
-  const status = positionStatus(theory.kind === 'named', db);
-  const popularMoves = replies.kind === 'ready' ? replies.view.moves : null;
-  const popularUci = popularMoves?.[0]?.uci ?? null;
-  const analysisLines = useMemo(() => (analysis.kind === 'ready' ? analysis.lines : []), [analysis]);
-  const popularNeedsEval =
-    analysis.kind === 'ready' && !!popularUci && !analysisLines.some((l) => l.pv[0] === popularUci);
-  const popularEval = usePlayedMoveScore(fen, popularUci, popularNeedsEval);
-  const rec = useMemo(
-    () =>
-      analysis.kind === 'ready' && !analysis.over
-        ? recommend(fen, analysisLines, popularMoves, popularEval)
-        : null,
-    [analysis, analysisLines, popularMoves, popularEval, fen],
-  );
-  const quality = useReplyQuality(fen, popularMoves, analysis);
+  const data = useAnalysisData({ fen, last, ply: state.ply, named: theory.kind === 'named' });
+  const { replies, analysis, status, rec } = data;
   const savePunishment = async (q: ReplyQuality) => {
     // The position after the mistake, with the punishing side to move.
     let child: string;
@@ -152,7 +114,6 @@ export function ExplorePage() {
     if (p && (await savePosition(p))) toast(`Saved. In review you will punish ${q.san}.`, 'success');
     else toast('Could not save that position.', 'error');
   };
-  const band = getBand(bandId);
   const [savedHere, setSavedHere] = useState<SavedPosition | null>(null);
   const hereEpd = savedEpd(fen);
   useEffect(() => {
@@ -175,7 +136,6 @@ export function ExplorePage() {
     await removeSavedPosition(hereEpd);
     setSavedHere(null);
   };
-  const bandLabel = `${band.label} (${band.range})`;
 
   const playUci = (u: string) => {
     store
@@ -206,8 +166,12 @@ export function ExplorePage() {
   }, [opponentTurn, atEnd, replyMoves, useEngineReply, engineBest, fen]);
 
   const shapes = useMemo<DrawShape[]>(
-    () => (hover ? [{ orig: hover.slice(0, 2) as Key, dest: hover.slice(2, 4) as Key, brush: 'green' }] : []),
-    [hover],
+    // Hint arrows start hidden in Analyze (the switch is in the panel); your own arrows always work.
+    () =>
+      hover && analyzeArrows
+        ? [{ orig: hover.slice(0, 2) as Key, dest: hover.slice(2, 4) as Key, brush: 'green' }]
+        : [],
+    [hover, analyzeArrows],
   );
 
   const actions = useMemo(
@@ -327,56 +291,38 @@ export function ExplorePage() {
                 : 'Make a move to begin.'}
           </p>
         </section>
-        {last && toCheck && (
-          <MoveCheckCard state={check} san={last.san} mover={toCheck.mover} ply={state.ply} />
-        )}
-        <RepliesPanel
-          state={replies}
-          turn={turn}
-          title={
+        <AnalysisPanel
+          data={data}
+          ply={state.ply}
+          orientation={state.orientation}
+          repliesTitle={
             opponentTurn
               ? `Opponent (${turn}) replies`
               : mode === 'practice'
                 ? 'Your options'
                 : `${turn === 'white' ? 'White' : 'Black'} to move: what players choose`
           }
+          recommendTitle={
+            mode === 'practice' && turn === mySide
+              ? 'Your best next move'
+              : `Best next move for ${turn === 'white' ? 'White' : 'Black'}`
+          }
+          showRecommendation={!state.moves.length || atEnd}
+          arrowsToggle
           onPlay={playUci}
           onHover={setHover}
-          quality={quality}
           onSavePunishment={savePunishment}
-        />
-        {!state.moves.length || atEnd ? (
-          <RecommendCard
-            analysis={analysis}
-            rec={rec}
-            status={status}
-            mover={turn}
-            bandLabel={bandLabel}
-            title={
-              mode === 'practice' && turn === mySide
-                ? 'Your best next move'
-                : `Best next move for ${turn === 'white' ? 'White' : 'Black'}`
-            }
-            popularUnavailable={
-              replies.kind === 'unavailable'
-                ? replies.message
-                : replies.kind === 'ready' && replies.view.moves.length === 0
-                  ? 'no games reached this position.'
-                  : null
-            }
-            onPlay={playUci}
-            onHover={setHover}
-          />
-        ) : null}
-        {atEnd && (
-          <SaveToReview
-            side={turn}
-            canSave={!!rec?.engine}
-            saved={savedHere}
-            onSave={saveHere}
-            onRemove={unsaveHere}
-          />
-        )}
+        >
+          {atEnd && (
+            <SaveToReview
+              side={turn}
+              canSave={!!rec?.engine}
+              saved={savedHere}
+              onSave={saveHere}
+              onRemove={unsaveHere}
+            />
+          )}
+        </AnalysisPanel>
         {opponentTurn && useEngineReply && (
           <p className="mx-3 mb-3 text-xs text-muted" data-testid="practice-engine-reply">
             {status.engineOnly
@@ -384,7 +330,13 @@ export function ExplorePage() {
               : 'There are no real-game numbers to use right now, so the opponent plays Stockfish’s move.'}
           </p>
         )}
-        <MoveList moves={state.moves} ply={state.ply} startFen={state.startFen} onSelect={state.goTo} autoScroll={false} />
+        <MoveList
+          moves={state.moves}
+          ply={state.ply}
+          startFen={state.startFen}
+          onSelect={state.goTo}
+          autoScroll={false}
+        />
       </div>
 
       <div className="flex items-center gap-2 border-t border-line px-3 py-2">

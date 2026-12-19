@@ -10,13 +10,13 @@
         var d = document.documentElement;
         try {
           var s = JSON.parse(localStorage.getItem("rookery.settings.v1") || "{}");
-          var look = s.look === "paper" || s.look === "minimal" ? s.look : "midnight";
+          var look = s.look === "midnight" || s.look === "minimal" ? s.look : "paper";
           var mode = s.mode === "light" || s.mode === "system" ? s.mode : "dark";
           if (mode === "system") mode = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           d.dataset.look = look;
           d.dataset.mode = mode;
         } catch (e) {
-          d.dataset.look = "midnight";
+          d.dataset.look = "paper";
           d.dataset.mode = "dark";
         }
       })();

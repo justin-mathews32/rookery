@@ -81,11 +81,14 @@ export function SettingsPage() {
             options={[12, 16, 18, 22].map((n) => ({ value: n, label: String(n) }))}
           />
         </Row>
-        <Row title="Best-move arrow" hint="Draw the engine's top move on the board in Analysis.">
+        <Row
+          title="Engine and hint arrows"
+          hint="In Analyze, draw the engine's best move and hint arrows on the board. Your own arrows always work."
+        >
           <Toggle
-            label="Show best-move arrow"
-            checked={s.showBestArrow}
-            onChange={(v) => s.set('showBestArrow', v)}
+            label="Show engine and hint arrows"
+            checked={s.analyzeArrows}
+            onChange={(v) => s.set('analyzeArrows', v)}
           />
         </Row>
 
@@ -122,7 +125,10 @@ export function SettingsPage() {
             <b>chess.js</b> — BSD-2-Clause
           </li>
           <li>
-            <b>Piece sets</b> cburnett (GPLv2+), merida (GPLv2+), chessnut (Apache 2.0), rhosgfx (CC0)
+            <b>Piece sets</b> cburnett, merida (GPLv2+); chessnut (Apache 2.0); rhosgfx (CC0); mpchess
+            (GPLv3+); firi, kiwen-suwi (CC BY 4.0); pirouetti, letter, pixel (AGPLv3+); shapes (CC BY-SA 4.0);
+            fantasy, spatial, celtic (MIT). Taken from the Lichess repository; authors are named when you
+            hover a set.
           </li>
           <li>
             <b>Sounds</b> synthesized for this project — CC0

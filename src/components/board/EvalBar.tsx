@@ -11,6 +11,8 @@ export interface EvalBarProps {
   result?: '1-0' | '0-1' | '½-½';
   /** A thin bar above the board instead of a vertical one beside it (used on phones). */
   horizontal?: boolean;
+  /** Test id; the analysis panel's own bar uses another so it never clashes with the board's. */
+  testId?: string;
 }
 
 export function evalLabel(cp?: number | null, mate?: number | null): string {
@@ -20,7 +22,15 @@ export function evalLabel(cp?: number | null, mate?: number | null): string {
   return v.toFixed(1);
 }
 
-export function EvalBar({ cp, mate, orientation, loading, result, horizontal }: EvalBarProps) {
+export function EvalBar({
+  cp,
+  mate,
+  orientation,
+  loading,
+  result,
+  horizontal,
+  testId = 'eval-bar',
+}: EvalBarProps) {
   let whitePct = 50;
   if (result) whitePct = result === '1-0' ? 100 : result === '0-1' ? 0 : 50;
   else if (mate != null) whitePct = mate > 0 ? 100 : mate < 0 ? 0 : 50;
@@ -45,7 +55,7 @@ export function EvalBar({ cp, mate, orientation, loading, result, horizontal }: 
         role="img"
         aria-label={text}
         title={text}
-        data-testid="eval-bar"
+        data-testid={testId}
       >
         <div
           className={`absolute inset-y-0 bg-eval-white transition-[width] duration-300 ease-out ${flipped ? 'right-0' : 'left-0'}`}
@@ -67,7 +77,7 @@ export function EvalBar({ cp, mate, orientation, loading, result, horizontal }: 
       role="img"
       aria-label={text}
       title={text}
-      data-testid="eval-bar"
+      data-testid={testId}
     >
       <div
         className={`absolute inset-x-0 bg-eval-white transition-[height] duration-300 ease-out ${flipped ? 'top-0' : 'bottom-0'}`}

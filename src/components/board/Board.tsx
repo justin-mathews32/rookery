@@ -73,6 +73,8 @@ export function Board(props: BoardProps) {
   const animationMs = useSettings((s) => s.animationMs);
 
   const hostRef = useRef<HTMLDivElement>(null);
+  /** Pixel size of the 8x8 grid (Chessground's own container); null until measured. */
+  const [side, setSide] = useState<number | null>(null);
   const apiRef = useRef<Api | null>(null);
   const propsRef = useRef(props);
   useEffect(() => {
@@ -174,7 +176,20 @@ export function Board(props: BoardProps) {
       },
     });
     apiRef.current = api;
+    // Chessground rounds its board down to a multiple of 8 px, so the mark layer follows that exact size.
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const w = host.querySelector('cg-container')?.getBoundingClientRect().width ?? 0;
+        if (w > 0) setSide(w);
+      });
+    };
+    const watch = new ResizeObserver(measure);
+    watch.observe(host);
     return () => {
+      cancelAnimationFrame(frame);
+      watch.disconnect();
       api.destroy();
       apiRef.current = null;
     };
@@ -213,7 +228,7 @@ export function Board(props: BoardProps) {
   }, [theme, pieceSet]);
 
   const squareAt = (e: { clientX: number; clientY: number }): string | null => {
-    const r = wrapRef.current?.getBoundingClientRect();
+    const r = (hostRef.current?.querySelector('cg-container') ?? wrapRef.current)?.getBoundingClientRect();
     return r ? squareFromPoint(e.clientX - r.left, e.clientY - r.top, r.width, r.height, orientation) : null;
   };
   /** Shift, Ctrl/Cmd or Alt pick another color; with no key held, arrows are orange and squares are red. */
@@ -308,7 +323,11 @@ export function Board(props: BoardProps) {
   return (
     <div
       className={`rk-board orientation-${orientation} relative aspect-square w-full select-none ${fxClass} ${props.className ?? ''}`}
-      style={{ ...style, containerType: 'inline-size' }}
+      style={{
+        ...style,
+        ...(side ? ({ '--grid': `${side}px` } as CSSProperties) : null),
+        containerType: 'inline-size',
+      }}
       data-testid="board"
       ref={wrapRef}
       onPointerDown={onPointerDown}
@@ -331,6 +350,7 @@ export function Board(props: BoardProps) {
         ]}
         ghost={draft ? draftToMark(draft) : null}
         orientation={orientation}
+        size={side}
       />
       {promo && (
         <PromotionPicker

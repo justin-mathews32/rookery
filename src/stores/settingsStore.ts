@@ -23,7 +23,8 @@ export interface Settings {
   /** Number of engine lines (MultiPV) in the analysis panel. */
   multiPv: number;
   analysisDepth: number;
-  showBestArrow: boolean;
+  /** In Analyze: draw the engine's best move and hint arrows (off by default; your own arrows always work). */
+  analyzeArrows: boolean;
   /** Show the engine evaluation and top line in Learn (turn off to test yourself). */
   learnEngine: boolean;
   /** Rating range for Lichess explorer percentages (a band id from lib/explorer/bands). */
@@ -46,7 +47,7 @@ export const DEFAULT_SETTINGS: Settings = {
   engineEnabled: true,
   multiPv: 3,
   analysisDepth: 18,
-  showBestArrow: true,
+  analyzeArrows: false,
   learnEngine: true,
   explorerBand: 'club',
 };
@@ -85,7 +86,7 @@ function pick(s: SettingsState): Settings {
     engineEnabled: s.engineEnabled,
     multiPv: s.multiPv,
     analysisDepth: s.analysisDepth,
-    showBestArrow: s.showBestArrow,
+    analyzeArrows: s.analyzeArrows,
     learnEngine: s.learnEngine,
     explorerBand: s.explorerBand,
   };

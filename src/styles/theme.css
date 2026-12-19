@@ -473,7 +473,7 @@ code,
 
 /* coordinates on the board edge, coloured against the square beneath */
 .rk-board .cg-wrap coords {
-  font-size: clamp(10px, 2.3cqw, 16px);
+  font-size: clamp(11px, 2.7cqw, 18px);
   font-weight: 700;
   opacity: 1;
   text-transform: lowercase;
@@ -481,7 +481,7 @@ code,
 .rk-board .cg-wrap coords.ranks {
   left: 4px;
   top: 3px;
-  height: calc(100% - 6px);
+  height: calc(var(--grid, 100%) - 6px);
   width: 14px;
 }
 .rk-board .cg-wrap coords.ranks coord {
@@ -492,23 +492,27 @@ code,
   left: 0;
   bottom: 2px;
   height: 16px;
-  width: 100%;
+  width: var(--grid, 100%);
   text-align: right;
 }
 .rk-board .cg-wrap coords.files coord {
   padding-right: 4px;
 }
-.rk-board.orientation-white .ranks :nth-child(odd),
+.rk-board.orientation-white .ranks :nth-child(even),
 .rk-board.orientation-white .files :nth-child(even),
-.rk-board.orientation-black .ranks :nth-child(even),
+.rk-board.orientation-black .ranks :nth-child(odd),
 .rk-board.orientation-black .files :nth-child(odd) {
   color: var(--coord-on-light);
 }
-.rk-board.orientation-white .ranks :nth-child(even),
+.rk-board.orientation-white .ranks :nth-child(odd),
 .rk-board.orientation-white .files :nth-child(odd),
-.rk-board.orientation-black .ranks :nth-child(odd),
+.rk-board.orientation-black .ranks :nth-child(even),
 .rk-board.orientation-black .files :nth-child(even) {
   color: var(--coord-on-dark);
+}
+/* labels stay above the mark layer so a red square never hides them */
+.rk-board .cg-wrap coords {
+  z-index: 12;
 }
 
 .rk-board .cg-wrap .cg-shapes {

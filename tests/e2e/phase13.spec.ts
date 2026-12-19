@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clickMove, shotPath, squareCenter } from './helpers';
+import { clickMove, openSettingsMenu, shotPath, squareCenter } from './helpers';
 
 const html = (page: Page, attr: 'look' | 'mode') =>
   page.evaluate((a) => document.documentElement.dataset[a], attr);
@@ -21,7 +21,7 @@ test.describe('looks and modes', () => {
   test('three looks, each with light and dark, chosen in Settings and remembered', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/#/settings');
-    await expect.poll(() => html(page, 'look')).toBe('midnight'); // the default
+    await expect.poll(() => html(page, 'look')).toBe('paper'); // the default
     await expect.poll(() => html(page, 'mode')).toBe('dark');
     const seen = new Set<string>();
     for (const [id, name] of [
@@ -153,6 +153,7 @@ test.describe('quick toggles', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/#/learn');
     await expect.poll(() => html(page, 'mode')).toBe('dark');
+    await openSettingsMenu(page);
     await page.locator('[data-testid=theme-toggle]:visible').click();
     await expect.poll(() => html(page, 'mode')).toBe('light');
     await expect(page.locator('[data-testid=theme-toggle]:visible')).toHaveAttribute(
@@ -165,6 +166,7 @@ test.describe('quick toggles', () => {
     await expect(sound).toHaveAttribute('aria-label', 'Unmute sounds');
     await page.reload();
     await expect.poll(() => html(page, 'mode')).toBe('light');
+    await openSettingsMenu(page);
     await expect(page.locator('[data-testid=sound-toggle]:visible')).toHaveAttribute(
       'aria-label',
       'Unmute sounds',
@@ -174,9 +176,10 @@ test.describe('quick toggles', () => {
     expect(saved.sound).toBe(false);
   });
 
-  test('on a phone they are in the top bar', async ({ page }) => {
+  test('on a phone they are in the settings menu of the tab bar', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/#/learn');
+    await openSettingsMenu(page);
     await page.locator('[data-testid=theme-toggle]:visible').click();
     await expect.poll(() => html(page, 'mode')).toBe('light');
     await expect(page.locator('[data-testid=sound-toggle]:visible')).toBeVisible();
@@ -213,7 +216,9 @@ test.describe('board annotations', () => {
     await page.mouse.click(d4.x, d4.y);
     await expect(page.locator('[data-arrow="a2a4"]')).toHaveCount(0);
 
-    // The engine's suggestion (shown by "Play it" hover) is drawn in the hint style, not as one of yours.
+    // The engine's suggestion (shown by hover) is drawn in the hint style, not as one of yours. Hint arrows start
+    // hidden in Analyze, so switch them on first.
+    await page.getByRole('switch', { name: 'Show engine and hint arrows' }).click();
     await expect(page.getByTestId('rec-engine')).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('rec-engine').hover();
     const hinted = page.locator('[data-mark=arrow]').first();
@@ -276,6 +281,58 @@ test.describe('touch screens', () => {
     await page.waitForTimeout(600);
     await expect(page.locator('[data-mark=square]')).toHaveCount(0);
   });
+});
+
+test.describe('board marks and labels line up', () => {
+  for (const width of [390, 700, 1000, 1440]) {
+    test(`a red square covers exactly its tile and the rank numbers are readable at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/#/explore');
+      const board = page.getByTestId('board').first();
+      await expect(board).toBeVisible();
+      for (const sq of ['a1', 'e2', 'h8']) {
+        const c = await squareCenter(board, sq);
+        await page.mouse.click(c.x, c.y, { button: 'right' });
+      }
+      await expect(page.locator('[data-mark=square]')).toHaveCount(3);
+      const grid = await page.evaluate(() => {
+        const g = document.querySelector('[data-testid=board] cg-container')!.getBoundingClientRect();
+        const marks = [...document.querySelectorAll('[data-mark=square]')].map((m) =>
+          m.getBoundingClientRect(),
+        );
+        return { g: g.toJSON(), marks: marks.map((r) => r.toJSON()) };
+      });
+      const cell = grid.g.width / 8;
+      const expected = [
+        { x: 0, y: 7 }, // a1
+        { x: 4, y: 6 }, // e2
+        { x: 7, y: 0 }, // h8
+      ];
+      expected.forEach((e, i) => {
+        const m = grid.marks[i]!;
+        expect(Math.abs(m.x - (grid.g.x + e.x * cell))).toBeLessThan(0.6);
+        expect(Math.abs(m.y - (grid.g.y + e.y * cell))).toBeLessThan(0.6);
+        expect(Math.abs(m.width - cell)).toBeLessThan(0.6);
+        expect(Math.abs(m.height - cell)).toBeLessThan(0.6);
+      });
+      // Every rank number is drawn in a color that differs from the square under it.
+      const labels = await page.evaluate(() => {
+        const rank = document.querySelector('[data-testid=board] coords.ranks')!;
+        return [...rank.children].map((c, i) => ({
+          n: c.textContent,
+          color: getComputedStyle(c).color,
+          odd: (i + 1) % 2 === 1,
+          opacity: getComputedStyle(rank).opacity,
+        }));
+      });
+      expect(labels.map((l) => l.n)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
+      // Odd ranks sit on dark squares in the left column, even ranks on light ones: their colors must differ.
+      expect(labels[0]!.color).not.toBe(labels[1]!.color);
+      expect(labels[0]!.color).toBe(labels[2]!.color);
+    });
+  }
 });
 
 test.describe('feedback motion', () => {

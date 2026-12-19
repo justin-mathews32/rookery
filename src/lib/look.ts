@@ -46,7 +46,7 @@ export const LOOKS: readonly LookInfo[] = [
   },
 ];
 
-export const DEFAULT_LOOK: LookId = 'midnight';
+export const DEFAULT_LOOK: LookId = 'paper';
 export const DEFAULT_MODE: ModePref = 'dark';
 
 export const isLook = (v: unknown): v is LookId => v === 'midnight' || v === 'paper' || v === 'minimal';

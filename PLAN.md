@@ -372,3 +372,10 @@ Limits worth knowing: Stockfish lite at depth <= 14 is a guide, not a verdict; e
 - **Motion** (150-360 ms, off with reduced-motion): page fade-in, card pop-in, a quiet ring for a right move and a short shake for a wrong one in drills.
 - **Layout**: phone top bar with sound and light/dark toggles, a five-item bottom bar plus "More", a thin horizontal eval bar above the board, and a lesson header that no longer truncates the title.
 - **Fonts**: Inter, Fraunces and JetBrains Mono, SIL Open Font License 1.1, bundled through Fontsource (no requests to Google).
+
+
+## Follow-up: three sections (Learn, Drill, Analyze)
+- Sidebar reduced from ten items to three; Home became the top of Learn (start-here / continue / streak), Openings the "Browse all" tab, Play the "Play it out" tab and Progress a tab of Drill; Review, Analysis and Explore became the Games, Board and Position tabs of Analyze. Routes are unchanged except `/` (redirects to `/learn`). Settings is a menu in the sidebar footer (phone: last tab) with a link to the full page; the Explore panel's rating select moved into that menu.
+- Shared analysis panel (`components/analysis`): eval bar, move quality, popular-reply percentages, recommended move. Mounted as an Analysis tab in lessons and drills (recommendation hidden on the learner's move) and in all three Analyze screens. Explore's cards and hooks moved there from `features/explore`.
+- Analyze arrows (`analyzeArrows`, default off) replace the old best-move-arrow setting; hover and engine arrows follow it, user arrows do not.
+- Piece sets: 15 (11 added from lila, free licenses only). Default look: Paper & Wood.

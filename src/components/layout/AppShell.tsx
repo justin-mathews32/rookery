@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { ToastHost } from '@/components/ui/Toast';
 import { Castle } from 'lucide-react';
-import { SoundToggle, ThemeToggle } from '@/components/ui/QuickToggles';
+import { sectionOf } from '@/lib/sections';
+import { SectionTabs } from './SectionTabs';
 import { DueBadgeLoader } from './DueBadge';
 import { MobileNav, Sidebar } from './Sidebar';
 
@@ -24,6 +25,7 @@ export function AppShell() {
   const main = useRef<HTMLElement>(null);
   const [due, setDue] = useState(0);
   const [ready, setReady] = useState(false);
+  const hasTabs = sectionOf(pathname) !== null;
 
   // Count due drills a moment after first paint, so loading the repertoire never delays the first screen.
   useEffect(() => {
@@ -46,13 +48,9 @@ export function AppShell() {
       </button>
       <Sidebar dueCount={due} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex shrink-0 items-center gap-2 border-b border-line bg-panel px-4 py-1.5 desk:hidden">
+        <header className="flex shrink-0 items-center gap-2 border-b border-line bg-panel px-4 py-2 desk:hidden">
           <Castle size={24} className="text-accent-text" aria-hidden="true" />
           <span className="font-display text-lg font-extrabold tracking-tight">Rookery</span>
-          <span className="ml-auto flex">
-            <ThemeToggle />
-            <SoundToggle />
-          </span>
         </header>
         <main
           id="main"
@@ -60,7 +58,12 @@ export function AppShell() {
           tabIndex={-1}
           className="thin-scroll min-w-0 flex-1 overflow-y-auto pb-20 outline-none desk:pb-0"
         >
-          <div key={pathname} className="fade-in min-h-full">
+          <SectionTabs />
+          <div
+            key={pathname}
+            className="fade-in min-h-full"
+            style={hasTabs ? ({ '--strip-h': '44px' } as React.CSSProperties) : undefined}
+          >
             <Outlet />
           </div>
         </main>

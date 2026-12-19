@@ -2,7 +2,7 @@ import { Database, Info, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MoveText } from '@/components/board/MoveText';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { RATING_BANDS, getBand } from '@/lib/explorer';
+import { getBand } from '@/lib/explorer';
 import type { RepliesView } from '@/lib/explore/replies';
 import { useSettings } from '@/stores/settingsStore';
 import type { RepliesState } from './useReplies';
@@ -10,6 +10,17 @@ import { LEVEL_LABEL, topPunishable, type ReplyQuality } from '@/lib/explore/mis
 import { scoreText } from '@/lib/explore/explain';
 import { Button } from '@/components/ui/Button';
 import { Swords } from 'lucide-react';
+
+/** A reply row: a button that plays the move when the board is free, otherwise just a row to read. */
+function Row({ onClick, children, ...rest }: React.HTMLAttributes<HTMLElement> & { onClick?: () => void }) {
+  return onClick ? (
+    <button type="button" onClick={onClick} {...(rest as React.ButtonHTMLAttributes<HTMLButtonElement>)}>
+      {children}
+    </button>
+  ) : (
+    <div {...rest}>{children}</div>
+  );
+}
 
 function ResultsBar({ r }: { r: { white: number; draws: number; black: number } }) {
   const n = r.white + r.draws + r.black;
@@ -42,14 +53,14 @@ export function RepliesPanel({
   state: RepliesState;
   turn: 'white' | 'black';
   title: string;
-  onPlay: (uci: string) => void;
+  /** Plays the move on the board. Leave out where the board is not free to move (lessons, drills). */
+  onPlay?: (uci: string) => void;
   onHover: (uci: string | null) => void;
   /** Stockfish's verdict on the popular replies, filled in as it is computed. */
   quality: Map<string, ReplyQuality>;
-  onSavePunishment: (q: ReplyQuality) => void;
+  onSavePunishment?: (q: ReplyQuality) => void;
 }) {
   const bandId = useSettings((s) => s.explorerBand);
-  const set = useSettings((s) => s.set);
   const band = getBand(bandId);
 
   return (
@@ -60,21 +71,9 @@ export function RepliesPanel({
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-wide text-muted">{title}</h2>
-        <label className="flex items-center gap-1.5 text-xs text-muted">
-          Rating
-          <select
-            aria-label="Rating range"
-            value={bandId}
-            onChange={(e) => set('explorerBand', e.target.value)}
-            className="rounded border border-line bg-panel px-1.5 py-1 text-ink"
-          >
-            {RATING_BANDS.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.label} ({b.range})
-              </option>
-            ))}
-          </select>
-        </label>
+        <span className="text-xs text-muted" data-testid="replies-band">
+          {band.label} ({band.range}) · change in Settings
+        </span>
       </div>
 
       {state.kind === 'loading' && (
@@ -137,10 +136,10 @@ function Ready({
   note: string | null;
   bandLabel: string;
   turn: 'white' | 'black';
-  onPlay: (uci: string) => void;
+  onPlay?: (uci: string) => void;
   onHover: (uci: string | null) => void;
   quality: Map<string, ReplyQuality>;
-  onSavePunishment: (q: ReplyQuality) => void;
+  onSavePunishment?: (q: ReplyQuality) => void;
 }) {
   const max = Math.max(...view.moves.map((m) => m.share), 0.0001);
   const punish = topPunishable([...quality.values()]);
@@ -158,7 +157,10 @@ function Ready({
         </p>
       )}
       {punish && punish.punishSan && (
-        <div data-testid="punish" className="mb-2 rounded-control border border-warn/40 bg-warn/10 p-3 text-sm">
+        <div
+          data-testid="punish"
+          className="mb-2 rounded-control border border-warn/40 bg-warn/10 p-3 text-sm"
+        >
           <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-warn">
             <Swords size={13} aria-hidden="true" /> A common mistake you can punish
           </div>
@@ -171,17 +173,21 @@ function Ready({
             {punish.punishScore ? ` (${scoreText(punish.punishScore)})` : ''}.
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Button size="sm" onClick={() => onPlay(punish.uci)}>
-              Play {punish.san}
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => onSavePunishment(punish)}
-              data-testid="save-punishment"
-            >
-              Practice the punishment later
-            </Button>
+            {onPlay && (
+              <Button size="sm" onClick={() => onPlay(punish.uci)}>
+                Play {punish.san}
+              </Button>
+            )}
+            {onSavePunishment && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => onSavePunishment(punish)}
+                data-testid="save-punishment"
+              >
+                Practice the punishment later
+              </Button>
+            )}
           </div>
         </div>
       )}
@@ -194,15 +200,15 @@ function Ready({
         <ul className="flex flex-col gap-1.5">
           {view.moves.map((m) => (
             <li key={m.uci}>
-              <button
-                onClick={() => onPlay(m.uci)}
+              <Row
+                onClick={onPlay ? () => onPlay(m.uci) : undefined}
                 onMouseEnter={() => onHover(m.uci)}
                 onMouseLeave={() => onHover(null)}
                 onFocus={() => onHover(m.uci)}
                 onBlur={() => onHover(null)}
                 data-testid="reply-row"
                 data-san={m.san}
-                className="group relative w-full overflow-hidden rounded-control bg-panel px-3 py-2 text-left transition hover:bg-raise"
+                className={`group relative block w-full overflow-hidden rounded-control bg-panel px-3 py-2 text-left transition ${onPlay ? 'hover:bg-raise' : ''}`}
               >
                 <span
                   aria-hidden="true"
@@ -237,7 +243,7 @@ function Ready({
                     <ResultsBar r={m.results} />
                   </span>
                 )}
-              </button>
+              </Row>
             </li>
           ))}
         </ul>

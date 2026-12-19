@@ -36,7 +36,7 @@ function Pick({
   mover: 'white' | 'black';
   badge?: string;
   extra?: React.ReactNode;
-  onPlay: (uci: string) => void;
+  onPlay?: (uci: string) => void;
   onHover: (uci: string | null) => void;
 }) {
   return (
@@ -66,9 +66,11 @@ function Pick({
             {scoreText(s.score)}
           </span>
         )}
-        <Button size="sm" variant="secondary" className="ml-auto" onClick={() => onPlay(s.uci)}>
-          <Play size={13} /> Play it
-        </Button>
+        {onPlay && (
+          <Button size="sm" variant="secondary" className="ml-auto" onClick={() => onPlay(s.uci)}>
+            <Play size={13} /> Play it
+          </Button>
+        )}
       </div>
       {s.win !== null && (
         <div className="mt-1 text-xs text-muted">
@@ -111,7 +113,7 @@ export function RecommendCard({
   title: string;
   /** Why there is no popular move to show, when the explorer has nothing. */
   popularUnavailable: string | null;
-  onPlay: (uci: string) => void;
+  onPlay?: (uci: string) => void;
   onHover: (uci: string | null) => void;
 }) {
   return (
@@ -131,7 +133,11 @@ export function RecommendCard({
         </div>
       )}
       {analysis.kind === 'error' && (
-        <p role="alert" data-testid="recommend-error" className="rounded-control bg-warn/10 p-2 text-sm text-warn">
+        <p
+          role="alert"
+          data-testid="recommend-error"
+          className="rounded-control bg-warn/10 p-2 text-sm text-warn"
+        >
           The engine could not run ({analysis.message}). No suggestion is shown rather than a guessed one.
         </p>
       )}
@@ -194,17 +200,19 @@ export function RecommendCard({
             <p className="text-xs text-muted" data-testid="rec-alternatives">
               Other good moves:{' '}
               {rec.alternatives.map((a, i) => (
-                <button
-                  key={a.uci}
-                  onClick={() => onPlay(a.uci)}
-                  onMouseEnter={() => onHover(a.uci)}
-                  onMouseLeave={() => onHover(null)}
-                  className="font-mono text-ink/90 hover:underline"
-                >
+                <span key={a.uci}>
                   {i > 0 ? ', ' : ''}
-                  {a.san}
-                  {a.score ? ` (${scoreText(a.score)})` : ''}
-                </button>
+                  <button
+                    type="button"
+                    onClick={onPlay ? () => onPlay(a.uci) : undefined}
+                    onMouseEnter={() => onHover(a.uci)}
+                    onMouseLeave={() => onHover(null)}
+                    className={`font-mono text-ink/90 ${onPlay ? 'hover:underline' : 'cursor-default'}`}
+                  >
+                    {a.san}
+                    {a.score ? ` (${scoreText(a.score)})` : ''}
+                  </button>
+                </span>
               ))}
             </p>
           )}

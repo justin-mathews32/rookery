@@ -56,3 +56,19 @@ export async function playMove(page: Page, from: string, to: string, orientation
   }
   throw new Error(`move ${from}-${to} was not accepted`);
 }
+
+/** Opens the settings menu (the gear in the sidebar or the phone tab bar) and returns it. */
+export async function openSettingsMenu(page: Page) {
+  const menu = page.getByTestId('settings-menu');
+  if (!(await menu.isVisible())) await page.locator('[data-testid=settings-menu-button]:visible').click();
+  await expect(menu).toBeVisible();
+  return menu;
+}
+
+/** Picks a rating range for move percentages in the settings menu, then closes it. */
+export async function setBand(page: Page, id: string) {
+  const menu = await openSettingsMenu(page);
+  await menu.getByLabel('Rating range').selectOption(id);
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+}

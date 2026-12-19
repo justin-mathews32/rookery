@@ -19,7 +19,9 @@ import { Tabs } from '@/components/ui/Tabs';
 import { Toggle } from '@/components/ui/Toggle';
 import { useAnalysis } from '@/engine/useAnalysis';
 import { uciToMove } from '@/lib/chess/pv';
-import { createGameStore, viewedFen } from '@/stores/gameStore';
+import { createGameStore, fenAtPly, viewedFen } from '@/stores/gameStore';
+import { AnalysisTab } from '@/components/analysis/AnalysisTab';
+import { ArrowsToggle } from '@/components/analysis/ArrowsToggle';
 import { useSettings } from '@/stores/settingsStore';
 import { toast } from '@/stores/toastStore';
 import type { PieceSymbol, Square } from 'chess.js';
@@ -44,6 +46,7 @@ export function AnalysisPage() {
   const [fenInput, setFenInput] = useState('');
   const [pgnInput, setPgnInput] = useState('');
   const [editing, setEditing] = useState(false);
+  const [hover, setHover] = useState<string | null>(null);
   const navigate = useNavigate();
 
   // "Analyze it" links from other pages arrive as /analysis?fen=…
@@ -67,18 +70,50 @@ export function AnalysisPage() {
   );
   useBoardKeys(actions);
 
-  const analysisWanted = settings.engineEnabled && (settings.showEvalBar || settings.showEngineLines || settings.showBestArrow);
-  const analysis = useAnalysis(fen, { enabled: analysisWanted, multiPv: settings.multiPv, depth: settings.analysisDepth });
+  const analysisWanted =
+    settings.engineEnabled && (settings.showEvalBar || settings.showEngineLines || settings.analyzeArrows);
+  const analysis = useAnalysis(fen, {
+    enabled: analysisWanted,
+    multiPv: settings.multiPv,
+    depth: settings.analysisDepth,
+  });
   const best = analysis.lines[0];
 
   const shapes = useMemo<DrawShape[]>(() => {
-    if (!settings.showBestArrow || !best?.pv[0]) return [];
-    const m = uciToMove(best.pv[0]);
-    return [{ orig: m.from as never, dest: m.to as never, brush: 'blue' }];
-  }, [best, settings.showBestArrow]);
+    // Engine and hint arrows start hidden in Analyze; your own arrows are drawn by the board and always work.
+    if (!settings.analyzeArrows) return [];
+    const out: DrawShape[] = [];
+    if (best?.pv[0]) {
+      const m = uciToMove(best.pv[0]);
+      out.push({ orig: m.from as never, dest: m.to as never, brush: 'blue' });
+    }
+    if (hover)
+      out.push({ orig: hover.slice(0, 2) as never, dest: hover.slice(2, 4) as never, brush: 'green' });
+    return out;
+  }, [best, settings.analyzeArrows, hover]);
+
+  const lastPlayed = state.ply > 0 ? state.moves[state.ply - 1] : undefined;
+  const analysisLast = useMemo(
+    () =>
+      lastPlayed
+        ? {
+            fenBefore: fenAtPly(state.startFen, state.moves, state.ply - 1),
+            san: lastPlayed.san,
+            uci: lastPlayed.uci,
+            color: lastPlayed.color,
+          }
+        : null,
+    [lastPlayed, state.startFen, state.moves, state.ply],
+  );
 
   const evalResult =
-    analysis.terminal?.kind === 'checkmate' ? (analysis.terminal.winner === 'white' ? '1-0' : '0-1') : analysis.terminal ? '½-½' : undefined;
+    analysis.terminal?.kind === 'checkmate'
+      ? analysis.terminal.winner === 'white'
+        ? '1-0'
+        : '0-1'
+      : analysis.terminal
+        ? '½-½'
+        : undefined;
 
   const playUci = (uci: string) => {
     const m = uciToMove(uci);
@@ -108,7 +143,7 @@ export function AnalysisPage() {
         tabs={[
           {
             id: 'analysis',
-            label: 'Analysis',
+            label: 'Engine',
             content: (
               <div className="flex min-h-full flex-col">
                 <div className="flex items-center justify-between border-b border-line px-3 py-2">
@@ -127,8 +162,15 @@ export function AnalysisPage() {
                         ))}
                       </select>
                     </span>
-                    <Toggle label="Engine on" checked={settings.engineEnabled} onChange={(v) => settings.set('engineEnabled', v)} />
+                    <Toggle
+                      label="Engine on"
+                      checked={settings.engineEnabled}
+                      onChange={(v) => settings.set('engineEnabled', v)}
+                    />
                   </div>
+                </div>
+                <div className="border-b border-line px-3 py-2">
+                  <ArrowsToggle />
                 </div>
                 {settings.engineEnabled && settings.showEngineLines && (
                   <EngineLines
@@ -143,10 +185,17 @@ export function AnalysisPage() {
                 )}
                 {analysis.terminal && (
                   <p className="px-3 py-2 text-sm font-semibold text-muted">
-                    {analysis.terminal.kind === 'checkmate' ? `Checkmate — ${analysis.terminal.winner} wins` : 'Draw'}
+                    {analysis.terminal.kind === 'checkmate'
+                      ? `Checkmate — ${analysis.terminal.winner} wins`
+                      : 'Draw'}
                   </p>
                 )}
-                <MoveList moves={state.moves} ply={state.ply} startFen={state.startFen} onSelect={state.goTo} />
+                <MoveList
+                  moves={state.moves}
+                  ply={state.ply}
+                  startFen={state.startFen}
+                  onSelect={state.goTo}
+                />
                 <div className="mt-auto border-t border-line p-3">
                   <MoveInput fen={fen} onMove={(f, t, p) => store.getState().makeMove(f, t, p)} />
                 </div>
@@ -154,13 +203,32 @@ export function AnalysisPage() {
             ),
           },
           {
+            id: 'insights',
+            label: 'Analysis',
+            content: (
+              <AnalysisTab
+                scroll={false}
+                fen={fen}
+                last={analysisLast}
+                ply={state.ply}
+                orientation={state.orientation}
+                arrowsToggle
+                onPlay={playUci}
+                onHover={setHover}
+              />
+            ),
+          },
+          {
             id: 'position',
-            label: 'Position',
+            label: 'Load / save',
             content: (
               <div className="flex flex-col gap-5 p-4 text-sm">
                 <section>
                   <h3 className="mb-1 font-bold">Current FEN</h3>
-                  <code className="block break-all rounded-chip bg-panel-2 p-2 text-xs text-muted" data-testid="fen">
+                  <code
+                    className="block break-all rounded-chip bg-panel-2 p-2 text-xs text-muted"
+                    data-testid="fen"
+                  >
                     {fen}
                   </code>
                   <Button size="sm" className="mt-2" onClick={() => copy(fen, 'FEN')}>
@@ -199,7 +267,11 @@ export function AnalysisPage() {
                     <Button size="sm" disabled={!pgnInput.trim()} onClick={loadPgn}>
                       <Upload size={14} /> Load PGN
                     </Button>
-                    <Button size="sm" disabled={!state.moves.length} onClick={() => copy(state.exportPgn(), 'PGN')}>
+                    <Button
+                      size="sm"
+                      disabled={!state.moves.length}
+                      onClick={() => copy(state.exportPgn(), 'PGN')}
+                    >
                       <Copy size={14} /> Copy PGN
                     </Button>
                     <Button
@@ -219,17 +291,14 @@ export function AnalysisPage() {
                     </code>
                   )}
                 </section>
-                <div className="flex items-center justify-between">
+                <div>
                   <Button variant="ghost" size="sm" onClick={() => state.reset()}>
                     <RotateCcw size={14} /> Reset board
                   </Button>
-                  <label className="flex items-center gap-2 text-xs text-muted">
-                    Best-move arrow
-                    <Toggle label="Show best-move arrow" checked={settings.showBestArrow} onChange={(v) => settings.set('showBestArrow', v)} />
-                  </label>
                 </div>
                 <p className="text-xs text-muted">
-                  Keys: ← → step through moves, ↑ ↓ jump to start or end, F flips the board. Right-click and drag to draw arrows.
+                  Keys: ← → step through moves, ↑ ↓ jump to start or end, F flips the board. Right-click and
+                  drag to draw arrows.
                 </p>
               </div>
             ),

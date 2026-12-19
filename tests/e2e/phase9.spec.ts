@@ -49,7 +49,18 @@ test.describe('progress dashboard', () => {
       n = n.children[0];
       main.push(n.san);
     }
-    const base = { pgn: '', startFen: '', reason: 'checkmate', userSide: 'white', openingId: null, timeControl: 'none', startedAt: 1, finishedAt: Date.now(), plies: 20, hintsUsed: 0 };
+    const base = {
+      pgn: '',
+      startFen: '',
+      reason: 'checkmate',
+      userSide: 'white',
+      openingId: null,
+      timeControl: 'none',
+      startedAt: 1,
+      finishedAt: Date.now(),
+      plies: 20,
+      hintsUsed: 0,
+    };
     await seed(page, {
       activity: [-2, -1, 0, -9].map((o) => ({ day: day(o), lessons: 1, drills: 1, games: 0, reviews: 0 })),
       games: [
@@ -64,10 +75,22 @@ test.describe('progress dashboard', () => {
         { openingId: 'scotch-game', ply: 5, wrong: 'Nc3', correct: 'Nxd4', at: 2 },
         { openingId: 'caro-kann', ply: 4, wrong: 'f3', correct: 'Nc3', at: 3 },
       ],
-      srsCards: [{
-        id: `scotch-game:${main.join(' ')}`, kind: 'line', openingId: 'scotch-game', due: Date.now() + 86_400_000 * 9, ease: 2.6,
-        interval: 25, reps: 4, streak: 4, lapses: 0, lastGrade: 5, lastReviewed: Date.now(), createdAt: Date.now(),
-      }],
+      srsCards: [
+        {
+          id: `scotch-game:${main.join(' ')}`,
+          kind: 'line',
+          openingId: 'scotch-game',
+          due: Date.now() + 86_400_000 * 9,
+          ease: 2.6,
+          interval: 25,
+          reps: 4,
+          streak: 4,
+          lapses: 0,
+          lastGrade: 5,
+          lastReviewed: Date.now(),
+          createdAt: Date.now(),
+        },
+      ],
     });
     await page.reload();
     await expect(page.getByTestId('stat-streak')).toContainText('3'); // today, yesterday, day before; the gap breaks the 9-days-ago day
@@ -98,8 +121,18 @@ test.describe('progress dashboard', () => {
 });
 
 const ROUTES = [
-  '#/play', '#/learn', '#/learn/caro-kann', '#/drill', '#/openings', '#/openings/scotch-game', '#/openings?tab=explorer',
-  '#/review', '#/analysis', '#/explore', '#/progress', '#/settings',
+  '#/play',
+  '#/learn',
+  '#/learn/caro-kann',
+  '#/drill',
+  '#/openings',
+  '#/openings/scotch-game',
+  '#/openings?tab=explorer',
+  '#/review',
+  '#/analysis',
+  '#/explore',
+  '#/progress',
+  '#/settings',
 ];
 
 test.describe('responsive layout', () => {
@@ -122,18 +155,27 @@ test.describe('responsive layout', () => {
     });
   }
 
-  test('the bottom navigation on phones reaches every section', async ({ page }) => {
+  test('the bottom navigation on phones has the three sections and a settings menu', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/#/analysis');
     const nav = page.getByRole('navigation', { name: 'Main' }).last();
-    // Five main sections are always in the bar; the rest live under "More".
-    for (const name of ['Home', 'Play', 'Learn', 'Drill', 'Explore']) await expect(nav.getByRole('link', { name })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Progress' })).toHaveCount(0);
-    await nav.getByRole('button', { name: 'More' }).click();
-    for (const name of ['Openings', 'Review', 'Analysis', 'Progress', 'Settings']) await expect(nav.getByRole('link', { name })).toBeVisible();
-    await nav.getByRole('link', { name: 'Progress' }).click();
+    for (const name of ['Learn', 'Drill', 'Analyze'])
+      await expect(nav.getByRole('link', { name })).toBeVisible();
+    await expect(nav.getByRole('link')).toHaveCount(3);
+    await expect(nav.getByRole('link', { name: 'Analyze' })).toHaveAttribute('aria-current', 'page');
+    await nav.getByRole('button', { name: 'Settings' }).click();
+    await expect(page.getByTestId('settings-menu')).toBeVisible();
+    await page.getByTestId('all-settings').click();
+    await expect(page).toHaveURL(/#\/settings/);
+    await expect(page.getByTestId('settings-menu')).toHaveCount(0); // closes after choosing
+    // the other screens are tabs inside their section
+    await nav.getByRole('link', { name: 'Drill' }).click();
+    const tabs = page.getByTestId('section-tabs');
+    for (const name of ['Practice', 'Play it out', 'Progress'])
+      await expect(tabs.getByRole('link', { name })).toBeVisible();
+    await tabs.getByRole('link', { name: 'Progress' }).click();
     await expect(page).toHaveURL(/#\/progress/);
-    await expect(page.getByTestId('more-menu')).toHaveCount(0); // closes after choosing
+    await expect(nav.getByRole('link', { name: 'Drill' })).toHaveAttribute('aria-current', 'page');
   });
 });
 
@@ -199,14 +241,17 @@ test.describe('accessibility', () => {
       const bad = await page.evaluate(() => {
         const out: string[] = [];
         const named = (el: Element) => {
-          const label = el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('aria-labelledby');
+          const label =
+            el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('aria-labelledby');
           const text = (el.textContent ?? '').trim();
           const labeled = (el as HTMLInputElement).labels?.length ? true : false;
           return !!(label || text || labeled);
         };
-        document.querySelectorAll('button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"]').forEach((el) => {
-          if (!named(el)) out.push(el.outerHTML.slice(0, 90));
-        });
+        document
+          .querySelectorAll('button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"]')
+          .forEach((el) => {
+            if (!named(el)) out.push(el.outerHTML.slice(0, 90));
+          });
         document.querySelectorAll('input:not([type=hidden]), select, textarea').forEach((el) => {
           if (!named(el) && !el.getAttribute('aria-label')) out.push(el.outerHTML.slice(0, 90));
         });
@@ -233,7 +278,9 @@ test.describe('accessibility', () => {
     await expect(page.getByTestId('move-list')).toContainText('e5');
   });
 
-  test('moves can be typed in a game, and the opponent\'s move is announced to screen readers', async ({ page }) => {
+  test("moves can be typed in a game, and the opponent's move is announced to screen readers", async ({
+    page,
+  }) => {
     await page.goto('/#/play');
     await page.getByRole('radio', { name: /Rookie/ }).click();
     await page.getByRole('button', { name: 'Start game' }).click();
@@ -242,7 +289,9 @@ test.describe('accessibility', () => {
     await input.fill('d4');
     await input.press('Enter');
     await expect(page.getByTestId('move-announcer')).toContainText('played', { timeout: 15_000 });
-    await expect.poll(() => page.getByTestId('move-list').getByRole('button').count(), { timeout: 15_000 }).toBe(2);
+    await expect
+      .poll(() => page.getByTestId('move-list').getByRole('button').count(), { timeout: 15_000 })
+      .toBe(2);
     await expect(page.getByTestId('move-announcer')).toContainText('Black played');
   });
 

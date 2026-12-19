@@ -6,12 +6,25 @@ import type { Opening } from '@/data/types';
 import { useRepertoire } from '@/data/useRepertoire';
 import { lessonProgress } from '@/lib/repertoire/lesson';
 import { OpeningCard } from '@/features/openings/OpeningCard';
+import { LearnStart } from './LearnStart';
 import { useAllLessonProgress } from './useLessonProgress';
 
 const GROUPS: { title: string; hint: string; pick: (o: Opening) => boolean }[] = [
-  { title: 'As White', hint: 'Openings you play when you move first.', pick: (o) => o.side === 'white' && o.category !== 'anti-threat' },
-  { title: 'As Black', hint: 'Your answers to 1.e4 and 1.d4.', pick: (o) => o.side === 'black' && o.category !== 'anti-threat' },
-  { title: 'Defending against tricks', hint: 'Early queen attacks, gambits and common traps.', pick: (o) => o.category === 'anti-threat' },
+  {
+    title: 'As White',
+    hint: 'Openings you play when you move first.',
+    pick: (o) => o.side === 'white' && o.category !== 'anti-threat',
+  },
+  {
+    title: 'As Black',
+    hint: 'Your answers to 1.e4 and 1.d4.',
+    pick: (o) => o.side === 'black' && o.category !== 'anti-threat',
+  },
+  {
+    title: 'Defending against tricks',
+    hint: 'Early queen attacks, gambits and common traps.',
+    pick: (o) => o.category === 'anti-threat',
+  },
 ];
 
 export function LearnIndex() {
@@ -26,20 +39,31 @@ export function LearnIndex() {
       .filter(Boolean)
       .every((w) => hay.includes(w));
   };
-  const groups = useMemo(() => (data ? GROUPS.map((g) => ({ ...g, list: data.openings.filter((o) => g.pick(o) && matches(o)) })) : []), [data, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  const groups = useMemo(
+    () =>
+      data ? GROUPS.map((g) => ({ ...g, list: data.openings.filter((o) => g.pick(o) && matches(o)) })) : [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data, q],
+  );
   const anything = groups.some((g) => g.list.length > 0);
 
   return (
     <div className="mx-auto max-w-6xl p-4 desk:p-8">
+      <LearnStart />
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <GraduationCap size={26} className="text-accent" />
         <div>
           <h1 className="text-2xl font-extrabold">Learn</h1>
-          <p className="text-sm text-muted">Pick an opening. You will see every move, why it is played, and what to do against each reply.</p>
+          <p className="text-sm text-muted">
+            Pick an opening. You will see every move, why it is played, and what to do against each reply.
+          </p>
         </div>
         <label className="relative ml-auto block w-full sm:w-72">
           <span className="sr-only">Search lessons</span>
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+          />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -48,7 +72,11 @@ export function LearnIndex() {
           />
         </label>
       </div>
-      {error && <p role="alert" className="text-danger-text">Could not load the repertoire: {error}</p>}
+      {error && (
+        <p role="alert" className="text-danger-text">
+          Could not load the repertoire: {error}
+        </p>
+      )}
       {!data && !error && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
           {Array.from({ length: 8 }, (_, i) => (
@@ -58,7 +86,9 @@ export function LearnIndex() {
       )}
       {data && !anything && (
         <div className="rounded-card bg-panel shadow-card">
-          <EmptyState icon={SearchX} title="No lessons match">Try a shorter search, like “italian” or “c50”.</EmptyState>
+          <EmptyState icon={SearchX} title="No lessons match">
+            Try a shorter search, like “italian” or “c50”.
+          </EmptyState>
         </div>
       )}
       {groups.map(

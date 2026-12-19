@@ -69,7 +69,7 @@ test.describe('board and shell', () => {
     test.skip((viewport?.width ?? 0) < 900, 'desktop only');
     await page.goto('/#/analysis');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Learn' }).click();
-    await expect(page.getByRole('heading', { name: 'Learn' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Learn', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Collapse sidebar' }).click();
     await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
   });

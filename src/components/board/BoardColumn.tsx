@@ -77,7 +77,7 @@ export function BoardColumn(p: BoardColumnProps) {
   return (
     <div
       className="mx-auto flex w-full flex-col gap-2"
-      style={{ maxWidth: 'max(320px, calc(100dvh - 8.5rem))' }}
+      style={{ maxWidth: 'max(320px, calc(100dvh - 8.5rem - var(--strip-h, 0px)))' }}
       data-testid="board-column"
     >
       <div className={showEvalBar && desktop ? 'pl-7' : ''}>{card(top, 'top')}</div>
